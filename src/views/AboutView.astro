@@ -40,6 +40,7 @@ const sections = [
         <div class="link-row">
           <ExternalLink href={profile.links.github}>GitHub</ExternalLink>
           <ExternalLink href={academicProfile.labUrl}>{copy.lab}</ExternalLink>
+          <a href={getLocalePath(locale, "/research/")}>{locale === "ko" ? "연구 질문" : "Research questions"}<ArrowUpRight size={15} aria-hidden="true" /></a>
         </div>
       </header>
       <InteractiveIdentity locale={locale} />

@@ -6,7 +6,7 @@ import { getLocalePath, translate } from "../i18n/utils";
 
 interface Props { locale: Locale; currentPath: string }
 const { locale, currentPath } = Astro.props;
-const footerNavigation = getFooterNavigation(locale);
+const footerNavigation = getFooterNavigation(locale, undefined, currentPath);
 ---
 
 <footer class="site-footer">

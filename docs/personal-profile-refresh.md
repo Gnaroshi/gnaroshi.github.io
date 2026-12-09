@@ -1,5 +1,7 @@
 # Personal profile refresh
 
+The photographic hero described below was superseded by [the interactive homepage](playful-homepage.md). The bilingual CV-based profile remains available.
+
 The existing Home and About URLs now introduce the same person in English and Korean. Gnaroshi remains the site brand. `src/data/facts/profile.ts` stores the names, `src/data/facts/academicProfile.ts` records the owner-supplied academic facts, and `src/data/locales/academicProfile.ts` contains the paired copy. The November 2026 CV was consulted locally; no copy, download link, private contact data, manuscript or CV-derived file is part of this repository or the site.
 
 ## Public research evidence

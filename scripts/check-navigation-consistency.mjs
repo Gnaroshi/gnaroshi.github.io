@@ -33,8 +33,9 @@ for (const locale of ["en", "ko"]) {
   const entries = [...signatures[locale].entries()];
   const baseline = entries[0]?.[1] ?? [];
   for (const [route, signature] of entries) {
-    if (JSON.stringify(signature) !== JSON.stringify(baseline)) {
-      failures.push(`${route}: ${locale} navigation capability signature differs (${signature.join("|")} vs ${baseline.join("|")})`);
+    const expected = route === "/" || route === "/ko/" ? baseline.filter(item => item !== "/research") : baseline;
+    if (JSON.stringify(signature) !== JSON.stringify(expected)) {
+      failures.push(`${route}: ${locale} navigation capability signature differs (${signature.join("|")} vs ${expected.join("|")})`);
     }
   }
 }
