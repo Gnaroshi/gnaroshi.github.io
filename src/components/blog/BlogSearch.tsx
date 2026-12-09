@@ -96,11 +96,12 @@ export default function BlogSearch({ posts, tags, locale, messages, tagLabels }:
           <ul className="list">
             {filteredPosts.map((post) => (
               <li className="list-item" key={`${post.locale}/${post.slug}`}>
-                <h2 lang={post.locale}><a href={`${post.locale === "ko" ? "/ko" : ""}/blog/${post.slug}/`}>{post.title}</a></h2>
+                <h2 lang={post.locale}><a href={`${post.locale === "ko" ? "/ko" : ""}/blog/${post.slug}/`} hrefLang={post.locale}>{post.title}</a></h2>
                 <p lang={post.locale}>{post.description}</p>
                 <div className="blog-card__metadata"><p className="metadata">
                   {formatDate(post.pubDate, locale)}{post.tags.length > 0 && ` · ${post.tags.map((tag) => tagLabels[tag] ?? tag).join(", ")}`}
                 </p>
+                {post.locale !== locale && <span className="blog-original-language">{locale === "ko" ? "영어 원문" : "Korean original"}</span>}
                 {post.languages.length > 1 && <span className="blog-languages" role="group" aria-label={locale === "ko" ? `${post.title} 언어 선택` : `Languages for ${post.title}`}>
                   {post.languages.map((version) => version.locale === post.locale
                     ? <span key={version.locale} lang={version.locale} aria-label={locale === "ko" ? `${version.locale === "ko" ? "한국어" : "English"}로 표시 중` : `Shown in ${version.locale === "ko" ? "Korean" : "English"}`}>{version.locale === "ko" ? "한국어" : "EN"}</span>
