@@ -2,36 +2,27 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import StructuredData from "../components/StructuredData.astro";
 import Hero from "../components/home/Hero.astro";
-import { ArrowUpRight } from "lucide-react";
 import Section from "../components/layout/Section.astro";
 import ProjectDesk from "../components/home/ProjectDesk.astro";
-import { getLocalizedData } from "../data/locales";
+import MatchGame from "../components/home/MatchGame.astro";
+import SignalKeys from "../components/home/SignalKeys.astro";
 import { formatLocalizedDate } from "../i18n/date";
 import type { Locale } from "../i18n/types";
 import { getLocalePath, translate } from "../i18n/utils";
 import { getBlogPostHref, getDiscoverableBlogPosts } from "../utils/content";
-import { getPaperDiscoveryEntries } from "../utils/papers";
-import { getCurrentFocusFreshness } from "../utils/currentFocus";
 import { profile } from "../data/profile";
-import { academicProfile } from "../data/facts/academicProfile";
 import { academicCopy } from "../data/locales/academicProfile";
 import "../styles/home.css";
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
-const data = getLocalizedData(locale);
 const academic = academicCopy[locale];
-const flow = academicProfile.publications[0];
-const [papers, posts] = await Promise.all([getPaperDiscoveryEntries(locale), getDiscoverableBlogPosts(locale)]);
+const posts = await getDiscoverableBlogPosts(locale);
 const recentPosts = posts.filter((post) => post.data.contentStage === "substantive" && post.data.category !== "build-note").slice(0, 3);
-const recentPapers = papers.filter((paper) => paper.data.contentStage === "substantive").slice(0, 3);
-const focusFreshness = getCurrentFocusFreshness(data.now.lastUpdated);
-if (!focusFreshness.isFresh && import.meta.env.DEV) {
-  console.warn(`[current-focus] Hidden from Home because ${data.now.lastUpdated} has freshness state ${focusFreshness.status}.`);
-}
+const description = locale === "ko" ? "정민규의 개인 홈페이지. 직접 만든 소프트웨어, 글, 짧은 실험." : "Mingyu Jung’s personal site. Software, writing, and small experiments.";
 ---
 
-<BaseLayout locale={locale} title={`${academic.name} · Gnaroshi`} description={academic.introduction} absoluteTitle canonical={getLocalePath(locale, "/")} width="full" flush>
+<BaseLayout locale={locale} title={`${academic.name} · Gnaroshi`} description={description} absoluteTitle canonical={getLocalePath(locale, "/")} width="full" flush>
   <StructuredData data={{
     "@context": "https://schema.org",
     "@graph": [
@@ -41,7 +32,7 @@ if (!focusFreshness.isFresh && import.meta.env.DEV) {
         name: profile.englishName,
         alternateName: [profile.publicAlias, profile.koreanName],
         url: profile.domain,
-        description: academic.introduction,
+        description,
         sameAs: [profile.links.github]
       },
       {
@@ -62,29 +53,20 @@ if (!focusFreshness.isFresh && import.meta.env.DEV) {
       }
     ]
   }} />
-  <div class="home-editorial" data-current-focus-state={focusFreshness.status}>
+  <div class="home-editorial">
     <Hero locale={locale} />
 
+    <div class="home-play">
+      <div class="home-play__inner">
+        <MatchGame locale={locale} />
+        <SignalKeys locale={locale} />
+      </div>
+    </div>
     <div class="home-editorial__content">
-      <section class="home-publication" aria-labelledby="home-publication-title">
-        <header>
-          <p class="home-publication__venue">{flow.venue} {flow.year}</p>
-          <h2 id="home-publication-title"><a href={getLocalePath(locale, "/about/#flowvla")}>FlowVLA <ArrowUpRight size={22} aria-hidden="true" /></a></h2>
-        </header>
-        <p>{academic.featuredDetail}</p>
-        <a class="home-publication__research" href={getLocalePath(locale, "/research/")}>{translate(locale, "home.viewResearch")} <ArrowUpRight size={16} aria-hidden="true" /></a>
-      </section>
-      {focusFreshness.isFresh && <a class="identity-hero__focus" href={getLocalePath(locale, "/now/")}>
-        <span>{translate(locale, "home.currentFocus")} · <time datetime={data.now.lastUpdated}>{formatLocalizedDate(data.now.lastUpdated, locale)}</time></span>
-        {data.now.currentlyBuilding[0]}
-      </a>}
       <ProjectDesk locale={locale} />
-      {(recentPosts.length > 0 || recentPapers.length > 0) && <Section class="home-notes" labelledby="latest-notes-heading" contentGroup>
-        <div class="home-section-heading"><h2 id="latest-notes-heading">{translate(locale, "home.writingAndPapers")}</h2></div>
-        <div class="home-notes__columns">
-          {recentPosts.length > 0 && <div><div class="home-list-heading"><h3>{translate(locale, "nav.writing")}</h3><a href={getLocalePath(locale, "/blog/")}>{translate(locale, "home.allWriting")}</a></div><ol class="editorial-record-list">{recentPosts.map((post) => <li><a lang={post.data.locale} href={getBlogPostHref(post)}>{post.data.title}</a><time datetime={post.data.pubDate.toISOString()}>{formatLocalizedDate(post.data.pubDate, locale)}</time></li>)}</ol></div>}
-          {recentPapers.length > 0 && <div><div class="home-list-heading"><h3>{translate(locale, "home.paperNotes")}</h3><a href={getLocalePath(locale, "/papers/")}>{translate(locale, "nav.paperLab")}</a></div><ol class="editorial-record-list">{recentPapers.map((paper) => <li><a lang={paper.data.locale} href={getLocalePath(paper.data.locale, `/papers/${paper.data.canonicalSlug}/`)}>{paper.data.title}</a><span>{translate(locale, `status.${paper.data.status}`)}</span></li>)}</ol></div>}
-        </div>
+      {recentPosts.length > 0 && <Section class="home-notes" labelledby="latest-notes-heading" contentGroup>
+        <div class="home-list-heading"><h2 id="latest-notes-heading">{translate(locale, "nav.writing")}</h2><a href={getLocalePath(locale, "/blog/")}>{translate(locale, "home.allWriting")}</a></div>
+        <ol class="editorial-record-list">{recentPosts.map((post) => <li><a lang={post.data.locale} href={getBlogPostHref(post)}>{post.data.title}</a><time datetime={post.data.pubDate.toISOString()}>{formatLocalizedDate(post.data.pubDate, locale)}</time></li>)}</ol>
       </Section>}
     </div>
   </div>

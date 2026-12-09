@@ -163,7 +163,7 @@ The public writing destination is named Blog, not Writing. When there are no pub
 - Publish only IDs recorded in `approvedMediaCandidateIds`; regenerate responsive production variants with `npm run media:publish`.
 - Write public copy in the modest, activity-based voice defined in `docs/public-voice.md`.
 - Keep the site brand Gnaroshi. Home and About may show the owner's name and explicitly supplied public academic facts. Store the selection in profile facts and locale copy, verify external citations, and do not commit the original CV, private contact details, or unpublished research from it. Do not infer other identity claims.
-- Keep Home to the personal introduction, selected research evidence, project evidence, and actual recent notes. Do not restore repeated research questions, repository diagrams, or the About technology map. Put optional technical facts behind a disclosure. Keep public limitations and privacy summaries visible. Detailed publishing architecture belongs on the `gnaroshi.dev` project detail, not page introductions.
+- Use Home for the personal introduction, lightweight interactive experiments, projects, and actual recent writing. Do not feature laboratory or publication figures, research questions, or Research navigation on Home. Keep research information on About and Research without retiring either URL. Preserve the approved mascot and keep all sound opt-in.
 
 ## Prohibited Changes
 
