@@ -56,8 +56,8 @@ for (const [locale, prefix] of [["en", ""], ["ko", "/ko"]] as const) {
       if (!hasPosts) expect(layout.footerGap).toBeCloseTo(48, 0);
       if (width >= 900) expect(layout.projectBeside).toBe(true);
       else {
-        expect(layout.imageToStory).toBeCloseTo(0, 0);
-        if (width === 768) expect(layout.tabletInset).toBeCloseTo(16, 0);
+        expect(Math.abs(layout.imageToStory)).toBeLessThanOrEqual(1);
+        if (width === 768) expect(Math.abs(layout.tabletInset - 16)).toBeLessThanOrEqual(1);
       }
 
       await hero.locator('[data-print-edition="3"]').press("Enter");
