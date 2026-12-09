@@ -3,7 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import StructuredData from "../components/StructuredData.astro";
 import Hero from "../components/home/Hero.astro";
 import Section from "../components/layout/Section.astro";
-import ProjectDesk from "../components/home/ProjectDesk.astro";
+import SelectedWork from "../components/home/SelectedWork.astro";
 import { formatLocalizedDate } from "../i18n/date";
 import type { Locale } from "../i18n/types";
 import { getLocalePath, translate } from "../i18n/utils";
@@ -55,7 +55,7 @@ const description = locale === "ko" ? "정민규의 개인 홈페이지. 직접 
     <Hero locale={locale} />
 
     <div class="home-editorial__content">
-      <ProjectDesk locale={locale} />
+      <SelectedWork locale={locale} />
       {recentPosts.length > 0 && <Section class="home-notes" labelledby="latest-notes-heading" contentGroup>
         <div class="home-list-heading"><h2 id="latest-notes-heading">{translate(locale, "nav.writing")}</h2><a href={getLocalePath(locale, "/blog/")}>{translate(locale, "home.allWriting")}</a></div>
         <ol class="editorial-record-list">{recentPosts.map((post) => <li><a lang={post.data.locale} href={getBlogPostHref(post)}>{post.data.title}</a><time datetime={post.data.pubDate.toISOString()}>{formatLocalizedDate(post.data.pubDate, locale)}</time></li>)}</ol>
