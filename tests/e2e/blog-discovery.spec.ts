@@ -36,7 +36,7 @@ for (const locale of ["en", "ko"] as const) {
     const tagHref = await tagLink.count() ? await tagLink.getAttribute("href") : null;
     await page.goto(`${prefix}/`);
     const recent = posts.filter((post) => post.stage === "substantive" && post.category !== "build-note").slice(0, 3);
-    const writingGroup = page.locator(".home-notes__columns > div").filter({ has: page.locator(`.home-list-heading a[href="${prefix}/blog/"]`) });
+    const writingGroup = page.getByRole("region", { name: "Blog", exact: true }).filter({ has: page.locator(`a[href="${prefix}/blog/"]`) });
     await expect(writingGroup).toHaveCount(recent.length > 0 ? 1 : 0);
     await expect(writingGroup.locator(".editorial-record-list a")).toHaveCount(recent.length);
     for (const href of await writingGroup.locator(".editorial-record-list a").evaluateAll((links) => links.map((link) => link.getAttribute("href")))) {
