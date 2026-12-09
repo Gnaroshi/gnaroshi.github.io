@@ -71,32 +71,23 @@ async function verify() {
   if (expected.workflowRunAttempt) assertEqual(buildInfo.workflowRunAttempt, expected.workflowRunAttempt, "workflow run attempt");
 
   let observedNavigationSignature;
-  const homeSignatures = [];
   for (const route of routes) {
     const html = await fetchText(route);
     if (!skipNavigationSignature) {
       const signature = html.match(/data-navigation-signature="([^"]+)"/)?.[1];
       if (!signature) throw new Error(`${route} is missing its navigation signature`);
       const entries = signature.split("|").filter(Boolean);
-      const home = route === "/" || route === "/ko/";
       if (new Set(entries).size !== entries.length) throw new Error(`${route} has duplicate navigation entries: ${signature}`);
-      const missing = requiredNavigation.filter((entry) => (!home || entry !== "research") && !entries.includes(entry));
+      const missing = requiredNavigation.filter((entry) => !entries.includes(entry));
       if (missing.length > 0) throw new Error(`${route} is missing required navigation entries: ${missing.join(", ")}`);
-      if (home) homeSignatures.push(signature);
-      else {
-        if (observedNavigationSignature && signature !== observedNavigationSignature) {
-          throw new Error(`${route} navigation differs from ${observedNavigationSignature}: ${signature}`);
-        }
-        observedNavigationSignature = signature;
+      if (observedNavigationSignature && signature !== observedNavigationSignature) {
+        throw new Error(`${route} navigation differs from ${observedNavigationSignature}: ${signature}`);
       }
+      observedNavigationSignature = signature;
     }
     const normalized = html.toLowerCase();
     const phrase = scaffoldPhrases.find((candidate) => normalized.includes(candidate));
     if (phrase) throw new Error(`${route} contains forbidden scaffold phrase: ${phrase}`);
-  }
-  if (observedNavigationSignature) {
-    const expectedHome = observedNavigationSignature.split("|").filter(entry => entry !== "research").join("|");
-    if (homeSignatures.some(signature => signature !== expectedHome)) throw new Error("Home navigation must omit only Research.");
   }
 
   return buildInfo;

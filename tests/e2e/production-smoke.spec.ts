@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { getPrimaryNavigation } from "../../src/i18n/routes";
 
 // Use the same selected public feed as the build, including CONTENT_FEED_PATH.
-const navigationSignature = (route: string) => getPrimaryNavigation("en", undefined, route)
+const navigationSignature = getPrimaryNavigation("en")
   .map((item) => item.href.split("/").filter(Boolean)[0])
   .join("|");
 const publicRoutes = ["/", "/ko/", "/research/", "/papers/"];
@@ -34,7 +34,7 @@ test.describe("production deployment smoke", { tag: "@smoke" }, () => {
     test(`${route} exposes the expected navigation and no scaffold copy`, async ({ page }) => {
       const response = await gotoPublicRoute(page, route);
       expect(response?.status()).toBe(200);
-      await expect(page.locator(".site-header")).toHaveAttribute("data-navigation-signature", navigationSignature(route));
+      await expect(page.locator(".site-header")).toHaveAttribute("data-navigation-signature", navigationSignature);
       const publicText = (await page.locator("body").innerText()).toLowerCase();
       for (const phrase of scaffoldPhrases) expect(publicText).not.toContain(phrase);
     });

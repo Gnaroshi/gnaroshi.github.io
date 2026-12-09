@@ -11,7 +11,7 @@ test("sticky header stays opaque over scrolled content in both locales and theme
 });
 import { getPaperLabNavigation, getPrimaryNavigation, getUtilityNavigation } from "../../src/i18n/routes";
 
-const primaryNavigation = getPrimaryNavigation("en", undefined, "/");
+const primaryNavigation = getPrimaryNavigation("en");
 const utilityNavigation = getUtilityNavigation("en");
 
 test("desktop navigation stays concise", async ({ page }) => {

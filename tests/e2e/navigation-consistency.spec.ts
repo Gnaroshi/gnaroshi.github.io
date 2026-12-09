@@ -15,7 +15,7 @@ test("primary and utility navigation capability snapshots are stable across ever
         continue;
       }
       await expect(page.locator(".site-header")).toHaveCount(1);
-      const expected = [...getPrimaryNavigation("en", undefined, new URL(page.url()).pathname), ...getUtilityNavigation("en")]
+      const expected = [...getPrimaryNavigation("en"), ...getUtilityNavigation("en")]
         .map((item) => item.href.replace(/\/$/, "") || "/");
       const desktop = await page.locator(".desktop-nav [data-nav-href]").evaluateAll((items) => items.map((item) => item.getAttribute("data-nav-href")));
       const utility = await page.locator(".utility-nav [data-nav-href]").evaluateAll((items) => items.map((item) => item.getAttribute("data-nav-href")));
