@@ -88,6 +88,37 @@ test("touch can switch projects without a hover or drag affordance", async ({ br
   } finally { await context.close(); }
 });
 
+test("a slow or failed screenshot keeps the displayed frame and its original link", async ({ page }) => {
+  let finish!: () => void;
+  const requestHeld = new Promise<void>(resolve => { finish = resolve; });
+  await page.route("**/*handoff-preview-*.*", async route => {
+    await requestHeld;
+    await route.abort();
+  });
+  await page.goto("/");
+  const work = page.locator("[data-selected-work]");
+  const panel = work.getByRole("tabpanel");
+  const choices = panel.getByRole("group", { name: "Demo screens" });
+  const original = panel.locator("[data-work-original]");
+  const image = panel.locator("[data-work-frame]:visible img");
+  const change = choices.getByRole("button", { name: "Preview the handoff" });
+  expect((await choices.boundingBox())!.y).toBeLessThan((await image.boundingBox())!.y);
+
+  try {
+    await change.click();
+    await expect(change).toHaveAttribute("data-loading", "");
+    await expect(image).toHaveAttribute("src", /candidate-review/);
+    await expect(original).toHaveAttribute("href", /candidate-review/);
+    expect(await panel.getByRole("status").count()).toBe(0);
+  } finally { finish(); }
+  await expect(panel.getByRole("status")).toContainText("Could not load");
+  await expect(image).toHaveAttribute("src", /candidate-review/);
+  await page.unroute("**/*handoff-preview-*.*");
+  await change.click();
+  await expect(change).toHaveAttribute("aria-pressed", "true");
+  await expect(original).toHaveAttribute("href", /handoff-preview/);
+});
+
 test("the screenshot visibly reveals on selection and rests without a render loop", { tag: "@visual-v3" }, async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   await page.goto("/");

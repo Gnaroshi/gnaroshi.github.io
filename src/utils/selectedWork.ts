@@ -4,6 +4,7 @@ export function mountSelectedWork(root: HTMLElement) {
   const panels = [...root.querySelectorAll<HTMLElement>("[data-work-panel]")];
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const vertical = window.matchMedia("(min-width: 768px)");
+  const pending = new WeakMap<HTMLElement, number>();
   let selected = 0;
 
   function reveal(panel: HTMLElement, step: number, animate: boolean) {
@@ -23,6 +24,35 @@ export function mountSelectedWork(root: HTMLElement) {
       [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)" }],
       { duration: 270, easing: "cubic-bezier(.25,.75,.35,1)" }
     );
+  }
+
+  async function selectScreen(panel: HTMLElement, step: number, button: HTMLButtonElement) {
+    const frames = [...panel.querySelectorAll<HTMLElement>("[data-work-frame]")];
+    const feedback = panel.querySelector<HTMLElement>("[data-work-feedback]")!;
+    pending.set(panel, step);
+    feedback.hidden = true;
+    const frame = frames[step]!;
+    if (!frame.hidden) return;
+    const template = frame.querySelector("template")!;
+    const picture = template.content.firstElementChild!.cloneNode(true) as HTMLPictureElement;
+    picture.hidden = true;
+    frame.append(picture);
+    button.dataset.loading = "";
+    try {
+      await picture.querySelector("img")!.decode();
+      if (pending.get(panel) !== step) return;
+      template.remove();
+      picture.hidden = false;
+      reveal(panel, step, true);
+    } catch {
+      if (pending.get(panel) === step) {
+        feedback.textContent = root.dataset.workError ?? "";
+        feedback.hidden = false;
+      }
+    } finally {
+      if (picture.hidden) picture.remove();
+      delete button.dataset.loading;
+    }
   }
 
   function select(next: number, animate = true) {
@@ -56,7 +86,14 @@ export function mountSelectedWork(root: HTMLElement) {
     panel.querySelectorAll<HTMLElement>("[data-work-screens]").forEach(group => { group.hidden = false; });
     panel.querySelectorAll<HTMLButtonElement>("[data-work-screen]").forEach((button, step) => {
       button.addEventListener("click", () => {
-        if (button.getAttribute("aria-pressed") !== "true") reveal(panel, step, true);
+        if (button.hasAttribute("data-loading")) return;
+        const frame = panel.querySelectorAll("[data-work-frame]")[step]!;
+        if (frame.querySelector("template")) void selectScreen(panel, step, button);
+        else {
+          pending.set(panel, step);
+          panel.querySelector<HTMLElement>("[data-work-feedback]")!.hidden = true;
+          if (button.getAttribute("aria-pressed") !== "true") reveal(panel, step, true);
+        }
       });
     });
   });

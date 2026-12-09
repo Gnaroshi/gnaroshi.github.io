@@ -12,8 +12,8 @@ import "../../styles/selected-work.css";
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const labels = locale === "ko"
-  ? { title: "주요 프로젝트", all: "모든 프로젝트", screens: "시연 화면", enlarge: "화면 크게 보기", demo: "데모 데이터가 표시됩니다." }
-  : { title: "Selected work", all: "All projects", screens: "Demo screens", enlarge: "Enlarge screen", demo: "Screens show demo data." };
+  ? { title: "주요 프로젝트", all: "모든 프로젝트", screens: "시연 화면", enlarge: "화면 크게 보기", demo: "데모 데이터가 표시됩니다.", failed: "화면을 불러오지 못했습니다. 다시 선택해 주세요." }
+  : { title: "Selected work", all: "All projects", screens: "Demo screens", enlarge: "Enlarge screen", demo: "Screens show demo data.", failed: "Could not load this screen. Select it again to retry." };
 
 const picks = [
   { id: "gnaroshi-studio", screens: ["gnaroshi-studio-candidate-review", "gnaroshi-studio-handoff-preview"] },
@@ -40,7 +40,7 @@ const original = ({ id, widths }: typeof projects[number]["frames"][number]["med
   `/media/approved/${id}-${widths.at(-1)}.webp`;
 ---
 
-<section class="selected-work" id="project-desk" aria-labelledby="selected-work-title" data-selected-work>
+<section class="selected-work" id="project-desk" aria-labelledby="selected-work-title" data-selected-work data-work-error={labels.failed}>
   <header class="home-list-heading selected-work__heading">
     <h2 id="selected-work-title">{labels.title}</h2>
     <a href={getLocalePath(locale, "/projects/")}>{labels.all}<ArrowUpRight size={16} aria-hidden="true" /></a>
@@ -62,6 +62,9 @@ const original = ({ id, widths }: typeof projects[number]["frames"][number]["med
           <p class="selected-work__status">{productStatusLabels[locale][facts.productStatus]}</p>
         </div>
         <figure>
+          {frames.length > 1 && <div class="selected-work__screens" role="group" aria-label={labels.screens} hidden data-work-screens>
+            {frames.map(({ label }, frame) => <button type="button" data-work-screen={frame} aria-pressed={frame === 0}>{label}</button>)}
+          </div>}
           <div class="selected-work__image">
             {frames.map(({ media, disclosure }, frame) => <div hidden={frame !== 0} data-work-frame data-disclosure={disclosure} data-original={original(media)}>
               {index === 0 && frame === 0
@@ -71,10 +74,8 @@ const original = ({ id, widths }: typeof projects[number]["frames"][number]["med
           </div>
           <figcaption>
             <div class="selected-work__caption">
-              {frames.length > 1 && <div class="selected-work__screens" role="group" aria-label={labels.screens} hidden data-work-screens>
-                {frames.map(({ label }, frame) => <button type="button" data-work-screen={frame} aria-pressed={frame === 0}>{label}</button>)}
-              </div>}
               <p class="selected-work__disclosure" aria-live="polite" data-work-caption>{frames[0]!.disclosure}</p>
+              <p class="selected-work__feedback" role="status" hidden data-work-feedback></p>
             </div>
             <a class="selected-work__enlarge" data-work-original href={original(frames[0]!.media)} aria-label={labels.enlarge} title={labels.enlarge}><Maximize2 size={17} aria-hidden="true" /></a>
           </figcaption>
