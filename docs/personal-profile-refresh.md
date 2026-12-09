@@ -15,3 +15,11 @@ The existing Home and About URLs now introduce the same person in English and Ko
 - [Sirui Tao's academic homepage](https://dylantao.github.io/) puts a recognizable research identity before publications and projects. Here profile details are one click away and the first item after the hero is a real coauthored paper.
 - The photo responds to pointer movement on desktop only. It moves without moving or fading text; updates stop when the pointer stops. The About relief/foil and project/research interactions remain opt-in. There is no new runtime dependency, font payload or cross-document transition.
 - Research uses smaller question-selector thumbnails; Projects separates section navigation visually from purpose filters; Blog identifies an alternate-language original rather than implying an available translation.
+
+## Verified publication
+
+- Website source: `af2068e66885f07908f2bf47e063409aa382ff3c`. Public feed: `1deb21d9e0ca9c2f13211ea54ddef0370d4bb7fb` (unchanged). Static artifact: `a3c1ff1134d51a8623677e8aad3afd3951e63cb1`.
+- Live `/build-info.json` matches those inputs. Both home and profile locales, both research/project/blog indexes, the prior reading redirects, hero AVIF, sitemap, RSS, and build-info (16 URLs) matched local bytes. Browser checks confirmed the hero-to-profile link on desktop and mobile in both locales.
+- Compared the five main pages across two locales, light/dark and 1440/1024/768/390/360px (100 captures). No horizontal overflow, broken in-view image, duplicate/missing main H1, or runtime error was detected. The final mobile edit additionally passed the 320px short-screen regression.
+- Type/build, i18n, public tone/copy, links, launch content, media, project readiness, smoke, 70 axe checks and seven local Chromium performance checks passed. Early E2E failures (stale selectors, the 320px research offset, and first-viewport height) passed on targeted reruns. On the QA build the local Projects layout-shift measure went from 0.092 before reserving the filter row to 0.000 after.
+- No Actions workflow was used. GitHub Pages settings, custom domain, feed SHA and encrypted travel assets were unchanged.
