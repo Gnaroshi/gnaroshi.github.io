@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { readFile, readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
-import { join, relative, resolve, sep } from "node:path";
+import { basename, join, relative, resolve, sep } from "node:path";
 import { parseHTML } from "linkedom";
 import { editorialIntroductions, shellElementCount } from "./lib/public-tone-structure.mjs";
 
@@ -66,7 +66,13 @@ const requiredLocalePairs = [
   "/contact/"
 ];
 
-const htmlFiles = (await filesUnder(dist)).filter((file) => file.endsWith(".html"));
+const publicFiles = await filesUnder(dist);
+for (const path of publicFiles) {
+  if (/\b(?:mingyu[\W_]*jung|cv|curriculum[\W_]*vitae|resume|résumé)\b|(?:[_-]|^)cv(?:[_-]|\.)/i.test(basename(path)) && /\.(?:pdf|docx?|png|jpe?g|webp|avif|zip)$/i.test(path)) {
+    failures.push(`${relative(dist, path)}: private profile document must not be published`);
+  }
+}
+const htmlFiles = publicFiles.filter((file) => file.endsWith(".html"));
 const routes = new Map();
 const introductions = new Map();
 
@@ -120,11 +126,9 @@ for (const file of htmlFiles) {
   }
 
   if (route === "/" || route === "/ko/") {
-    const lines = [...document.querySelectorAll(".identity-hero__headline > span")].map((element) => normalize(element.textContent));
-    const expected = route === "/"
-      ? ["I study AI systems", "and build software for research."]
-      : ["AI 시스템을 공부하고,", "연구에 필요한 소프트웨어를 만듭니다."];
-    if (JSON.stringify(lines) !== JSON.stringify(expected)) failures.push(`${route}: Hero line breaks changed (${JSON.stringify(lines)})`);
+    const target = route === "/" ? "/about/" : "/ko/about/";
+    const actions = [...document.querySelectorAll(".identity-hero__actions a")];
+    if (actions.length !== 1 || actions[0]?.getAttribute("href") !== target) failures.push(`${route}: the hero must link directly to the matching public profile`);
   }
 
   if (route.startsWith("/ko/")) {

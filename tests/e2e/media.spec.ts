@@ -40,13 +40,13 @@ test.describe("approved public media", () => {
     test(`${route} renders a compact introduction and real project evidence`, async ({ page }) => {
       await gotoPublicRoute(page, route);
       await expect(page.locator('main canvas')).toHaveCount(0);
-      await expect(page.locator(".identity-hero picture img")).toHaveCount(0);
+      await expect(page.locator(".identity-hero picture img")).toHaveAttribute("src", /flowvla-ur5e/);
       await expect(page.locator(".home-desk picture img")).toHaveCount(3);
       await expect(page.locator('[data-desk-sheet="0"] [data-desk-front]')).toHaveAttribute("aria-hidden", "false");
       await expect(page.locator('.home-desk__story[data-active="true"] .home-desk__disclosure')).toContainText(/not a benchmark|벤치마크 결과가 아닙니다/);
       await expect(page.locator(".home-desk__media-caption")).toHaveCount(0);
       const images = page.locator("main picture img");
-      await expect(images).toHaveCount(3);
+      await expect(images).toHaveCount(4);
       for (let index = 0; index < await images.count(); index += 1) {
         const image = images.nth(index);
         await expect(image).toHaveAttribute("width", /\d+/);

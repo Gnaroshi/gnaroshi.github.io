@@ -160,14 +160,12 @@ test("compact Hero and approved evidence media stay measurable", async ({ page }
       const copy = await page.locator(".identity-hero__copy").boundingBox();
       expect(copy).not.toBeNull();
       await expect(page.locator('main canvas')).toHaveCount(0);
-      const desk=await page.locator('.home-desk').boundingBox();
-      expect(desk!.y).toBeLessThan(viewport.height);
+      const next=await page.locator('.home-publication').boundingBox();
+      expect(next!.y).toBeLessThan(viewport.height);
       expect(copy!.x + copy!.width).toBeLessThanOrEqual(viewport.width);
-      const writingAvailable = await page.locator('.desktop-nav [data-nav-href$="/blog"], .desktop-nav [data-nav-href$="/blog/"]').count();
-      await expect(page.locator(".identity-hero__actions .button")).toHaveCount(1 + writingAvailable);
-      await expect(page.locator('.identity-hero__actions a[href$="/research/"]')).toHaveCount(1);
-      await expect(page.locator('.identity-hero__actions a[href$="/blog/"]')).toHaveCount(writingAvailable);
-      const images = page.locator("main img");
+      await expect(page.locator(".identity-hero__actions .button")).toHaveCount(1);
+      await expect(page.locator('.identity-hero__actions a[href$="/about/"]')).toHaveCount(1);
+      const images = page.locator("main picture img");
       for (let index = 0; index < await images.count(); index += 1) {
         const image = images.nth(index);
         const hidden = await image.evaluate(element=>Boolean(element.closest('[aria-hidden="true"]')));

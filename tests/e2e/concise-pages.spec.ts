@@ -25,7 +25,7 @@ for (const prefix of ["", "/ko"]) {
     await expect(page.locator(".identity-hero__headline")).toBeVisible();
     await expect(page.locator("[data-project-desk]")).toHaveCSS("border-bottom-width", "0px");
     await expect(page.locator(".identity-hero__bio, .home-research, [data-system-workflow]")).toHaveCount(0);
-    expect(await page.locator("main section").count()).toBeLessThanOrEqual(3);
+    expect(await page.locator("main section").count()).toBeLessThanOrEqual(4);
     await page.locator("[data-desk-flip]").click();
     await expect(page.locator('[data-desk-back][aria-hidden="false"] ol')).toHaveCount(1);
     await expect(page.locator("[data-desk-workflow], .home-desk__open")).toHaveCount(0);
@@ -33,7 +33,7 @@ for (const prefix of ["", "/ko"]) {
     await gotoPublicRoute(page, `${prefix}/about/`);
     await expect(page.locator(".interactive-identity")).toBeVisible();
     await expect(page.locator(".interactive-identity figcaption, #about-skills, [data-tool-connections]")).toHaveCount(0);
-    await expect(page.locator(".prose-stack p")).toHaveCount(1);
+    await expect(page.locator(".about-bio")).toHaveCount(1);
     await expect(page.locator("#about-values, #about-tools, #about-links")).toHaveCount(0);
 
     await gotoPublicRoute(page, `${prefix}/research/`);

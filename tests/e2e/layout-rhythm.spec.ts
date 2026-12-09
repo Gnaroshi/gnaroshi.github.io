@@ -5,10 +5,9 @@ for (const locale of ["", "/ko"]) {
     for (const viewport of [{ width:320, height:568 }, { width:390, height:844 }, { width:1024, height:768 }]) {
       await page.setViewportSize(viewport);
       await page.goto(`${locale}/`);
-      const nextHeading = page.locator(".home-desk h2");
+      const nextHeading = page.locator(".home-publication h2");
       const box = await nextHeading.boundingBox();
       expect(box!.y + box!.height).toBeLessThan(viewport.height);
-      await expect(page.locator("[data-desk-select]").first()).toBeInViewport();
       const actions = await page.locator(".identity-hero__actions .button").all();
       for (const action of actions) {
         const actionBox = await action.boundingBox();
