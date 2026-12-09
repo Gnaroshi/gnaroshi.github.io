@@ -101,9 +101,13 @@
       }
 
       const navigationBottom = navigation.getBoundingClientRect().bottom;
-      const activationLine = navigation.dataset.scrollSpyOffset === "header"
+      const baseActivationLine = navigation.dataset.scrollSpyOffset === "header"
         ? headerBottom + 12
         : Math.max(headerBottom, navigationBottom) + 12;
+      const activationLine = Math.max(baseActivationLine, ...pairs.map(({target}) => {
+        // A link can reserve a slightly larger gap below its sticky controls.
+        return (Number.parseFloat(getComputedStyle(target).scrollMarginTop) || 0) + 2;
+      }));
       let current = pairs[0]!;
       let currentTop = Number.NEGATIVE_INFINITY;
       for (const pair of pairs) {

@@ -6,7 +6,7 @@ import LanguageSwitcher from "../LanguageSwitcher.astro";
 
 interface Props { currentPath: string; locale: Locale; alternateUrls?: AlternateUrls }
 const { currentPath, locale, alternateUrls } = Astro.props;
-const mobileNavigation = [...getPrimaryNavigation(locale), ...getUtilityNavigation(locale)];
+const mobileNavigation = [...getPrimaryNavigation(locale, undefined, currentPath), ...getUtilityNavigation(locale)];
 ---
 
 <div class="mobile-nav" data-mobile-nav>

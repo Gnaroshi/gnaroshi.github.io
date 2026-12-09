@@ -124,7 +124,7 @@ test("theme SVG is optically centered in both themes", async ({ page }) => {
 
 test("page header starts align within each shell without blank eyebrow spacers", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
-  for (const routesInShell of [["/research/", "/projects/", "/blog/", "/about/"], ["/queue/", "/growth/"]]) {
+  for (const routesInShell of [["/research/", "/projects/", "/blog/"], ["/queue/", "/growth/"]]) {
     const starts = [];
     for (const route of routesInShell) {
       await gotoPublicRoute(page, route);
@@ -132,6 +132,9 @@ test("page header starts align within each shell without blank eyebrow spacers",
     }
     expect(Math.max(...starts) - Math.min(...starts)).toBeLessThanOrEqual(4);
   }
+  await gotoPublicRoute(page, "/about/");
+  await expect(page.locator(".about-introduction h1")).toBeVisible();
+  expect((await page.locator(".about-introduction h1").boundingBox())!.y).toBeLessThan(200);
 });
 
 test("header switches before navigation can wrap", async ({ page }) => {
@@ -160,7 +163,7 @@ test("compact Hero and approved evidence media stay measurable", async ({ page }
       const copy = await page.locator(".identity-hero__copy").boundingBox();
       expect(copy).not.toBeNull();
       await expect(page.locator('main canvas')).toHaveCount(0);
-      const next=await page.locator('.home-publication').boundingBox();
+      const next=await page.locator('.home-match').boundingBox();
       expect(next!.y).toBeLessThan(viewport.height);
       expect(copy!.x + copy!.width).toBeLessThanOrEqual(viewport.width);
       await expect(page.locator(".identity-hero__actions .button")).toHaveCount(1);

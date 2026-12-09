@@ -118,7 +118,7 @@ test("every visible button has an observable action", async ({ page }) => {
       const walkthrough=button.locator('xpath=ancestor::*[@data-walkthrough][1]');
       if(await walkthrough.count())await expect(walkthrough).not.toHaveAttribute("aria-busy","true");
       const after = await controlState(page, button);
-      if (await button.evaluate((element) => element.matches('[data-desk-select][aria-pressed="true"], [data-tool-choice][aria-pressed="true"], [data-research-mode][aria-pressed="true"], [data-project-filter][aria-pressed="true"], [data-walkthrough-select][aria-pressed="true"]')) && before.pressed === "true") {
+      if (await button.evaluate((element) => element.matches('[data-print-edition][aria-pressed="true"], [data-desk-select][aria-pressed="true"], [data-tool-choice][aria-pressed="true"], [data-research-mode][aria-pressed="true"], [data-project-filter][aria-pressed="true"], [data-walkthrough-select][aria-pressed="true"]')) && before.pressed === "true") {
         expect(after, `${route}: current selection is stable`).toEqual(before);
         const group=button.locator('xpath=ancestor::*[@role="group"][1]');
         await expect(group.locator('[aria-pressed="true"]')).toHaveCount(1);
@@ -328,14 +328,12 @@ test("signature motion is perceptible and remains optional", async ({ page }) =>
   await expect(heroTitle).toHaveCSS("animation-name", "none");
   await expect(heroTitle).toHaveCSS("transform", "none");
   await expect(page.locator(".site-main")).toHaveCSS("clip-path","none");
-  const photo = page.locator(".identity-hero__figure img");
-  const initialPose = await photo.evaluate(element => getComputedStyle(element).transform);
+  const print = page.locator(".identity-hero__art img");
   const titleBounds = await heroTitle.boundingBox();
-  await page.locator(".identity-hero").hover({ position: {x:200, y:100} });
-  await expect.poll(() => photo.evaluate(element => getComputedStyle(element).transform)).not.toBe(initialPose);
+  await page.locator("[data-print-next]").click();
+  await expect(page.locator(".identity-hero")).toHaveAttribute("data-edition", "1");
+  await expect.poll(() => print.evaluate(element => getComputedStyle(element).filter)).toContain("hue-rotate");
   expect(await heroTitle.boundingBox()).toEqual(titleBounds);
-  await page.mouse.move(0, 0);
-  await expect.poll(() => photo.evaluate(element => getComputedStyle(element).transform)).toBe(initialPose);
 
   await gotoPublicRoute(page, "/research/");
   const pageHeader = page.locator(".page-header");
@@ -368,8 +366,8 @@ test("signature motion is perceptible and remains optional", async ({ page }) =>
   await page.emulateMedia({ reducedMotion: "reduce" });
   await gotoPublicRoute(page, "/");
   await expect(page.locator(".identity-hero h1")).toHaveCSS("animation-name", "none");
-  await page.locator(".identity-hero").hover({ position: {x:200, y:100} });
-  await expect(page.locator(".identity-hero__figure img")).toHaveCSS("transform", "none");
+  await page.locator("[data-print-next]").click();
+  await expect(page.locator(".identity-hero__art img")).toHaveCSS("transform", "none");
   await gotoPublicRoute(page, "/projects/");
   const reducedEvidence = page.locator("[data-motion-media]").first();
   await reducedEvidence.scrollIntoViewIfNeeded();

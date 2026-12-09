@@ -4,8 +4,6 @@ import { englishQaRoutes, koreanQaRoutes } from "./qa-routes";
 import { getPrimaryNavigation, getUtilityNavigation } from "../../src/i18n/routes";
 
 test("primary and utility navigation capability snapshots are stable across every route and locale", async ({ page }) => {
-  const expected = [...getPrimaryNavigation("en"), ...getUtilityNavigation("en")]
-    .map((item) => item.href.replace(/\/$/, "") || "/");
   for (const [locale, routes] of [["en", englishQaRoutes], ["ko", koreanQaRoutes]] as const) {
     for (const route of routes) {
       await gotoPublicRoute(page, route === "/404" ? "/404.html" : route);
@@ -17,6 +15,8 @@ test("primary and utility navigation capability snapshots are stable across ever
         continue;
       }
       await expect(page.locator(".site-header")).toHaveCount(1);
+      const expected = [...getPrimaryNavigation("en", undefined, new URL(page.url()).pathname), ...getUtilityNavigation("en")]
+        .map((item) => item.href.replace(/\/$/, "") || "/");
       const desktop = await page.locator(".desktop-nav [data-nav-href]").evaluateAll((items) => items.map((item) => item.getAttribute("data-nav-href")));
       const utility = await page.locator(".utility-nav [data-nav-href]").evaluateAll((items) => items.map((item) => item.getAttribute("data-nav-href")));
       const normalized = [...desktop, ...utility].map((href) => String(href).replace(/^\/ko(?=\/|$)/, "").replace(/\/$/, "") || "/");
