@@ -70,6 +70,23 @@ for (const [locale, prefix] of [["en", ""], ["ko", "/ko"]] as const) {
   });
 }
 
+test("loading the edition control does not push the projects down", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const response = await page.request.get("/");
+  const html = await response.text();
+  await page.route("**/", route => route.fulfill({ response, body: html.replace(/<script\b[^>]*type="module"[^>]*>[\s\S]*?<\/script>/g, "") }));
+  await page.goto("/");
+  const heading = page.locator(".home-desk h2");
+  await expect(page.locator("[data-print-controls]")).toBeHidden();
+  const initial = await heading.boundingBox();
+
+  await page.unrouteAll();
+  await page.reload();
+  await expect(page.locator("[data-print-controls]")).toBeVisible();
+  const interactive = await heading.boundingBox();
+  expect(interactive!.y).toBeCloseTo(initial!.y);
+});
+
 test("mouse and touch pick editions while keyboard focus remains visible", async ({ page, browser, baseURL }) => {
   await page.goto("/");
   const swatch = page.locator('[data-print-edition="1"]');

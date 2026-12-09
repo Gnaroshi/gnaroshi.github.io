@@ -32,7 +32,7 @@
 .identity-hero__actions .button:hover { background:transparent; color:var(--print-ink); border-color:var(--print-ink); box-shadow:none; }
 .identity-hero a:focus-visible, .identity-hero button:focus-visible { outline:2px solid var(--print-ink); outline-offset:3px; }
 .identity-hero__print { grid-area:print; justify-self:start; min-width:0; }
-.identity-hero__print[hidden] { visibility:hidden; }
+.identity-hero__print[hidden] { display:block; visibility:hidden; }
 .identity-hero__print button { display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; background:none; color:var(--print-ink); cursor:pointer; }
 .identity-hero__swatches { display:grid; grid-template-columns:repeat(4,44px); margin-inline-start:-8px; }
 .identity-hero__swatches button > span { width:19px; height:19px; border:1px solid currentColor; box-shadow:0 0 0 1px var(--print-paper); }
