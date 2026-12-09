@@ -54,7 +54,7 @@ const labels = locale === "ko" ? {
       <div class="selected-list">
         {selected.map((project) => { const story = getProjectStory(locale, project.id); const media = getProjectMedia(project.id)!; const href = getLocalePath(locale, `/projects/${project.slug}/`); return <article class="selected-project" data-project-id={project.id} data-project-kind={project.kind} style={`--source-media-ratio:${media.width}/${media.height}`}>
           <figure class="selected-project__figure">
-            <a class="selected-project__media" data-card-part="media" data-motion-media href={href}><ResponsiveImage asset={media} locale={locale} sizes="(min-width: 1024px) 58vw, 100vw"/></a>
+            <a class="selected-project__media" data-card-part="media" data-motion-media href={href}><ResponsiveImage asset={media} locale={locale} sizes="(min-width: 1024px) 55vw, 100vw" loading={project === selected[0] ? "eager" : "lazy"}/></a>
             <figcaption>{story.scenario.demoDisclosure}</figcaption>
           </figure>
           <div class="selected-project__copy"><ProjectCardHeader project={project} locale={locale} title={story.title} href={href}/><p class="project-meta" data-card-part="meta">{productStatusLabels[locale][project.productStatus]} · {project.platforms.map((id) => platformLabels[id][locale]).join(" · ")}</p><p data-card-part="summary" data-card-summary>{story.cardSummary}</p><TechStackStrip ids={project.techStack} max={4} label={labels.stack}/></div>
@@ -83,5 +83,7 @@ const labels = locale === "ko" ? {
 <style>
   .projects-intro { max-width:820px; }
   .projects-intro :global(.page-header) { margin-bottom:0; }
+  .projects-page :global(.projects-overview) { border-block-end:1px solid var(--color-border-strong); }
+  .projects-page :global(.projects-overview a[aria-current="location"]) { background:transparent; }
   :global(.projects-page [hidden]) { display:none !important; }
 </style>

@@ -12,6 +12,7 @@ export function mountResearchExplorer(root:HTMLElement):void {
   const modeButton = root.querySelector<HTMLButtonElement>("[data-research-mode]")!;
   const previous = root.querySelector<HTMLButtonElement>("[data-research-previous]")!;
   const next = root.querySelector<HTMLButtonElement>("[data-research-next]")!;
+  const position = root.querySelector<HTMLElement>("[data-research-position]")!;
   const labels = JSON.parse(root.dataset.explorerLabels!) as {all:string;explore:string};
   const reduced = matchMedia("(prefers-reduced-motion:reduce)");
   let mode = "focus", selected = 0;
@@ -42,6 +43,7 @@ export function mountResearchExplorer(root:HTMLElement):void {
     imageAlts.forEach((images,i)=>images.forEach(({image,alt})=>{image.alt=mode === "focus" && i !== selected?"":alt;}));
     links.forEach((link,i) => {if(i === selected)link.setAttribute("aria-current","location");else link.removeAttribute("aria-current");});
     previous.disabled=selected === 0;next.disabled=selected === topics.length-1;
+    position.textContent = `${selected + 1} / ${topics.length}`;
     fitSelectedFigure();
   };
   const onSlide = () => {
