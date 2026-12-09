@@ -1,30 +1,133 @@
 ---
+import { ArrowUpRight } from "lucide-react";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import StructuredData from "../components/StructuredData.astro";
 import ExternalLink from "../components/common/ExternalLink.astro";
-import PageHeader from "../components/layout/PageHeader.astro";
 import PageShell from "../components/layout/PageShell.astro";
 import InteractiveIdentity from "../components/identity/InteractiveIdentity.astro";
-import { getLocalizedData } from "../data/locales";
+import { academicProfile } from "../data/facts/academicProfile";
+import { academicCopy } from "../data/locales/academicProfile";
 import { profile } from "../data/profile";
 import type { Locale } from "../i18n/types";
-import { translate } from "../i18n/utils";
+import { getLocalePath } from "../i18n/utils";
 interface Props { locale: Locale }
 const { locale } = Astro.props;
-const data = getLocalizedData(locale);
-const links = [{ label: "GitHub", href: profile.links.github }, profile.links.email ? { label: "Email", href: `mailto:${profile.links.email}` } : null, profile.links.scholar ? { label: "Google Scholar", href: profile.links.scholar } : null, profile.links.linkedin ? { label: "LinkedIn", href: profile.links.linkedin } : null, profile.links.cv ? { label: "CV", href: profile.links.cv } : null].filter(Boolean) as Array<{ label: string; href: string }>;
+const copy = academicCopy[locale];
+const canonical = getLocalePath(locale, "/about/");
+const sections = [
+  ["publications", copy.publications],
+  ["education", copy.education],
+  ["honors", copy.honors]
+];
 ---
 
-<BaseLayout locale={locale} title={translate(locale, "about.title")} description={data.profile.aboutIntroduction} width="wide">
+<BaseLayout locale={locale} title={copy.name} description={copy.introduction} canonical={canonical} width="wide">
+  <StructuredData data={{
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    url: new URL(canonical, profile.domain).href,
+    mainEntity: { "@id": `${profile.domain}/#person`, "@type": "Person", name: profile.englishName, alternateName: [profile.publicAlias, profile.koreanName], sameAs: [profile.links.github] }
+  }} />
   <PageShell class="about-page">
-    <div class="about-introduction"><div class="about-introduction__copy"><PageHeader title={translate(locale, "about.title")} description={data.profile.aboutIntroduction} /><div class="prose-stack">{data.profile.bio.map((paragraph) => <p>{paragraph}</p>)}</div><div class="link-row">{links.map((link) => <ExternalLink href={link.href}>{link.label}</ExternalLink>)}</div></div><InteractiveIdentity locale={locale} /></div>
+    <div class="about-introduction">
+      <header class="about-introduction__copy">
+        <p class="about-alias">{profile.publicAlias}</p>
+        <h1>{copy.name}</h1>
+        {locale === "ko" && <p class="about-name-en" lang="en">{profile.englishName}</p>}
+        <p class="about-affiliation">{copy.institution} · {copy.role}</p>
+        <p class="about-bio">{copy.introduction}</p>
+        <ul role="list" class="about-interests">{copy.interests.map(interest => <li>{interest}</li>)}</ul>
+        <div class="link-row">
+          <ExternalLink href={profile.links.github}>GitHub</ExternalLink>
+          <ExternalLink href={academicProfile.labUrl}>{copy.lab}</ExternalLink>
+        </div>
+      </header>
+      <InteractiveIdentity locale={locale} />
+    </div>
+
+    <nav class="about-contents" aria-label={copy.profileContents} data-in-page-navigation>
+      {sections.map(([id, label]) => <a href={`#${id}`} data-in-page-link>{label}</a>)}
+    </nav>
+
+    <section class="profile-band" aria-labelledby="publications">
+      <h2 id="publications" data-in-page-section tabindex="-1">{copy.publications}</h2>
+      <ol class="profile-papers" role="list">
+        {academicProfile.publications.map(publication => <li id={publication.id} data-in-page-section tabindex="-1">
+          <p class="profile-entry-meta">
+            {"onlineYear" in publication
+              ? `${publication.venue} ${publication.volume}, ${publication.article} (${publication.year}) · ${copy.publicationStatus[publication.id]} ${publication.onlineYear}`
+              : `${publication.venue} ${publication.year} · ${copy.publicationStatus[publication.id]}`}
+          </p>
+          <h3 lang="en">{publication.title}</h3>
+          <p lang="en" class="profile-authors">{publication.authors.map((author, index) => <>{index > 0 && ", "}{author === profile.englishName ? <strong>{author}</strong> : author}</>)}</p>
+          <div class="link-row">
+            <a href={publication.paper} aria-label={`${copy.paper}: ${publication.title}`}>{copy.paper}<ArrowUpRight size={15} aria-hidden="true" /></a>
+            {"project" in publication && <a href={publication.project}>{copy.project}<ArrowUpRight size={15} aria-hidden="true" /></a>}
+          </div>
+        </li>)}
+      </ol>
+    </section>
+
+    <section class="profile-band" aria-labelledby="education">
+      <h2 id="education" data-in-page-section tabindex="-1">{copy.education}</h2>
+      <div class="profile-education">
+        <p class="profile-entry-meta">{academicProfile.graduateStart}–{copy.now}</p>
+        <div>
+          <h3>{copy.graduate}</h3>
+          <p>{copy.institution} · {copy.lab}</p>
+          <p>{copy.advisor}</p>
+          <p class="profile-experience">{copy.experience}</p>
+        </div>
+        <p class="profile-entry-meta">{academicProfile.undergraduateYear}</p>
+        <div><h3>{copy.undergraduate}</h3><p>{copy.institution}</p></div>
+      </div>
+    </section>
+
+    <section class="profile-band" aria-labelledby="honors">
+      <h2 id="honors" data-in-page-section tabindex="-1">{copy.honors}</h2>
+      <div class="profile-education">
+        <p class="profile-entry-meta">{academicProfile.honorsYear}</p>
+        <div><h3>{copy.awardEvent}</h3><p>{copy.award}</p></div>
+      </div>
+    </section>
   </PageShell>
 </BaseLayout>
 
 <style>
-  .about-introduction { position:relative; display:grid; gap:var(--space-5); align-items:start; isolation:isolate; }
-  .about-introduction__copy { position:relative; z-index:1; display:grid; gap:var(--space-5); }
-  .about-introduction :global(.interactive-identity) { position:relative; z-index:1; }
-  .about-introduction :global(.page-header) { margin:0; }
-  .about-page .prose-stack { max-width:720px; }
-  @media (min-width:768px) { .about-introduction { grid-template-columns:minmax(0,1fr) minmax(240px,.6fr); gap:var(--space-7); } }
+  .about-introduction { display:grid; gap:var(--space-6); align-items:center; padding-block:var(--space-3) var(--space-4); }
+  .about-introduction__copy { display:grid; gap:var(--space-3); min-width:0; }
+  .about-alias, .profile-entry-meta { color:var(--color-accent); font:700 var(--text-sm)/1.5 var(--font-mono); }
+  .about-introduction h1 { font-size:var(--display-sm); line-height:1.05; max-width:none; }
+  .about-name-en { color:var(--color-text-muted); font-size:var(--text-lg); }
+  .about-affiliation { font-weight:700; }
+  .about-bio { color:var(--color-text-secondary); max-width:57ch; line-height:1.65; }
+  .about-interests { display:flex; flex-wrap:wrap; gap:0 var(--space-4); margin:0; padding:0; list-style:none; color:var(--color-text-secondary); font-size:var(--text-sm); }
+  .about-interests li { padding-block:var(--space-1); }
+  .about-interests li::before { content:""; display:inline-block; inline-size:5px; block-size:5px; background:var(--color-identity-teal); vertical-align:middle; margin-inline-end:var(--space-2); }
+  .about-introduction :global(.interactive-identity) { margin-inline:auto; width:min(100%, 17rem); }
+  .link-row { gap:var(--space-4); }
+  .link-row a, .about-contents a { display:inline-flex; align-items:center; gap:var(--space-1); min-height:44px; font-size:var(--text-sm); font-weight:650; }
+  .about-contents { display:flex; flex-wrap:wrap; gap:0 var(--space-5); border-block:1px solid var(--color-border-strong); padding-block:var(--space-1); }
+  .about-contents a[aria-current="location"] { color:var(--color-text); text-decoration-thickness:2px; }
+  .profile-band { display:grid; gap:var(--space-5); padding-block:var(--space-3) var(--space-5); }
+  .profile-band + .profile-band { border-top:1px solid var(--color-border); padding-top:var(--space-6); }
+  .profile-band h2 { font-size:var(--text-2xl); }
+  .profile-band h3 { max-width:62ch; font-size:var(--text-lg); }
+  .profile-papers { display:grid; margin:0; padding:0; list-style:none; }
+  .profile-papers li { display:grid; gap:var(--space-2); padding-block:var(--space-4); }
+  .profile-papers li:first-child { padding-top:0; }
+  .profile-papers li + li { border-top:1px solid var(--color-border); }
+  .profile-authors, .profile-education p:not(.profile-entry-meta) { color:var(--color-text-secondary); }
+  .profile-education { display:grid; gap:var(--space-2) var(--space-5); align-items:baseline; }
+  .profile-education > div:not(:last-child) { margin-bottom:var(--space-4); }
+  .profile-education h3 { margin-bottom:var(--space-1); }
+  .profile-experience { margin-block-start:var(--space-3); }
+  [data-in-page-section] { scroll-margin-top:calc(var(--header-height) + var(--space-5)); }
+  @media (min-width: 768px) {
+    .about-introduction { grid-template-columns:minmax(0,1fr) minmax(14rem, .52fr); gap:var(--space-8); padding-block:var(--space-5) var(--space-6); }
+    .about-introduction h1 { font-size:var(--display-md); }
+    .about-bio { font-size:var(--text-lg); }
+    .profile-band { grid-template-columns:minmax(0, .32fr) minmax(0, 1fr); gap:var(--space-7); }
+    .profile-education { grid-template-columns:max-content minmax(0, 1fr); }
+  }
 </style>

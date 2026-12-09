@@ -166,6 +166,10 @@ video {
   width: var(--width-dashboard);
 }
 
+.site-main--full {
+  width: 100%;
+}
+
 .site-main--flush {
   padding-top: 0;
 }
