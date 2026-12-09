@@ -77,7 +77,7 @@
   .identity-hero__inner { grid-template-rows:1fr 52px; min-height:28rem; padding-block-end:var(--space-4); }
   .identity-hero__copy { padding-block:max(3rem, 8vh) var(--space-4); width:50%; }
   .identity-hero h1 { font-size:var(--display-md); }
-  .identity-hero__art img { width:min(47%,30rem); margin-inline-end:calc(max(var(--gutter), (100% - var(--container-content)) / 2)); margin-block-start:0; align-self:center; }
+  .identity-hero__art img { width:min(43%,30rem); margin-inline-end:calc(max(var(--gutter), (100% - var(--container-content)) / 2)); margin-block-start:0; align-self:center; }
   .identity-hero__art > span { font-size:9rem; }
 }
 @media (min-width:1100px) {

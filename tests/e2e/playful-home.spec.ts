@@ -59,6 +59,18 @@ test("sound is opt-in, drives the active keys, and can stop", async ({ page }) =
   await expect(page.locator("[data-sounding]")).toHaveCount(0);
 });
 
+test("the hero keeps the name and the illustration in separate space", async ({ page }) => {
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 850 });
+    for (const locale of ["", "/ko"]) {
+      await page.goto(`${locale}/`);
+      const title = (await page.locator(".identity-hero h1").boundingBox())!;
+      const image = (await page.locator(".identity-hero__art img").boundingBox())!;
+      expect(title.x + title.width <= image.x || image.y + image.height <= title.y, `${locale || "en"} at ${width}px`).toBe(true);
+    }
+  }
+});
+
 test("without JavaScript home still introduces its owner", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
   try {
