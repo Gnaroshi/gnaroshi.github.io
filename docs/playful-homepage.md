@@ -6,6 +6,12 @@ Home introduces Mingyu Jung and leads to the bilingual About profile. Research l
 - Projects follow the introduction. Captured evidence and the corresponding project summary sit side by side on wide screens, or in reading order on narrow screens. Recent blog posts appear when available.
 - The unrelated matching game and note player were removed, including their scripts and styles. Profile and portfolio links work without JavaScript.
 
+## Verified release: 2026-12-09
+
+- Website `390606cafdf9fdb5d4dc1ae10a6d967d68bf03fb`, Pages artifact `ec708c36cc4f24c88fdd6135d28863453417911f`, unchanged public feed `1deb21d9e0ca9c2f13211ea54ddef0370d4bb7fb`. The live build record matched all pinned inputs; nine live responses matched the production files byte for byte. Actions stayed disabled.
+- Reviewed both homepages at 320, 390, 768 and 1440px in light and dark modes, including the selected evidence, workflow, and footer. Verified pointer and touch selection, keyboard focus, About navigation, and reduced-motion behavior. A live WebKit capture exposed mirrored backfaces despite passing state tests; added a rendered-pixel regression and confirmed the corrected screenshot and workflow on live Chromium and WebKit in both locales.
+- Build, type, i18n, link, public copy/tone, smoke and accessibility checks passed. Feed tests validated 14 builds and rejected six malformed fixtures. Seven route performance checks passed; the local Home CLS measurement dropped from 0.033 to 0.000 after reserving the editions row. Initial HTML measured 8,790 to 6,343 bytes when gzipped independently (28% smaller). No new runtime package.
+
 ## Earlier releases
 
 [PR #55](https://github.com/Gnaroshi/gnaroshi.github.io/pull/55) introduced the interactions and scoped navigation change. Source `7e7f8dec2d73803f552ca4a8e87888bd6593d0cd` and unchanged public feed `1deb21d9e0ca9c2f13211ea54ddef0370d4bb7fb` were published as `96e08b41420a994237e440754b834736340cd9fd` on `gh-pages`. Live provenance matched and the retired hero image returned 404. The existing Pages configuration was unchanged and Actions stayed disabled.
