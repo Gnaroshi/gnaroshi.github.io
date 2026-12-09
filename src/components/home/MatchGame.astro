@@ -1,5 +1,5 @@
 ---
-import { Blend, CircuitBoard, Command, RotateCcw } from "lucide-react";
+import { Blend, CircuitBoard, Command, Play, RotateCcw } from "lucide-react";
 import type { Locale } from "../../i18n/types";
 const { locale } = Astro.props as { locale: Locale };
 const labels = locale === "ko"
@@ -8,11 +8,13 @@ const labels = locale === "ko"
 ---
 
 <section class="home-match" aria-labelledby="match-title" data-match data-labels={JSON.stringify(labels)} hidden>
-  <div class="home-match__copy">
+  <header class="home-match__heading">
     <h2 id="match-title">{labels.title}</h2>
-    <p data-match-score aria-live="polite">{labels.score} 0 / 3</p>
-    <button class="button" type="button" data-match-start><RotateCcw size={17} aria-hidden="true" /><span>{labels.play}</span></button>
-  </div>
+    <button type="button" data-match-start aria-label={labels.play} title={labels.play}>
+      <span data-match-play aria-hidden="true"><Play size={18} /></span>
+      <span data-match-restart aria-hidden="true" hidden><RotateCcw size={18} /></span>
+    </button>
+  </header>
   <div class="home-match__board" role="group" aria-labelledby="match-title">
     {Array.from({ length: 6 }, (_, i) => <button type="button" data-match-tile aria-label={`${labels.tile} ${i + 1}`} disabled>
       <span data-match-cover aria-hidden="true">?</span>
@@ -21,6 +23,7 @@ const labels = locale === "ko"
       <span data-symbol="2" aria-hidden="true" hidden><Command /></span>
     </button>)}
   </div>
+  <p data-match-score aria-live="polite">{labels.score} 0 / 3</p>
 </section>
 
 <script>
@@ -57,7 +60,10 @@ const labels = locale === "ko"
         const j = Math.floor(Math.random() * (i + 1));
         [deck[i], deck[j]] = [deck[j]!, deck[i]!];
       }
-      start.querySelector("span")!.textContent = labels.restart;
+      start.setAttribute("aria-label", labels.restart);
+      start.title = labels.restart;
+      start.querySelector("[data-match-play]")!.setAttribute("hidden", "");
+      start.querySelector("[data-match-restart]")!.removeAttribute("hidden");
       score.textContent = `${labels.score} 0 / 3`;
       buttons.forEach((button, i) => { button.disabled = false; show(i, false); });
       buttons[0]!.focus({ preventScroll: true });
@@ -90,12 +96,12 @@ const labels = locale === "ko"
 </script>
 
 <style>
-  .home-match { display:grid; align-items:center; gap:var(--space-4); padding:var(--space-5) 0; }
+  .home-match { display:grid; align-content:start; gap:var(--space-3); padding-block:var(--space-5); }
   .home-match[hidden], .home-match [hidden] { display:none; }
-  .home-match__copy { display:grid; justify-items:start; gap:var(--space-2); }
-  .home-match h2 { font-size:var(--text-2xl); }
-  .home-match p { color:var(--color-text-secondary); font:var(--text-sm)/1.4 var(--font-mono); }
-  .home-match__copy .button { min-height:44px; gap:var(--space-2); }
+  .home-match__heading { display:flex; gap:var(--space-3); align-items:center; justify-content:space-between; }
+  .home-match h2 { font-size:var(--text-xl); }
+  .home-match p { min-block-size:2.8em; color:var(--color-text-secondary); font:var(--text-sm)/1.4 var(--font-mono); }
+  .home-match__heading button { display:grid; place-items:center; flex:0 0 44px; min-height:44px; padding:0; border:1px solid var(--color-border-strong); background:var(--color-surface); color:var(--color-text); cursor:pointer; }
   .home-match__board { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-2); }
   .home-match__board button {
     min-width:0; display:grid; place-items:center; min-height:54px;
@@ -105,5 +111,6 @@ const labels = locale === "ko"
   .home-match__board button:disabled { cursor:default; }
   .home-match__board button[data-tile-state="open"] { color:var(--color-text); background:var(--color-surface-raised); border-color:var(--color-accent); }
   .home-match__board button[data-tile-state="matched"] { color:var(--color-accent); background:var(--color-accent-soft); border:2px solid var(--color-accent); }
-  @media (min-width:900px) { .home-match { grid-template-columns:minmax(0,.95fr) minmax(0,1fr); } }
+  .home-match button:not(:disabled):active { background:var(--color-accent-soft); }
+  @media (max-width:767px) { .home-match p { min-block-size:1.4em; } }
 </style>

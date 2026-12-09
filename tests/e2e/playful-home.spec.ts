@@ -64,11 +64,73 @@ test("the hero keeps the name and the illustration in separate space", async ({ 
     await page.setViewportSize({ width, height: 850 });
     for (const locale of ["", "/ko"]) {
       await page.goto(`${locale}/`);
-      const title = (await page.locator(".identity-hero h1").boundingBox())!;
-      const image = (await page.locator(".identity-hero__art img").boundingBox())!;
-      expect(title.x + title.width <= image.x || image.y + image.height <= title.y, `${locale || "en"} at ${width}px`).toBe(true);
+      const copy = (await page.locator(".identity-hero__copy").boundingBox())!;
+      const image = (await page.locator(".identity-hero__art").boundingBox())!;
+      expect(copy.x + copy.width <= image.x || copy.y + copy.height <= image.y, `${locale || "en"} at ${width}px`).toBe(true);
     }
   }
+});
+
+test("playground headings and controls share edges without moving on interaction", async ({ page }) => {
+  for (const width of [1440, 768, 390, 320]) {
+    for (const locale of ["", "/ko"]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`${locale}/`);
+      const heading = page.locator(".home-match__heading");
+      const board = page.locator(".home-match__board");
+      const signalHeading = page.locator(".signal-keys__heading");
+      const pads = page.locator(".signal-keys__pads");
+      const start = page.locator("[data-match-start]");
+      const firstBox = (await heading.boundingBox())!;
+      const secondBox = (await signalHeading.boundingBox())!;
+      const boardBounds = (await board.boundingBox())!;
+      const padsBounds = (await pads.boundingBox())!;
+      expect(boardBounds.x).toBe(firstBox.x);
+      expect(padsBounds.x).toBe(secondBox.x);
+      expect(boardBounds.y - firstBox.y - firstBox.height).toBeCloseTo(padsBounds.y - secondBox.y - secondBox.height, 0);
+      if (width >= 768) expect(Math.abs(firstBox.y - secondBox.y)).toBeLessThanOrEqual(1);
+      else expect(secondBox.x).toBe(firstBox.x);
+
+      await start.click();
+      await page.locator("[data-match-tile]").nth(0).click();
+      await page.locator("[data-match-tile]").nth(1).click();
+      await page.locator("[data-note]").first().click();
+      const updated = (await board.boundingBox())!;
+      expect(updated.width).toBe(boardBounds.width);
+      expect(updated.height).toBe(boardBounds.height);
+      expect((await pads.boundingBox())!.width).toBe(padsBounds.width);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
+test("pointer activation has no detached box while keyboard focus stays visible", async ({ page, browser }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const start = page.locator("[data-match-start]");
+  await start.click();
+  const tile = page.locator("[data-match-tile]").first();
+  await expect(tile).toHaveCSS("outline-style", "none");
+  await expect(page.locator(".interaction-pulse")).toHaveCount(0);
+  await page.keyboard.press("Tab");
+  const keyboardFocused = page.locator(":focus-visible");
+  await expect(keyboardFocused).toHaveCount(1);
+  await expect(keyboardFocused).toHaveCSS("outline-style", "solid");
+  await expect(keyboardFocused).toHaveCSS("outline-width", "2px");
+
+  const touch = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 } });
+  try {
+    const mobile = await touch.newPage();
+    await mobile.goto(new URL("/ko/", page.url()).href);
+    await mobile.locator("[data-print-next]").tap();
+    await expect(mobile.locator("[data-home-hero]")).toHaveAttribute("data-edition", "1");
+    const menu = mobile.locator("[data-mobile-nav-trigger]");
+    await menu.tap();
+    await expect(menu).toHaveAttribute("aria-expanded", "true");
+    const highlight = await menu.evaluate(element => getComputedStyle(element).getPropertyValue("-webkit-tap-highlight-color"));
+    expect(highlight).toBe("rgba(0, 0, 0, 0)");
+    await expect(mobile.locator(".interaction-pulse")).toHaveCount(0);
+  } finally { await touch.close(); }
 });
 
 test("without JavaScript home still introduces its owner", async ({ browser, baseURL }) => {

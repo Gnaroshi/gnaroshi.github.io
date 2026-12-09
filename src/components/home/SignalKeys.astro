@@ -108,14 +108,15 @@ const notes = [
 </script>
 
 <style>
-  .signal-keys { display:grid; grid-template-columns:minmax(0,1fr); align-content:center; gap:var(--space-3); padding:var(--space-5) 0; border-top:1px solid var(--color-border); }
+  .signal-keys { display:grid; grid-template-columns:minmax(0,1fr); align-content:start; gap:var(--space-3); padding:var(--space-5) 0; border-top:1px solid var(--color-border); }
   .signal-keys[hidden], .signal-keys [hidden] { display:none; }
   .signal-keys__heading { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); }
   .signal-keys h2 { font-size:var(--text-xl); }
   .signal-keys__pads { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:var(--space-2); }
   .signal-keys button { min-width:44px; min-height:44px; padding:0; display:grid; place-items:center; background:var(--color-surface); color:var(--color-text); border:1px solid var(--color-border-strong); cursor:pointer; }
   .signal-keys button:disabled { opacity:.5; cursor:default; }
-  .signal-keys__pads button { min-height:66px; font:700 var(--text-lg)/1 var(--font-mono); }
+  .signal-keys__pads button { min-height:54px; font:700 var(--text-lg)/1 var(--font-mono); }
+  .signal-keys button:not(:disabled):active { background:var(--color-accent-soft); }
   .signal-keys__pads button[aria-pressed="true"] { color:var(--color-accent); background:var(--color-accent-soft); box-shadow:inset 0 -4px var(--color-accent); }
   .signal-keys__pads button[data-sounding] { color:var(--color-surface); background:var(--color-text); }
   @media (min-width:768px) { .signal-keys { border-top:0; border-inline-start:1px solid var(--color-border); padding-inline-start:var(--space-6); } }

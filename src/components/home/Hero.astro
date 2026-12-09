@@ -12,10 +12,7 @@ const editions = ko ? ["오리지널", "야광", "실크스크린", "은판"] : 
 ---
 
 <section class="identity-hero" aria-labelledby="home-title" data-home-hero data-edition="0">
-  <div class="identity-hero__art" aria-hidden="true">
-    <span>GNAROSHI</span>
-    <img src="/media/identity/gnaroshi-print.webp" width="512" height="512" alt="" fetchpriority="high" />
-  </div>
+  <span class="identity-hero__wordmark" aria-hidden="true">GNAROSHI</span>
   <div class="identity-hero__inner">
     <div class="identity-hero__copy">
       <h1 id="home-title">{copy.name}</h1>
@@ -23,6 +20,9 @@ const editions = ko ? ["오리지널", "야광", "실크스크린", "은판"] : 
       <div class="identity-hero__actions">
         <a class="button button--primary" href={getLocalePath(locale, "/about/")} data-astro-prefetch>{copy.about}<ArrowRight size={18} aria-hidden="true" /></a>
       </div>
+    </div>
+    <div class="identity-hero__art" aria-hidden="true">
+      <img src="/media/identity/gnaroshi-print.webp" width="512" height="512" alt="" fetchpriority="high" />
     </div>
     <div class="identity-hero__print" data-print-controls hidden>
       <button type="button" data-print-next aria-label={ko ? "다음 마스코트 에디션" : "Next mascot edition"}><Layers2 size={19} aria-hidden="true" /></button>
