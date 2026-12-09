@@ -9,7 +9,7 @@ for (const [prefix, name] of [["", "Mingyu Jung"], ["/ko", "정민규"]] as cons
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
       const hero = page.locator(".identity-hero");
       await expect(hero.locator("figcaption a").first()).toBeVisible();
-      await expect(hero.locator("figcaption a").last()).toHaveText("CC BY 4.0");
+      await expect(hero.locator("figcaption a").last()).toContainText("CC BY 4.0");
       await expect(hero.locator("picture img")).toHaveAttribute("alt", /UR5e/);
       const action = hero.locator(".identity-hero__actions a");
       await action.focus();

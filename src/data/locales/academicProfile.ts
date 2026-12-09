@@ -24,7 +24,8 @@ const en = {
   award: "First prize in the Research and Intensive IT Education tracks",
   awardEvent: "Fall Ajou SOFTCON",
   featuredDetail: "Learning 3D motion at training time for robot manipulation.",
-  heroFigure: "UR5e setup from FlowVLA",
+  heroFigure: "UR5e setup · FlowVLA, Go et al.",
+  heroLicense: "Cropped · CC BY 4.0",
   profileContents: "On this page",
   heroImageAlt: "The FlowVLA UR5e robot arm reaching over a table of dishes and manipulation objects."
 };
@@ -54,7 +55,8 @@ const ko: AcademicCopy = {
   award: "연구 부문 및 IT 집중교육 부문 최우수상",
   awardEvent: "아주대학교 2학기 SOFTCON",
   featuredDetail: "학습 단계에서 3D 움직임을 익히는 로봇 조작 모델.",
-  heroFigure: "FlowVLA의 UR5e 실험 환경",
+  heroFigure: "UR5e 실험 환경 · FlowVLA, Go 외",
+  heroLicense: "부분 발췌 · CC BY 4.0",
   profileContents: "이 페이지의 목차",
   heroImageAlt: "그릇과 조작 대상이 놓인 작업대 위로 뻗은 FlowVLA 실험용 UR5e 로봇 팔."
 };
