@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "websiteCommit": "390606cafdf9fdb5d4dc1ae10a6d967d68bf03fb",
+  "websiteCommit": "77f8469f631f24534b6623635071e5eefcb3a794",
   "contentFeedCommit": "1deb21d9e0ca9c2f13211ea54ddef0370d4bb7fb",
-  "builtAt": "2026-12-09T08:37:34Z",
+  "builtAt": "2026-12-09T09:11:58Z",
   "workflowRunId": "local",
   "workflowRunAttempt": "0",
   "environment": "production",
