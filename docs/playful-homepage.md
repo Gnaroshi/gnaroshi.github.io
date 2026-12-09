@@ -8,3 +8,9 @@ Home introduces Mingyu Jung and leads to the bilingual About profile. Research l
 - The project workbench and recent writing follow these experiments. Home has no autoplay, render loop, new runtime dependency, or document transition. Profile and portfolio links work without JavaScript.
 
 Reference: [Andrea Aurelio Napoli’s interactive self-portrait](https://tympanus.net/codrops/2026/11/09/au-rel-io/) and [Yichen Xie’s interactive opening](https://tympanus.net/codrops/2026/10/06/yichen-xie-portfolio/) treat the first screen as a single object one can play with. Here the visitor changes the existing brand artwork instead of entering a load screen or unrelated scene.
+
+## Release
+
+[PR #55](https://github.com/Gnaroshi/gnaroshi.github.io/pull/55) introduced the interactions and scoped navigation change. Source `7e7f8dec2d73803f552ca4a8e87888bd6593d0cd` and unchanged public feed `1deb21d9e0ca9c2f13211ea54ddef0370d4bb7fb` were published as `96e08b41420a994237e440754b834736340cd9fd` on `gh-pages`. Live provenance matched and the retired hero image returned 404. The existing Pages configuration was unchanged and Actions stayed disabled.
+
+The production build, links, navigation, public tone, smoke tests, 11 targeted Chromium checks and six WebKit checks passed. Seven performance checks passed on the preceding build. Manual review and automated geometry checks found no name/art overlap on the final 320, 390, 768 and 1440px EN/KO light/dark matrix. On the live domain, changing the mascot, revealing a tile, playing/stopping notes and following About worked in both locales at 390px and 1440px.
