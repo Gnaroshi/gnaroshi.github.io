@@ -1,6 +1,6 @@
 # Content-Led Interaction Brief
 
-Latest Home direction: [December 2026 reference comparison](#december-2026-home-comparison). Home keeps the person, project evidence, and actual recent notes. Do not restore repeated research questions, a repository diagram, the About skills/map, or duplicate workflow lists. Project limitations and privacy remain visible on their own pages; optional technical facts start collapsed.
+Latest Home direction: [broader December portfolio survey](home-reference-review.md), with the first comparison retained below. Home keeps the person, project evidence, and actual recent notes. Research remains a global route, not a repeated Home section. Do not restore repeated research questions, a repository diagram, the About skills/map, or duplicate workflow lists. Project limitations and privacy remain visible on their own pages; optional technical facts start collapsed.
 
 Owner feedback on 2026-10-15 supersedes the abstract spatial-introduction direction. This is the implementation brief applied in this revision, not a request for the owner to write another prompt.
 
