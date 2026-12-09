@@ -85,5 +85,5 @@ const labels = locale === "ko" ? {
   .projects-intro :global(.page-header) { margin-bottom:0; }
   .projects-page :global(.projects-overview) { border-block-end:1px solid var(--color-border-strong); }
   .projects-page :global(.projects-overview a[aria-current="location"]) { background:transparent; }
-  :global(.projects-page [hidden]) { display:none !important; }
+  :global(.projects-page [hidden]:not(.project-filters)) { display:none !important; }
 </style>
