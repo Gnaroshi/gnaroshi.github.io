@@ -29,6 +29,7 @@ const searchMessages = {
   noMatch: translate(locale, "common.noResults")
 };
 const tagLabels = Object.fromEntries(tags.map((tag) => [tag, getLocalizedTagLabel(tag, locale)]));
+const originalLanguage = locale === "ko" ? "영어 원문" : "Korean original";
 ---
 
 <BaseLayout locale={locale} title={translate(locale, "nav.writing")} description={translate(locale, "writing.intro")} width="wide" robots={posts.length > 0 ? "index, follow" : "noindex, follow"}>
@@ -46,7 +47,16 @@ const tagLabels = Object.fromEntries(tags.map((tag) => [tag, getLocalizedTagLabe
     {showArchive && <a href={getLocalePath(locale, "/blog/archive/")}>{translate(locale, "writing.archive")}</a>}
   </PageHeader>
   <section class:list={["writing-index", posts.length === 0 && "writing-index--empty"]} aria-label={translate(locale, "writing.all")}>
-    {posts.length === 0 ? <div class="app-empty-state"><p>{translate(locale, "writing.noPosts")}</p><a class="button button--primary" href={getLocalePath(locale, "/research/")}>{translate(locale, "writing.emptyAction")}</a></div> : showDiscovery ? <BlogSearch client:visible posts={posts.map((post) => toBlogPostPreview(post, allPosts))} tags={tags} locale={locale} messages={searchMessages} tagLabels={tagLabels} /> : <ol>{posts.map((post) => <li><div class="writing-index__meta"><time datetime={post.data.pubDate.toISOString()}>{formatLocalizedDate(post.data.pubDate, locale)}</time>{post.data.featured && <span>{translate(locale, "writing.selected")}</span>}<BlogLanguages languages={getBlogPostLanguages(allPosts, post)} selected={post.data.locale} title={post.data.title} locale={locale} /></div><h2 lang={post.data.locale}><a href={getBlogPostHref(post)}>{post.data.title}</a></h2><p lang={post.data.locale}>{post.data.description}</p><div class="writing-index__tags">{post.data.tags.map((tag) => <span>{getLocalizedTagLabel(tag, locale)}</span>)}</div></li>)}</ol>}
+    {posts.length === 0 ? <div class="app-empty-state"><p>{translate(locale, "writing.noPosts")}</p><a class="button button--primary" href={getLocalePath(locale, "/research/")}>{translate(locale, "writing.emptyAction")}</a></div> : showDiscovery ? <BlogSearch client:visible posts={posts.map((post) => toBlogPostPreview(post, allPosts))} tags={tags} locale={locale} messages={searchMessages} tagLabels={tagLabels} /> : <ol>{posts.map((post) => <li>
+      <div class="writing-index__meta">
+        <time datetime={post.data.pubDate.toISOString()}>{formatLocalizedDate(post.data.pubDate, locale)}</time>
+        {locale !== post.data.locale && <span class="blog-original-language">{originalLanguage}</span>}
+        <BlogLanguages languages={getBlogPostLanguages(allPosts, post)} selected={post.data.locale} title={post.data.title} locale={locale} />
+      </div>
+      <h2 lang={post.data.locale}><a href={getBlogPostHref(post)} hreflang={post.data.locale}>{post.data.title}</a></h2>
+      <p lang={post.data.locale}>{post.data.description}</p>
+      <div class="writing-index__tags">{post.data.tags.map((tag) => <span>{getLocalizedTagLabel(tag, locale)}</span>)}</div>
+    </li>)}</ol>}
   </section>
   </PageShell>
 </BaseLayout>
@@ -55,9 +65,10 @@ const tagLabels = Object.fromEntries(tags.map((tag) => [tag, getLocalizedTagLabe
   .writing-index { display: grid; }
   .writing-index--empty .app-empty-state { padding:var(--space-5); background:var(--color-surface-muted); box-shadow:inset 4px 0 0 var(--color-identity-teal); }
   .writing-index > ol { padding: 0; margin: 0; list-style: none; }
-  .writing-index > ol > li { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: var(--space-2) var(--space-6); padding: var(--space-6) 0; border-bottom: 1px solid var(--color-border); }
+  .writing-index > ol > li { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: var(--space-3) var(--space-6); padding: var(--space-6) 0; border-block-start: 1px solid var(--color-border-strong); }
   .writing-index__meta { grid-row: span 3; display: grid; align-content: start; gap: var(--space-2); color: var(--color-text-muted); font-size: var(--text-sm); }
   .writing-index h2 a { color: var(--color-text); text-decoration: none; }
+  .writing-index h2 a:hover { color:var(--color-accent); text-decoration:underline; }
   .writing-index p { max-width: 66ch; color: var(--color-text-secondary); }
   .writing-index__tags { display: flex; flex-wrap: wrap; gap: var(--space-3); color: var(--color-text-muted); font-size: var(--text-xs); }
   @media (max-width: 767px) { .writing-index > ol > li { grid-template-columns: 1fr; } .writing-index__meta { grid-row: auto; display: flex; flex-wrap: wrap; } }

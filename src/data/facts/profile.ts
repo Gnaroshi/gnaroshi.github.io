@@ -1,8 +1,8 @@
 export const profileFacts = {
   displayName: "Gnaroshi",
   publicAlias: "Gnaroshi",
-  koreanName: "",
-  englishName: "",
+  koreanName: "정민규",
+  englishName: "Mingyu Jung",
   siteName: "Gnaroshi",
   domain: "https://gnaroshi.dev",
   profileImage: "",

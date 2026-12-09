@@ -328,8 +328,16 @@ test("signature motion is perceptible and remains optional", async ({ page }) =>
   await expect(heroTitle).toHaveCSS("animation-name", "none");
   await expect(heroTitle).toHaveCSS("transform", "none");
   await expect(page.locator(".site-main")).toHaveCSS("clip-path","none");
+  const photo = page.locator(".identity-hero__figure img");
+  const initialPose = await photo.evaluate(element => getComputedStyle(element).transform);
+  const titleBounds = await heroTitle.boundingBox();
+  await page.locator(".identity-hero").hover({ position: {x:200, y:100} });
+  await expect.poll(() => photo.evaluate(element => getComputedStyle(element).transform)).not.toBe(initialPose);
+  expect(await heroTitle.boundingBox()).toEqual(titleBounds);
+  await page.mouse.move(0, 0);
+  await expect.poll(() => photo.evaluate(element => getComputedStyle(element).transform)).toBe(initialPose);
 
-  await gotoPublicRoute(page, "/about/");
+  await gotoPublicRoute(page, "/research/");
   const pageHeader = page.locator(".page-header");
   await expect(pageHeader).toHaveCSS("animation-name", "site-page-rail-enter");
   const railSizes = await pageHeader.evaluate((element) => {
@@ -360,6 +368,8 @@ test("signature motion is perceptible and remains optional", async ({ page }) =>
   await page.emulateMedia({ reducedMotion: "reduce" });
   await gotoPublicRoute(page, "/");
   await expect(page.locator(".identity-hero h1")).toHaveCSS("animation-name", "none");
+  await page.locator(".identity-hero").hover({ position: {x:200, y:100} });
+  await expect(page.locator(".identity-hero__figure img")).toHaveCSS("transform", "none");
   await gotoPublicRoute(page, "/projects/");
   const reducedEvidence = page.locator("[data-motion-media]").first();
   await reducedEvidence.scrollIntoViewIfNeeded();

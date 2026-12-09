@@ -84,11 +84,11 @@ test("editorial and empty application routes keep feature boundaries", async ({ 
 
 test("About and current-focus surfaces keep truthful semantics", async ({ page }) => {
   await page.goto("/about/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("About");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mingyu Jung");
   await expect(page.locator(".about-monogram")).toHaveCount(0);
   await expect(page.locator(".about-skill-list, #about-skills")).toHaveCount(0);
   await expect(page.locator("[data-tool-connections]")).toHaveCount(0);
-  await expect(page.locator(".about-introduction__copy .link-row a")).toHaveAttribute("href", "https://github.com/Gnaroshi");
+  await expect(page.getByRole("main").getByRole("link", { name: "GitHub", exact: true })).toHaveAttribute("href", "https://github.com/Gnaroshi");
 
   await page.goto("/now/");
   const state = await page.locator("[data-current-focus-state]").getAttribute("data-current-focus-state");

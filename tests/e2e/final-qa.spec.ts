@@ -94,8 +94,8 @@ test("locale shells and dates remain consistent", async ({ page }) => {
 test("homepage, blog, evidence gates, and empty tools remain truthful", async ({ page }) => {
   await gotoPublicRoute(page, "/");
   await expect(page.locator(".home-research, [data-system-workflow]")).toHaveCount(0);
-  await expect(page.locator(".home-editorial > .home-desk")).toHaveCount(1);
-  expect(await page.locator(".home-editorial > section").count()).toBeLessThanOrEqual(3);
+  await expect(page.locator(".home-editorial .home-desk")).toHaveCount(1);
+  expect(await page.locator(".home-editorial section").count()).toBeLessThanOrEqual(4);
   await expect(page.locator(".home-editorial > .identity-hero")).toHaveCount(1);
   await expect(page.locator(".paper-stat-card")).toHaveCount(0);
 

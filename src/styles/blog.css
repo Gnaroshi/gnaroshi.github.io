@@ -232,3 +232,8 @@
     text-align: left;
   }
 }
+.blog-original-language {
+  color: var(--color-accent);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}

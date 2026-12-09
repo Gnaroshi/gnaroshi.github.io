@@ -66,7 +66,7 @@ for(const locale of ["","/ko"]) {
     await expect(page.locator("#about-skills, .about-skill-list, [data-tool-connections], [data-tool-result]")).toHaveCount(0);
     await expect(page.locator(".interactive-identity")).toBeVisible();
     await expect(page.locator(".interactive-identity figcaption")).toHaveCount(0);
-    await expect(page.locator(".prose-stack p")).toHaveCount(1);
+    await expect(page.locator(".about-bio")).toHaveCount(1);
     await expect(page.locator("#about-values, #about-tools, #about-links")).toHaveCount(0);
   });
 

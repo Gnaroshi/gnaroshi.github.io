@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import StructuredData from "../components/StructuredData.astro";
 import Hero from "../components/home/Hero.astro";
+import { ArrowUpRight } from "lucide-react";
 import Section from "../components/layout/Section.astro";
 import ProjectDesk from "../components/home/ProjectDesk.astro";
 import { getLocalizedData } from "../data/locales";
@@ -12,11 +13,15 @@ import { getBlogPostHref, getDiscoverableBlogPosts } from "../utils/content";
 import { getPaperDiscoveryEntries } from "../utils/papers";
 import { getCurrentFocusFreshness } from "../utils/currentFocus";
 import { profile } from "../data/profile";
+import { academicProfile } from "../data/facts/academicProfile";
+import { academicCopy } from "../data/locales/academicProfile";
 import "../styles/home.css";
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const data = getLocalizedData(locale);
+const academic = academicCopy[locale];
+const flow = academicProfile.publications[0];
 const [papers, posts] = await Promise.all([getPaperDiscoveryEntries(locale), getDiscoverableBlogPosts(locale)]);
 const recentPosts = posts.filter((post) => post.data.contentStage === "substantive" && post.data.category !== "build-note").slice(0, 3);
 const recentPapers = papers.filter((paper) => paper.data.contentStage === "substantive").slice(0, 3);
@@ -26,16 +31,17 @@ if (!focusFreshness.isFresh && import.meta.env.DEV) {
 }
 ---
 
-<BaseLayout locale={locale} title={translate(locale, "home.seoTitle")} description={translate(locale, "home.seoDescription")} absoluteTitle canonical={getLocalePath(locale, "/")} width="wide" flush>
+<BaseLayout locale={locale} title={`${academic.name} · Gnaroshi`} description={academic.introduction} absoluteTitle canonical={getLocalePath(locale, "/")} width="full" flush>
   <StructuredData data={{
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "Person",
         "@id": `${profile.domain}/#person`,
-        name: profile.publicAlias,
+        name: profile.englishName,
+        alternateName: [profile.publicAlias, profile.koreanName],
         url: profile.domain,
-        description: data.profile.shortBio,
+        description: academic.introduction,
         sameAs: [profile.links.github]
       },
       {
@@ -57,21 +63,29 @@ if (!focusFreshness.isFresh && import.meta.env.DEV) {
     ]
   }} />
   <div class="home-editorial" data-current-focus-state={focusFreshness.status}>
-    <Hero
-      locale={locale}
-      currentFocus={focusFreshness.isFresh ? data.now.currentlyBuilding[0] : undefined}
-      currentFocusUpdated={focusFreshness.isFresh ? data.now.lastUpdated : undefined}
-    />
+    <Hero locale={locale} />
 
-    <ProjectDesk locale={locale} />
-
-    {(recentPosts.length > 0 || recentPapers.length > 0) && <Section class="home-notes" labelledby="latest-notes-heading" contentGroup>
-      <div class="home-section-heading"><h2 id="latest-notes-heading">{translate(locale, "home.writingAndPapers")}</h2></div>
-      <div class="home-notes__columns">
-        {recentPosts.length > 0 && <div><div class="home-list-heading"><h3>{translate(locale, "nav.writing")}</h3><a href={getLocalePath(locale, "/blog/")}>{translate(locale, "home.allWriting")}</a></div><ol class="editorial-record-list">{recentPosts.map((post) => <li><a lang={post.data.locale} href={getBlogPostHref(post)}>{post.data.title}</a><time datetime={post.data.pubDate.toISOString()}>{formatLocalizedDate(post.data.pubDate, locale)}</time></li>)}</ol></div>}
-        {recentPapers.length > 0 && <div><div class="home-list-heading"><h3>{translate(locale, "home.paperNotes")}</h3><a href={getLocalePath(locale, "/papers/")}>{translate(locale, "nav.paperLab")}</a></div><ol class="editorial-record-list">{recentPapers.map((paper) => <li><a lang={paper.data.locale} href={getLocalePath(paper.data.locale, `/papers/${paper.data.canonicalSlug}/`)}>{paper.data.title}</a><span>{translate(locale, `status.${paper.data.status}`)}</span></li>)}</ol></div>}
-      </div>
-    </Section>}
-
+    <div class="home-editorial__content">
+      <section class="home-publication" aria-labelledby="home-publication-title">
+        <header>
+          <p class="home-publication__venue">{flow.venue} {flow.year}</p>
+          <h2 id="home-publication-title"><a href={getLocalePath(locale, "/about/#flowvla")}>FlowVLA <ArrowUpRight size={22} aria-hidden="true" /></a></h2>
+        </header>
+        <p>{academic.featuredDetail}</p>
+        <a class="home-publication__research" href={getLocalePath(locale, "/research/")}>{translate(locale, "home.viewResearch")} <ArrowUpRight size={16} aria-hidden="true" /></a>
+      </section>
+      {focusFreshness.isFresh && <a class="identity-hero__focus" href={getLocalePath(locale, "/now/")}>
+        <span>{translate(locale, "home.currentFocus")} · <time datetime={data.now.lastUpdated}>{formatLocalizedDate(data.now.lastUpdated, locale)}</time></span>
+        {data.now.currentlyBuilding[0]}
+      </a>}
+      <ProjectDesk locale={locale} />
+      {(recentPosts.length > 0 || recentPapers.length > 0) && <Section class="home-notes" labelledby="latest-notes-heading" contentGroup>
+        <div class="home-section-heading"><h2 id="latest-notes-heading">{translate(locale, "home.writingAndPapers")}</h2></div>
+        <div class="home-notes__columns">
+          {recentPosts.length > 0 && <div><div class="home-list-heading"><h3>{translate(locale, "nav.writing")}</h3><a href={getLocalePath(locale, "/blog/")}>{translate(locale, "home.allWriting")}</a></div><ol class="editorial-record-list">{recentPosts.map((post) => <li><a lang={post.data.locale} href={getBlogPostHref(post)}>{post.data.title}</a><time datetime={post.data.pubDate.toISOString()}>{formatLocalizedDate(post.data.pubDate, locale)}</time></li>)}</ol></div>}
+          {recentPapers.length > 0 && <div><div class="home-list-heading"><h3>{translate(locale, "home.paperNotes")}</h3><a href={getLocalePath(locale, "/papers/")}>{translate(locale, "nav.paperLab")}</a></div><ol class="editorial-record-list">{recentPapers.map((paper) => <li><a lang={paper.data.locale} href={getLocalePath(paper.data.locale, `/papers/${paper.data.canonicalSlug}/`)}>{paper.data.title}</a><span>{translate(locale, `status.${paper.data.status}`)}</span></li>)}</ol></div>}
+        </div>
+      </Section>}
+    </div>
   </div>
 </BaseLayout>
