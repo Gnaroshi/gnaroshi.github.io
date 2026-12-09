@@ -1,6 +1,6 @@
 # Homepage composition
 
-Home introduces Mingyu Jung and leads to the bilingual About profile. Research links are intentionally absent from the home header, drawer, body, and footer; About links to the still-public Research page. The FlowVLA photo and featured citation were removed from Home and the photo derivative is no longer deployed. Neither About nor its research citations changed ownership.
+Home introduces Mingyu Jung and leads to the bilingual About profile. Research remains in the header, mobile menu, and footer in both languages. The home body does not repeat Research or include the FlowVLA photo and featured citation. Neither About nor its research citations changed ownership.
 
 - One introduction, one About link, and four swatches for the existing Gnaroshi artwork. The original mark and icons are unchanged. Selecting an edition changes the illustration and palette without moving the layout.
 - Projects follow the introduction. Captured evidence and the corresponding project summary sit side by side on wide screens, or in reading order on narrow screens. Recent blog posts appear when available.

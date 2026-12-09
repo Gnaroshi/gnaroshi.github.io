@@ -3,14 +3,9 @@ import { getLocalePath, translate } from "./utils";
 import { publicFeatureFlags } from "../config/publicFeatureFlags";
 import { getPublicCapabilities, type PublicCapabilities } from "../utils/publicCapabilities";
 
-export function isHomePath(path: string | undefined): boolean {
-  const clean = path?.split(/[?#]/)[0]?.replace(/\/+$/, "");
-  return clean === "" || clean === "/ko";
-}
-
-export function getPrimaryNavigation(locale: Locale, capabilities: PublicCapabilities = getPublicCapabilities(), currentPath?: string) {
+export function getPrimaryNavigation(locale: Locale, capabilities: PublicCapabilities = getPublicCapabilities()) {
   const navigation = [
-    ...(!isHomePath(currentPath) ? [{ href: getLocalePath(locale, "/research/"), label: translate(locale, "nav.research") }] : []),
+    { href: getLocalePath(locale, "/research/"), label: translate(locale, "nav.research") },
     { href: getLocalePath(locale, "/projects/"), label: translate(locale, "nav.projects") },
     ...(capabilities.hasWriting || publicFeatureFlags.writingOnboarding
       ? [{ href: getLocalePath(locale, "/blog/"), label: translate(locale, "nav.writing") }]
@@ -29,10 +24,10 @@ export function getUtilityNavigation(locale: Locale, capabilities: PublicCapabil
     : [];
 }
 
-export function getFooterNavigation(locale: Locale, capabilities: PublicCapabilities = getPublicCapabilities(), currentPath?: string) {
+export function getFooterNavigation(locale: Locale, capabilities: PublicCapabilities = getPublicCapabilities()) {
   return [
     { href: getLocalePath(locale, "/"), label: translate(locale, "nav.home") },
-    ...getPrimaryNavigation(locale, capabilities, currentPath),
+    ...getPrimaryNavigation(locale, capabilities),
     ...getUtilityNavigation(locale, capabilities),
     { href: getLocalePath(locale, "/now/"), label: translate(locale, "nav.now") }
   ];

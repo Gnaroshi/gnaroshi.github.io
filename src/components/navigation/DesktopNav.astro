@@ -5,7 +5,7 @@ import { translate } from "../../i18n/utils";
 
 interface Props { currentPath: string; locale: Locale }
 const { currentPath, locale } = Astro.props;
-const primaryNavigation = getPrimaryNavigation(locale, undefined, currentPath);
+const primaryNavigation = getPrimaryNavigation(locale);
 ---
 
 <nav class="desktop-nav" lang="en" aria-label={translate(locale, "a11y.primaryNavigation")}>
