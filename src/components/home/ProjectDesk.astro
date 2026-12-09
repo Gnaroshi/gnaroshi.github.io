@@ -1,5 +1,5 @@
 ---
-import { ArrowLeft, ArrowRight, RotateCcw, FlipHorizontal2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, RotateCcw, FlipHorizontal2 } from "lucide-react";
 import ResponsiveImage from "../media/ResponsiveImage.astro";
 import { getLocalizedData } from "../../data/locales";
 import { getProjectMedia } from "../../data/approvedMedia";
@@ -11,9 +11,9 @@ import "../../styles/project-desk.css";
 interface Props { locale:Locale }
 const { locale } = Astro.props;
 const labels = locale === "ko" ? {
-  title:"만들고 있는 것들", all:"모든 프로젝트", selection:"프로젝트 선택", previous:"이전 프로젝트", next:"다음 프로젝트", reset:"정면으로 돌아가기", workflow:"작업 흐름 보기", evidence:"자료 보기", detail:"자세히 보기", scene:"프로젝트 작업대", instruction:"좌우로 끌거나 방향키로 프로젝트를 선택합니다. Space 키로 자료와 작업 흐름을 전환합니다.", workflowLabel:"예시 흐름", image:"프로젝트 자료", open:"남은 문제", disclosure:"앱 화면에는 데모 자료를 사용했습니다."
+  title:"프로젝트", all:"모든 프로젝트", selection:"프로젝트 선택", previous:"이전 프로젝트", next:"다음 프로젝트", reset:"정면으로 돌아가기", workflow:"작업 흐름 보기", evidence:"자료 보기", detail:"자세히 보기", scene:"프로젝트 작업대", instruction:"좌우로 끌거나 방향키로 프로젝트를 선택합니다. Space 키로 자료와 작업 흐름을 전환합니다.", workflowLabel:"예시 흐름"
 } : {
-  title:"Things I’m building", all:"All projects", selection:"Select a project", previous:"Previous project", next:"Next project", reset:"Return to front view", workflow:"See the workflow", evidence:"See the evidence", detail:"View details", scene:"Project desk", instruction:"Drag horizontally or use the arrow keys to select a project. Space switches between evidence and workflow.", workflowLabel:"Example workflow", image:"Project material", open:"Still open", disclosure:"App screens use demonstration data."
+  title:"Projects", all:"All projects", selection:"Select a project", previous:"Previous project", next:"Next project", reset:"Return to front view", workflow:"See the workflow", evidence:"See the evidence", detail:"View details", scene:"Project desk", instruction:"Drag horizontally or use the arrow keys to select a project. Space switches between evidence and workflow.", workflowLabel:"Example workflow"
 };
 const data = getLocalizedData(locale);
 const entries = (["gnaroshi-vla", "gnaroshi-studio", "paperflow"] as const).map((id) => {
@@ -35,7 +35,7 @@ const entries = (["gnaroshi-vla", "gnaroshi-studio", "paperflow"] as const).map(
     <div class="home-desk__sheets" data-desk-sheets>
       {entries.map(({media,story},index) => <div class="home-desk__sheet" data-desk-sheet={index} data-desk-alt={media.alt[locale]} aria-hidden={index > 0 ? "true" : undefined} inert={index > 0}>
         <div class="home-desk__face" data-desk-front>
-          <ResponsiveImage asset={index === 0 ? media : {...media,alt:{en:"",ko:""}}} locale={locale} sizes="(min-width:768px) 640px, 88vw" fit="contain" />
+          <ResponsiveImage asset={index === 0 ? media : {...media,alt:{en:"",ko:""}}} locale={locale} sizes="(min-width:1050px) 640px, (min-width:900px) 66vw, 92vw" fit="contain" />
         </div>
         <div class="home-desk__face home-desk__back" data-desk-back aria-hidden="true" inert>
           <p>{labels.workflowLabel}</p>
@@ -55,10 +55,11 @@ const entries = (["gnaroshi-vla", "gnaroshi-studio", "paperflow"] as const).map(
   </div>
   <div class="home-desk__stories" aria-live="polite" aria-atomic="true" data-content-group>
     {entries.map(({project,story,disclosure},index) => <article class="home-desk__story" data-desk-story={index} data-active={index === 0} aria-hidden={index > 0 ? "true" : undefined} inert={index > 0}>
-      <div class="home-desk__facts"><h3 class="sr-only">{story.title}</h3><span>{productStatusLabels[locale][project.productStatus]}</span><a href={getLocalePath(locale,`/projects/${project.slug}/`)}>{labels.detail}</a></div>
+      <div class="home-desk__facts"><h3>{story.title}</h3><span>{productStatusLabels[locale][project.productStatus]}</span></div>
       <div class="home-desk__body">
         <div class="home-desk__summary"><p>{story.cardSummary}</p><p class="home-desk__disclosure">{disclosure}</p></div>
       </div>
+      <a class="home-desk__details" href={getLocalePath(locale,`/projects/${project.slug}/`)}>{labels.detail}<ArrowUpRight size={15} aria-hidden="true" /></a>
     </article>)}
   </div>
 </section>

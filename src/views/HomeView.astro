@@ -4,8 +4,6 @@ import StructuredData from "../components/StructuredData.astro";
 import Hero from "../components/home/Hero.astro";
 import Section from "../components/layout/Section.astro";
 import ProjectDesk from "../components/home/ProjectDesk.astro";
-import MatchGame from "../components/home/MatchGame.astro";
-import SignalKeys from "../components/home/SignalKeys.astro";
 import { formatLocalizedDate } from "../i18n/date";
 import type { Locale } from "../i18n/types";
 import { getLocalePath, translate } from "../i18n/utils";
@@ -19,7 +17,7 @@ const { locale } = Astro.props;
 const academic = academicCopy[locale];
 const posts = await getDiscoverableBlogPosts(locale);
 const recentPosts = posts.filter((post) => post.data.contentStage === "substantive" && post.data.category !== "build-note").slice(0, 3);
-const description = locale === "ko" ? "정민규의 개인 홈페이지. 직접 만든 소프트웨어, 글, 짧은 실험." : "Mingyu Jung’s personal site. Software, writing, and small experiments.";
+const description = locale === "ko" ? "정민규의 개인 홈페이지. 직접 만든 소프트웨어와 기술 블로그." : "Mingyu Jung’s personal site. Software projects and technical writing.";
 ---
 
 <BaseLayout locale={locale} title={`${academic.name} · Gnaroshi`} description={description} absoluteTitle canonical={getLocalePath(locale, "/")} width="full" flush>
@@ -56,12 +54,6 @@ const description = locale === "ko" ? "정민규의 개인 홈페이지. 직접 
   <div class="home-editorial">
     <Hero locale={locale} />
 
-    <div class="home-play">
-      <div class="home-play__inner">
-        <MatchGame locale={locale} />
-        <SignalKeys locale={locale} />
-      </div>
-    </div>
     <div class="home-editorial__content">
       <ProjectDesk locale={locale} />
       {recentPosts.length > 0 && <Section class="home-notes" labelledby="latest-notes-heading" contentGroup>

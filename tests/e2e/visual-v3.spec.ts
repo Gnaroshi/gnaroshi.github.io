@@ -163,7 +163,7 @@ test("compact Hero and approved evidence media stay measurable", async ({ page }
       const copy = await page.locator(".identity-hero__copy").boundingBox();
       expect(copy).not.toBeNull();
       await expect(page.locator('main canvas')).toHaveCount(0);
-      const next=await page.locator('.home-match').boundingBox();
+      const next=await page.locator('.home-desk').boundingBox();
       expect(next!.y).toBeLessThan(viewport.height);
       expect(copy!.x + copy!.width).toBeLessThanOrEqual(viewport.width);
       await expect(page.locator(".identity-hero__actions .button")).toHaveCount(1);

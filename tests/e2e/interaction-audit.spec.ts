@@ -330,7 +330,7 @@ test("signature motion is perceptible and remains optional", async ({ page }) =>
   await expect(page.locator(".site-main")).toHaveCSS("clip-path","none");
   const print = page.locator(".identity-hero__art img");
   const titleBounds = await heroTitle.boundingBox();
-  await page.locator("[data-print-next]").click();
+  await page.locator('[data-print-edition="1"]').click();
   await expect(page.locator(".identity-hero")).toHaveAttribute("data-edition", "1");
   await expect.poll(() => print.evaluate(element => getComputedStyle(element).filter)).toContain("hue-rotate");
   expect(await heroTitle.boundingBox()).toEqual(titleBounds);
@@ -366,7 +366,7 @@ test("signature motion is perceptible and remains optional", async ({ page }) =>
   await page.emulateMedia({ reducedMotion: "reduce" });
   await gotoPublicRoute(page, "/");
   await expect(page.locator(".identity-hero h1")).toHaveCSS("animation-name", "none");
-  await page.locator("[data-print-next]").click();
+  await page.locator('[data-print-edition="1"]').click();
   await expect(page.locator(".identity-hero__art img")).toHaveCSS("transform", "none");
   await gotoPublicRoute(page, "/projects/");
   const reducedEvidence = page.locator("[data-motion-media]").first();

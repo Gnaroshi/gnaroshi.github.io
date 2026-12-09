@@ -1,5 +1,5 @@
 ---
-import { ArrowRight, Layers2 } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { academicCopy } from "../../data/locales/academicProfile";
 import { getLocalePath } from "../../i18n/utils";
 import type { Locale } from "../../i18n/types";
@@ -12,21 +12,18 @@ const editions = ko ? ["오리지널", "야광", "실크스크린", "은판"] : 
 ---
 
 <section class="identity-hero" aria-labelledby="home-title" data-home-hero data-edition="0">
-  <span class="identity-hero__wordmark" aria-hidden="true">GNAROSHI</span>
   <div class="identity-hero__inner">
     <div class="identity-hero__copy">
       <h1 id="home-title">{copy.name}</h1>
-      <p class="identity-hero__headline">{ko ? "소프트웨어를 만들고, 궁금한 건 직접 해봅니다." : "I make software and like seeing what happens when I take things apart."}</p>
+      <p class="identity-hero__headline">{ko ? "논문과 코드를 정리하고, 실험을 다시 살펴보는 데 필요한 도구를 만듭니다." : "I build tools for working with papers, code, and experiments."}</p>
       <div class="identity-hero__actions">
-        <a class="button button--primary" href={getLocalePath(locale, "/about/")} data-astro-prefetch>{copy.about}<ArrowRight size={18} aria-hidden="true" /></a>
+        <a class="button button--primary" href={getLocalePath(locale, "/about/")} data-astro-prefetch>{copy.about}<ArrowUpRight size={18} aria-hidden="true" /></a>
       </div>
     </div>
     <div class="identity-hero__art" aria-hidden="true">
       <img src="/media/identity/gnaroshi-print.webp" width="512" height="512" alt="" fetchpriority="high" />
     </div>
     <div class="identity-hero__print" data-print-controls hidden>
-      <button type="button" data-print-next aria-label={ko ? "다음 마스코트 에디션" : "Next mascot edition"}><Layers2 size={19} aria-hidden="true" /></button>
-      <output aria-live="polite" data-print-label>{editions[0]}</output>
       <div class="identity-hero__swatches" role="group" aria-label={ko ? "마스코트 에디션" : "Mascot editions"}>
         {editions.map((name, index) => <button type="button" data-print-edition={index} aria-label={name} title={name} aria-pressed={index === 0}><span></span></button>)}
       </div>
@@ -39,7 +36,6 @@ const editions = ko ? ["오리지널", "야광", "실크스크린", "은판"] : 
     const controls = hero.querySelector<HTMLElement>("[data-print-controls]")!;
     const buttons = [...controls.querySelectorAll<HTMLButtonElement>("[data-print-edition]")];
     const artwork = hero.querySelector<HTMLImageElement>(".identity-hero__art img")!;
-    const output = controls.querySelector<HTMLOutputElement>("[data-print-label]")!;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     let current = 0;
     let motion: Animation | undefined;
@@ -48,7 +44,6 @@ const editions = ko ? ["오리지널", "야광", "실크스크린", "은판"] : 
       current = index;
       hero.dataset.edition = String(index);
       buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
-      output.value = buttons[index]!.getAttribute("aria-label")!;
       motion?.cancel();
       if (!reduced.matches) motion = artwork.animate([
         { transform: "translate(-9px, 3px) rotate(-2deg) scale(.955)" },
@@ -57,7 +52,6 @@ const editions = ko ? ["오리지널", "야광", "실크스크린", "은판"] : 
       ], { duration: 300, easing: "cubic-bezier(.2,.75,.3,1)" });
     }
     buttons.forEach((button, index) => button.addEventListener("click", () => select(index)));
-    controls.querySelector("[data-print-next]")!.addEventListener("click", () => select((current + 1) % buttons.length));
     reduced.addEventListener("change", () => motion?.cancel());
     window.addEventListener("pagehide", () => motion?.cancel());
     controls.hidden = false;
