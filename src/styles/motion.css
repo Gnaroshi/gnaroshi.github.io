@@ -78,25 +78,6 @@ body[data-page-progress="true"] .site-header__progress {
     transform var(--duration-state) var(--ease-emphasized);
 }
 
-.button, .theme-toggle, .mobile-nav__trigger, [data-motion-surface] {
-  position: relative;
-  isolation: isolate;
-}
-
-.interaction-pulse {
-  position: absolute;
-  z-index: 1;
-  left: var(--pulse-x);
-  top: var(--pulse-y);
-  width: 36px;
-  height: 36px;
-  border: 2px solid currentColor;
-  transform: translate(-50%, -50%);
-  opacity: 0;
-  pointer-events: none;
-  clip-path: polygon(0 0, 35% 0, 35% 8%, 8% 8%, 8% 35%, 0 35%, 0 0, 100% 0, 100% 35%, 92% 35%, 92% 8%, 65% 8%, 65% 0, 100% 0, 100% 100%, 65% 100%, 65% 92%, 92% 92%, 92% 65%, 100% 65%, 100% 100%, 0 100%, 0 65%, 8% 65%, 8% 92%, 35% 92%, 35% 100%, 0 100%);
-}
-
 .featured-app:where(:hover,:focus-within) .role-icon,
 .supporting-app:where(:hover,:focus-within) .role-icon { transform:rotate(-5deg); }
 .role-icon { transition:transform 280ms var(--ease-emphasized); }
@@ -201,7 +182,6 @@ body[data-page-progress="true"] .site-header__progress {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .interaction-pulse { display:none; }
   .role-icon, .language-switcher__options { transition:none !important; transform:none !important; }
   ::view-transition-group(*),
   ::view-transition-old(*),

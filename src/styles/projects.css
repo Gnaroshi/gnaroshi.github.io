@@ -8,7 +8,7 @@
 .project-section + .project-section { border-top:1px solid var(--color-border); }
 .project-section--selected { padding-block-start:0; }
 
-.project-section:focus {
+.project-section:focus-visible {
   outline:2px solid var(--color-focus);
   outline-offset:var(--space-2);
 }

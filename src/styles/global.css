@@ -63,6 +63,11 @@ a:hover {
   color: var(--color-accent-hover);
 }
 
+/* Custom controls already indicate press/selection; keep keyboard focus separate. */
+:where(a[href], button, summary, [role="button"]) {
+  -webkit-tap-highlight-color: transparent;
+}
+
 .button {
   display:inline-flex;
   min-height:42px;
@@ -79,6 +84,7 @@ a:hover {
 }
 
 .button:hover { border-color:var(--color-accent); color:var(--color-accent); box-shadow:2px 2px 0 color-mix(in srgb,var(--color-accent) 32%,transparent); }
+.button:active { box-shadow:none; }
 .button--primary { border-color:var(--color-accent); background:var(--color-accent); color:var(--color-bg); }
 .button--primary:hover { border-color:var(--color-accent-hover); background:var(--color-accent-hover); color:var(--color-bg); }
 
@@ -90,7 +96,6 @@ summary:focus-visible,
 textarea:focus-visible {
   outline: var(--pixel-border) solid var(--color-focus);
   outline-offset: var(--pixel-step);
-  box-shadow: 2px 2px 0 color-mix(in srgb, var(--color-focus) 48%, transparent);
 }
 
 img,
