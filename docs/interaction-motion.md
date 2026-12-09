@@ -52,17 +52,11 @@ Pointer presses on commands and project links produce a short pixel-corner pulse
 
 Palette changes are immediate on text-bearing buttons/surfaces. Interpolating light and dark button backgrounds created a gray midpoint with insufficient text contrast; shadow, border, icon, and press feedback carry motion instead of blending foreground/background palettes.
 
-### Discoverable project desk
+### Home selected work
 
-Home places a three-project desk after a one-sentence introduction. It does not repeat the Research questions or repository architecture. Selection changes the approved evidence, summary, disclosure, and detail destination. Dragging selects a project; turning it over reveals one workflow list, without a second copy below. Arrow keys and Space provide equivalent input. Reset returns to the first front-facing project. Limitations remain on the project detail.
+The project index changes the approved media, short summary, disclosure, and project destination together. Its list becomes a keyboard-operable tablist when JavaScript starts; otherwise it continues to provide three ordinary project links and the initial Studio capture. Desktop uses a vertical list beside the evidence and mobile places it above the description. Named controls switch between real captures of Studio and PaperFlow; the VLA entry retains its repository evidence.
 
-The sources are the already-approved VLA repository evidence, Studio managed-app screen, and PaperFlow plan-review screen. Demo disclosure stays visible. Only the selected face is available to assistive technology; the readable HTML workflow faces forward when selected and uses a flat view for reduced motion or zoom. Inactive faces and stories are inert. No replacement screenshot or new achievement is generated.
-
-Native CSS perspective and transforms supply depth to ordinary DOM evidence. The small controller changes CSS variables only after selection or coalesced drag input; it has no render loop, WebGL context, texture copies, engine, or React hydration. Reduced-motion keeps selection/workflow controls with immediate flat views. Without JavaScript, the first approved evidence and case-study link remain readable.
-
-The evidence stage and controls retain fixed geometry across selection and turning. Only the chosen story participates in layout; inactive workflows no longer reserve a large blank below short summaries. Explicit selection can change the following document height, without moving the controls. Mobile choices use three stable columns, and dragging never captures a vertical scrolling gesture. DOM screenshot pixel checks and input/state tests verify the scene; canvas pixel checks apply separately to About's WebGL identity.
-
-Detected pinch zoom or pixel-ratio changes restore the flat DOM view, preserving the selected story. Lucide controls are server-rendered SVGs with local ISC/Feather MIT attribution; no icon client runtime is hydrated.
+Project and screen selection run a single 270ms picture reveal. There is no looping animation, 3D projection, or React island on Home. Reduced motion replaces the picture immediately. The frame reserves a fixed aspect ratio, alternative images are instantiated on demand, and the original-size link does not cover the image. About's opt-in identity remains separate.
 
 ### Opt-in identity interaction
 

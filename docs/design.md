@@ -45,7 +45,7 @@ Use a restrained academic interface:
 - Direct manipulation of real project/research material; quiet motion on long-form reading.
 - No decorative gradient blobs, oversized hero art, or corporate landing-page sections.
 
-The homepage may be spatial and playful, but identity and real work must remain clear. Imperceptible hover effects alone do not satisfy the interactive direction. Home uses native perspective on real evidence; Research supports question-linked figure inspection; Projects exposes named captured workflows and purpose filtering. About's approved identity has an opt-in relief. Do not repeat unrelated 3D objects across introductions, disguise illustrations as evidence, or replace approved application media.
+The homepage leads with the person, then lets visitors select real projects and reveal approved captures of named workflow steps. One editorial grid ties the name, identity artwork, project index, and published writing together. Keep the screenshot and its original-size link distinct. Imperceptible hover effects alone do not satisfy the interactive direction. Research supports question-linked figure inspection; Projects exposes named captured workflows and purpose filtering. About's approved identity has an opt-in relief. Do not repeat unrelated 3D objects across introductions, disguise illustrations as evidence, or replace approved application media.
 
 ### Pixel identity layer
 
