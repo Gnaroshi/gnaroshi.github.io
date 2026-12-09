@@ -9,6 +9,7 @@ export function mountResearchExplorer(root:HTMLElement):void {
   const viewport = root.querySelector<HTMLElement>("[data-research-viewport]")!;
   const track = root.querySelector<HTMLElement>("[data-research-track]")!;
   const links = [...root.querySelectorAll<HTMLAnchorElement>("[data-in-page-link]")];
+  const navigation = root.querySelector<HTMLElement>(".research-overview")!;
   const modeButton = root.querySelector<HTMLButtonElement>("[data-research-mode]")!;
   const previous = root.querySelector<HTMLButtonElement>("[data-research-previous]")!;
   const next = root.querySelector<HTMLButtonElement>("[data-research-next]")!;
@@ -27,6 +28,10 @@ export function mountResearchExplorer(root:HTMLElement):void {
   };
   const figureSizes=new ResizeObserver(fitSelectedFigure);
   figures.forEach(figure=>figureSizes.observe(figure));
+  const measureNavigation = () => root.style.setProperty("--section-nav-height", `${navigation.offsetHeight}px`);
+  const navSize = new ResizeObserver(measureNavigation);
+  navSize.observe(navigation);
+  measureNavigation();
   const indexForHash = (hash:string) => {
     try { return headings.findIndex(heading => heading.id === decodeURIComponent(hash.slice(1))); }
     catch { return -1; }
@@ -92,8 +97,8 @@ export function mountResearchExplorer(root:HTMLElement):void {
   window.addEventListener("popstate",()=>reveal(location.hash));
   window.addEventListener("hashchange",()=>reveal(location.hash));
   reduced.addEventListener("change",()=>carousel?.reInit({duration:reduced.matches?0:30}));
-  window.addEventListener("pagehide",()=>{carousel?.destroy();carousel=null;figureSizes.disconnect();cancelAnimationFrame(sizeFrame);sizeFrame=0;});
-  window.addEventListener("pageshow",event=>{if(event.persisted){figures.forEach(figure=>figureSizes.observe(figure));if(mode === "focus")mountCarousel();fitSelectedFigure();}});
+  window.addEventListener("pagehide",()=>{carousel?.destroy();carousel=null;figureSizes.disconnect();navSize.disconnect();cancelAnimationFrame(sizeFrame);sizeFrame=0;});
+  window.addEventListener("pageshow",event=>{if(event.persisted){figures.forEach(figure=>figureSizes.observe(figure));navSize.observe(navigation);measureNavigation();if(mode === "focus")mountCarousel();fitSelectedFigure();}});
   selected=Math.max(0,indexForHash(location.hash));
   root.dataset.enhanced="true";setMode("focus");modeButton.hidden=false;
   // Restore direct-hash focus after the selected figure has been exposed.
