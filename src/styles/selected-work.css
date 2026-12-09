@@ -1,0 +1,56 @@
+.selected-work { border-top:2px solid var(--color-text); padding-block-start:var(--space-5); min-width:0; }
+.selected-work__heading { margin-block-end:var(--space-3); }
+.selected-work__heading a { display:inline-flex; align-items:center; min-height:44px; gap:var(--space-2); }
+.selected-work__spread { display:grid; gap:var(--space-4); }
+.selected-work__index {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  margin:0; padding:0; list-style:none; border-block:1px solid var(--color-border);
+}
+.selected-work__entry {
+  display:grid; align-content:start; gap:var(--space-1); min-height:100%; padding:var(--space-2) var(--space-2) var(--space-3);
+  border-bottom:2px solid transparent; color:var(--color-text-secondary); font-size:var(--text-sm);
+  text-decoration:none; font-weight:650; overflow-wrap:anywhere;
+}
+.selected-work__entry:hover { color:var(--color-accent); text-decoration:underline; }
+.selected-work__entry[aria-selected="true"] { border-color:var(--color-identity-orange); color:var(--color-text); background:var(--color-surface-muted); }
+.selected-work__number,.selected-work__status { color:var(--color-text-muted); font-size:var(--text-xs); }
+.selected-work__number { font-family:var(--font-mono); }
+.selected-work__stories { display:grid; min-width:0; }
+.selected-work__story { display:grid; align-content:start; gap:var(--space-3); }
+.selected-work [hidden] { display:none; }
+.selected-work__description { display:grid; gap:var(--space-1); }
+.selected-work__description a { display:inline-flex; align-items:baseline; gap:var(--space-2); color:var(--color-text); text-decoration:none; }
+.selected-work__description a:hover { color:var(--color-accent); text-decoration:underline; }
+.selected-work__description a svg { flex-shrink:0; align-self:center; }
+.selected-work__description > p:not(.selected-work__status) { color:var(--color-text-secondary); }
+.selected-work figure { margin:0; min-width:0; }
+.selected-work__image {
+  position:relative; aspect-ratio:16/10; overflow:hidden;
+  border:1px solid var(--color-border-strong); background:var(--color-surface-muted);
+}
+.selected-work__image > div { position:absolute; inset:0; }
+.selected-work__image .responsive-media { width:100%; height:100%; }
+.selected-work__enlarge {
+  display:grid; place-items:center; width:44px; height:44px;
+  border:1px solid transparent; color:var(--color-text);
+}
+.selected-work__enlarge:hover { color:var(--color-accent); border-color:var(--color-accent); }
+.selected-work figcaption { display:grid; grid-template-columns:minmax(0,1fr) 44px; gap:var(--space-2); padding-block:var(--space-1) 0; }
+.selected-work__caption { display:grid; align-content:center; gap:var(--space-1); }
+.selected-work__screens { display:flex; flex-wrap:wrap; gap:0 var(--space-3); }
+.selected-work__screens button {
+  min-height:44px; padding:var(--space-1) 0; text-align:start;
+  border:0; border-bottom:2px solid transparent; background:none; color:var(--color-text-secondary);
+  font:inherit; font-size:var(--text-sm); font-weight:650; cursor:pointer;
+}
+.selected-work__screens button[aria-pressed="true"] { color:var(--color-text); border-color:var(--color-identity-orange); }
+.selected-work__screens button:hover { color:var(--color-accent); }
+.selected-work__disclosure { color:var(--color-text-muted); font-size:var(--text-xs); line-height:1.5; }
+@media (min-width:768px) {
+  .selected-work__spread { grid-template-columns:minmax(0,1fr) minmax(0,2.5fr); gap:var(--space-6); }
+  .selected-work__index { grid-template-columns:1fr; align-content:start; align-self:start; border:0; }
+  .selected-work__entry { grid-template-columns:1.5em 1fr; align-items:center; align-content:center; gap:var(--space-3); min-height:54px; border:0; border-top:1px solid var(--color-border); border-inline-start:3px solid transparent; padding:var(--space-3); font-size:var(--text-base); }
+  .selected-work__index li:last-child { border-bottom:1px solid var(--color-border); }
+  .selected-work__entry[aria-selected="true"] { border-block-start-color:var(--color-border); }
+  .selected-work__description h3 { font-size:var(--text-xl); }
+}

@@ -20,12 +20,14 @@ const editions = ko ? ["오리지널", "야광", "실크스크린", "은판"] : 
         <a class="button button--primary" href={getLocalePath(locale, "/about/")} data-astro-prefetch>{copy.about}<ArrowUpRight size={18} aria-hidden="true" /></a>
       </div>
     </div>
-    <div class="identity-hero__art" aria-hidden="true">
-      <img src="/media/identity/gnaroshi-print.webp" width="512" height="512" alt="" fetchpriority="high" />
-    </div>
-    <div class="identity-hero__print" data-print-controls hidden>
-      <div class="identity-hero__swatches" role="group" aria-label={ko ? "마스코트 에디션" : "Mascot editions"}>
-        {editions.map((name, index) => <button type="button" data-print-edition={index} aria-label={name} title={name} aria-pressed={index === 0}><span></span></button>)}
+    <div class="identity-hero__art">
+      <div class="identity-hero__print-field">
+        <img src="/media/identity/gnaroshi-print.webp" width="512" height="512" alt="" fetchpriority="high" />
+      </div>
+      <div class="identity-hero__print" data-print-controls hidden>
+        <div class="identity-hero__swatches" role="group" aria-label={ko ? "마스코트 에디션" : "Mascot editions"}>
+          {editions.map((name, index) => <button type="button" data-print-edition={index} aria-label={name} title={name} aria-pressed={index === 0}><span></span></button>)}
+        </div>
       </div>
     </div>
   </div>

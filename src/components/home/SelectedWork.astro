@@ -1,0 +1,90 @@
+---
+import { ArrowUpRight, Maximize2 } from "lucide-react";
+import ResponsiveImage from "../media/ResponsiveImage.astro";
+import { projectFacts } from "../../data/facts/projects";
+import { getProjectMedia } from "../../data/approvedMedia";
+import { getApprovedProjectShowcase } from "../../data/approvedProjectShowcases";
+import { getProjectStory, productStatusLabels } from "../../data/projectStories";
+import type { Locale } from "../../i18n/types";
+import { getLocalePath } from "../../i18n/utils";
+import "../../styles/selected-work.css";
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const labels = locale === "ko"
+  ? { title: "주요 프로젝트", all: "모든 프로젝트", screens: "시연 화면", enlarge: "화면 크게 보기", demo: "데모 데이터가 표시됩니다." }
+  : { title: "Selected work", all: "All projects", screens: "Demo screens", enlarge: "Enlarge screen", demo: "Screens show demo data." };
+
+const picks = [
+  { id: "gnaroshi-studio", screens: ["gnaroshi-studio-candidate-review", "gnaroshi-studio-handoff-preview"] },
+  { id: "paperflow", screens: ["paperflow-plan-review", "paperflow-apply-boundary"] },
+  { id: "gnaroshi-vla", screens: [] }
+] as const;
+
+const projects = picks.map(({ id, screens }) => {
+  const facts = projectFacts.find(project => project.id === id)!;
+  const story = getProjectStory(locale, id);
+  const frames = screens.length > 0 ? screens.map(screen => {
+    const media = getApprovedProjectShowcase(screen);
+    const step = story.scenario.steps.find(step => step.id === media?.stepId);
+    if (!media || !step) throw new Error(`Selected work requires an approved workflow capture: ${screen}`);
+    return { media, label: step.title, disclosure: labels.demo };
+  }) : [{
+    media: getProjectMedia(id)!,
+    label: "",
+    disclosure: story.scenario.demoDisclosure
+  }];
+  return { facts, story, frames, href: getLocalePath(locale, `/projects/${facts.slug}/`) };
+});
+const original = ({ id, widths }: typeof projects[number]["frames"][number]["media"]) =>
+  `/media/approved/${id}-${widths.at(-1)}.webp`;
+---
+
+<section class="selected-work" id="project-desk" aria-labelledby="selected-work-title" data-selected-work>
+  <header class="home-list-heading selected-work__heading">
+    <h2 id="selected-work-title">{labels.title}</h2>
+    <a href={getLocalePath(locale, "/projects/")}>{labels.all}<ArrowUpRight size={16} aria-hidden="true" /></a>
+  </header>
+  <div class="selected-work__spread">
+    <ol class="selected-work__index" aria-label={labels.title}>
+      {projects.map(({ story, href }, index) => <li>
+        <a class="selected-work__entry" href={href} data-work-choice id={`work-choice-${index}`}>
+          <span class="selected-work__number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+          <span>{story.title}</span>
+        </a>
+      </li>)}
+    </ol>
+    <div class="selected-work__stories">
+      {projects.map(({ facts, story, frames, href }, index) => <div class="selected-work__story" id={`work-panel-${index}`} data-work-panel hidden={index !== 0}>
+        <div class="selected-work__description">
+          <h3><a href={href}>{story.title}<ArrowUpRight size={18} aria-hidden="true" /></a></h3>
+          <p>{story.cardSummary}</p>
+          <p class="selected-work__status">{productStatusLabels[locale][facts.productStatus]}</p>
+        </div>
+        <figure>
+          <div class="selected-work__image">
+            {frames.map(({ media, disclosure }, frame) => <div hidden={frame !== 0} data-work-frame data-disclosure={disclosure} data-original={original(media)}>
+              {index === 0 && frame === 0
+                ? <ResponsiveImage asset={media} locale={locale} sizes="(min-width:1100px) 720px, (min-width:768px) 69vw, 100vw" fit="contain" />
+                : <template><ResponsiveImage asset={media} locale={locale} loading="eager" sizes="(min-width:1100px) 720px, (min-width:768px) 69vw, 100vw" fit="contain" /></template>}
+            </div>)}
+          </div>
+          <figcaption>
+            <div class="selected-work__caption">
+              {frames.length > 1 && <div class="selected-work__screens" role="group" aria-label={labels.screens} hidden data-work-screens>
+                {frames.map(({ label }, frame) => <button type="button" data-work-screen={frame} aria-pressed={frame === 0}>{label}</button>)}
+              </div>}
+              <p class="selected-work__disclosure" aria-live="polite" data-work-caption>{frames[0]!.disclosure}</p>
+            </div>
+            <a class="selected-work__enlarge" data-work-original href={original(frames[0]!.media)} aria-label={labels.enlarge} title={labels.enlarge}><Maximize2 size={17} aria-hidden="true" /></a>
+          </figcaption>
+        </figure>
+      </div>)}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { mountSelectedWork } from "../../utils/selectedWork";
+  for (const root of document.querySelectorAll<HTMLElement>("[data-selected-work]")) mountSelectedWork(root);
+</script>

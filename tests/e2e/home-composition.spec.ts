@@ -22,7 +22,7 @@ for (const [locale, prefix] of [["en", ""], ["ko", "/ko"]] as const) {
       await page.setViewportSize({ width, height: width === 320 ? 568 : 900 });
       await page.goto(`${prefix}/`);
       const hero = page.locator(".identity-hero");
-      const desk = page.locator(".home-desk");
+      const desk = page.locator(".selected-work");
       const blog = page.locator(".home-notes");
       await expect(page.locator("main section")).toHaveCount(hasPosts ? 3 : 2);
       await expect(page.locator("main")).not.toContainText(/Match the symbols|Five notes|짝 맞추기|다섯 음/);
@@ -33,39 +33,33 @@ for (const [locale, prefix] of [["en", ""], ["ko", "/ko"]] as const) {
         const bounds = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
         const copy = bounds(".identity-hero__copy");
         const art = bounds(".identity-hero__art");
-        const stage = bounds(".home-desk__stage");
-        const story = bounds(".home-desk__stories");
-        const heading = bounds(".home-desk__heading");
-        const image = bounds('[data-desk-sheet="0"]');
+        const index = bounds(".selected-work__index");
+        const story = bounds(".selected-work__stories");
+        const heading = bounds(".selected-work__heading");
         return {
-          gap: heading.top - bounds(".identity-hero").bottom,
+          gap: bounds(".selected-work").top - bounds(".identity-hero").bottom,
           x: heading.x - copy.x,
           artSeparate: art.left >= copy.right,
-          projectBeside: story.left >= stage.right,
-          tabletInset: image.left - heading.left,
-          imageToStory: story.left - image.left,
-          footerGap: bounds(".site-footer").top - (document.querySelector(".home-notes") ?? document.querySelector(".home-desk"))!.getBoundingClientRect().bottom,
+          projectBeside: story.left >= index.right,
+          projectBelow: story.top >= index.bottom,
+          footerGap: bounds(".site-footer").top - (document.querySelector(".home-notes") ?? document.querySelector(".selected-work"))!.getBoundingClientRect().bottom,
           overflow: document.documentElement.scrollWidth - innerWidth
         };
       });
       expect(layout.x).toBeCloseTo(0);
-      expect(layout.gap).toBeGreaterThanOrEqual(24);
-      expect(layout.gap).toBeLessThanOrEqual(48);
+      expect(layout.gap).toBeCloseTo(0);
       expect(layout.artSeparate).toBe(true);
       expect(layout.overflow).toBeLessThanOrEqual(1);
       if (!hasPosts) expect(layout.footerGap).toBeCloseTo(48, 0);
-      if (width >= 900) expect(layout.projectBeside).toBe(true);
-      else {
-        expect(Math.abs(layout.imageToStory)).toBeLessThanOrEqual(1);
-        if (width === 768) expect(Math.abs(layout.tabletInset - 16)).toBeLessThanOrEqual(1);
-      }
+      if (width >= 768) expect(layout.projectBeside).toBe(true);
+      else expect(layout.projectBelow).toBe(true);
 
       await hero.locator('[data-print-edition="3"]').press("Enter");
       await expect(hero).toHaveAttribute("data-edition", "3");
       await expect(hero.locator("img")).toHaveCSS("transform", "none");
-      await desk.locator('[data-desk-select="1"]').click();
-      await expect(desk.locator(".home-desk__story:visible h3")).toHaveText("Gnaroshi Studio");
-      await expect(desk.locator(".home-desk__story:visible a")).toHaveAttribute("href", `${prefix}/projects/gnaroshi-studio/`);
+      await desk.getByRole("tab", {name:"PaperFlow"}).click();
+      await expect(desk.getByRole("tabpanel").getByRole("heading")).toHaveText("PaperFlow");
+      await expect(desk.getByRole("tabpanel").getByRole("link", {name:"PaperFlow"})).toHaveAttribute("href", `${prefix}/projects/paperflow/`);
     }
   });
 }
@@ -76,7 +70,7 @@ test("loading the edition control does not push the projects down", async ({ pag
   const html = await response.text();
   await page.route("**/", route => route.fulfill({ response, body: html.replace(/<script\b[^>]*type="module"[^>]*>[\s\S]*?<\/script>/g, "") }));
   await page.goto("/");
-  const heading = page.locator(".home-desk h2");
+  const heading = page.locator(".selected-work h2");
   await expect(page.locator("[data-print-controls]")).toBeHidden();
   const initial = await heading.boundingBox();
 
