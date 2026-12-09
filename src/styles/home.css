@@ -50,10 +50,14 @@
 .editorial-record-list a { color: var(--color-text); font-weight: 700; text-decoration: none; }
 .editorial-record-list time, .editorial-record-list span { color: var(--color-text-muted); font-size: var(--text-sm); text-transform: capitalize; }
 @media (max-width:767px) and (max-height:690px) {
-  .identity-hero__copy { padding-block-start:6rem; gap:var(--space-2); }
-  .identity-hero__figure picture { height:12rem; }
+  .identity-hero__copy { padding-block-start:5.25rem; gap:var(--space-2); }
+  .identity-hero__figure picture { height:11rem; }
   .identity-hero h1 { font-size:2.6rem; }
   .home-publication { padding-block:var(--space-4); }
+}
+@media (max-width:359px) {
+  .identity-hero__figure figcaption { gap:0 var(--space-2); }
+  .identity-hero__figure figcaption a { font-size:0.6875rem; }
 }
 @media (min-width: 768px) {
   .identity-hero__figure picture { inset:0 0 0 auto; width:74%; height:100%; }
