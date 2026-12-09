@@ -28,6 +28,10 @@
 [data-renderer="3d"] .home-desk__back { padding:var(--space-4); gap:var(--space-2); }
 [data-renderer="3d"] .home-desk__back > p { font-size:var(--text-lg); }
 [data-renderer="3d"] .home-desk__back ol { gap:var(--space-2); font-size:var(--text-base); }
+/* WebKit can paint a backface inside the clipped perspective stage. */
+.home-desk[data-renderer="3d"] [data-center="false"] [data-desk-back],
+.home-desk[data-renderer="3d"][data-side="evidence"] [data-desk-back],
+.home-desk[data-renderer="3d"][data-side="workflow"] [data-center="true"] [data-desk-front] { visibility:hidden; }
 .home-desk:not([data-renderer="3d"]) .home-desk__back { padding:var(--space-3); gap:var(--space-2); transform:none; visibility:hidden; }
 .home-desk:not([data-renderer="3d"]) .home-desk__back > p { font-size:var(--text-base); }
 .home-desk:not([data-renderer="3d"]) .home-desk__back ol { gap:var(--space-1); font-size:var(--text-sm); }

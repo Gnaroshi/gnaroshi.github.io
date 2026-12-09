@@ -141,6 +141,29 @@ test("zoom uses a readable flat view and preserves the selected project",async({
   await session.send("Emulation.setPageScaleFactor",{pageScaleFactor:1});await expect(desk).toHaveAttribute("data-renderer","3d");
 });
 
+for (const locale of ["", "/ko"]) {
+  test(`project desk paints only the intended side in motion mode ${locale || "en"}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ colorScheme: "dark", reducedMotion: "no-preference" });
+    await page.goto(`${locale}/`);
+    const desk = page.locator("[data-project-desk]");
+    const stage = desk.locator("[data-desk-stage]");
+    await stage.scrollIntoViewIfNeeded();
+    await expect(desk).toHaveAttribute("data-renderer", "3d");
+    const active = desk.locator('[data-center="true"]');
+    await expect(desk.locator("[data-desk-back]:visible")).toHaveCount(0);
+    await expectEvidencePainted(active.locator("img"));
+
+    const flip = desk.locator("[data-desk-flip]");
+    await flip.click();
+    await expect(desk.locator("[data-desk-back]:visible")).toHaveCount(1);
+    await expect(active.locator("[data-desk-front]")).toBeHidden();
+    await flip.click();
+    await expect(desk.locator("[data-desk-back]:visible")).toHaveCount(0);
+    await expect(active.locator("[data-desk-front]")).toBeVisible();
+  });
+}
+
 for(const locale of ["","/ko"])for(const theme of ["light","dark"])test(`project desk accessible selected and flipped ${locale||"en"} ${theme}`,{tag:"@a11y"},async({page})=>{
   await page.setViewportSize({width:390,height:844});await page.goto(`${locale}/`);await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);
   const desk=page.locator("[data-project-desk]");await desk.locator('[data-desk-select="1"]').click();
