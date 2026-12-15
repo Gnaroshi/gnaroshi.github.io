@@ -1,0 +1,118 @@
+---
+import { LayoutGrid, ChevronLeft, ChevronRight, X, Menu, Check } from "lucide-react";
+import { editionUrl, editions, type Portfolio } from "../data";
+import "../styles/base.css";
+interface Props {
+  p: Portfolio;
+  id: number;
+}
+const { p, id } = Astro.props;
+const { ko } = p;
+const revision = process.env.WEBSITE_COMMIT;
+const title = (id ? editions[id - 1] : ko ? "홈페이지 시안" : "Home studies") + " / " + p.brand;
+---
+
+<!doctype html>
+<html lang={ko ? "ko" : "en"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow,noarchive" />
+    <meta name="website-commit" content={revision} />
+    <meta name="content-feed-commit" content={process.env.CONTENT_FEED_COMMIT} />
+    <title>{title}</title>
+    <link rel="icon" href="/favicon-32.png" />
+    <link rel="canonical" href={new URL(editionUrl(id, ko), Astro.site)} />
+    <meta name="description" content={p.copy.home} />
+  </head>
+  <body class={"edition-" + id}>
+    <a class="skip" href="#main">
+      {ko ? "본문으로" : "Skip to content"}
+    </a>
+    <header class="bar">
+      <a class="brand" href={p.site}>
+        <img src="/media/identity/gnaroshi-site-mark-64.png" width="32" height="32" alt="" />
+        {p.brand}
+      </a>
+      <nav class="paths" aria-label={ko ? "주 메뉴" : "Main"}>
+        {p.nav.map((item) => (
+          <a href={item.href}>{item.label}</a>
+        ))}
+      </nav>
+      <div class="actions">
+        <slot name="controls" />
+        <a href={editionUrl(id, !ko)} class="language" lang={ko ? "en" : "ko"}>
+          {ko ? "EN" : "한국어"}
+        </a>
+        {id > 0 && (
+          <button
+            class="review"
+            data-switch
+            aria-label={ko ? "다른 시안 보기" : "Browse designs"}
+            title={ko ? "다른 시안 보기" : "Browse designs"}
+            aria-haspopup="dialog"
+          >
+            <LayoutGrid size={16} />
+            <span>0{id}</span>
+          </button>
+        )}
+        <button data-switch class="mobile" aria-label={ko ? "메뉴" : "Menu"} aria-haspopup="dialog">
+          <Menu size={22} />
+        </button>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <dialog id="switch" aria-label={ko ? "시안 선택" : "Choose a homepage"}>
+      <div>
+        <a href={editionUrl(0, ko)}>{ko ? "전체 시안" : "All designs"}</a>
+        <button aria-label={ko ? "닫기" : "Close"} data-close>
+          <X size={21} />
+        </button>
+      </div>
+      {editions.map((name, i) => (
+        <a aria-current={i + 1 === id ? "page" : undefined} href={editionUrl(i + 1, ko)}>
+          <small>0{i + 1}</small>
+          {name}
+          {id === i + 1 && <Check size={19} />}
+        </a>
+      ))}
+      <nav>
+        {p.nav.map((item) => (
+          <a href={item.href}>{item.label}</a>
+        ))}
+      </nav>
+      {id > 0 && (
+        <div>
+          <a href={editionUrl(id === 1 ? 5 : id - 1, ko)}>
+            <ChevronLeft size={17} />
+            {ko ? "이전" : "Previous"}
+          </a>
+          <a href={editionUrl((id % 5) + 1, ko)}>
+            {ko ? "다음" : "Next"}
+            <ChevronRight size={17} />
+          </a>
+        </div>
+      )}
+    </dialog>
+    <script>
+      const sheet = document.querySelector<HTMLDialogElement>("#switch")!;
+      document
+        .querySelectorAll("[data-switch]")
+        .forEach((b) => b.addEventListener("click", () => sheet.showModal()));
+      sheet.querySelector("[data-close]")!.addEventListener("click", () => sheet.close());
+      sheet.addEventListener("click", (event) => {
+        if (event.target !== sheet) return;
+        const rect = sheet.getBoundingClientRect();
+        if (
+          event.clientX < rect.left ||
+          event.clientX > rect.right ||
+          event.clientY < rect.top ||
+          event.clientY > rect.bottom
+        )
+          sheet.close();
+      });
+    </script>
+  </body>
+</html>
