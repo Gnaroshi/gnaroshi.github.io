@@ -74,7 +74,10 @@ export function mountInteractiveIdentity(root:HTMLElement):void {
       });
     },{ passive:true,signal });
     const neutral = () => { cancelPointerFrame(); if (!drag && !reduced.matches) scene?.point(0,0); };
-    document.addEventListener("pointerleave",neutral,{ signal });
+    // Touch ends with pointerleave even when the finger lifts inside the stage.
+    document.addEventListener("pointerleave",event => {
+      if (event.pointerType !== "touch") neutral();
+    },{ signal });
     document.addEventListener("visibilitychange",() => { if (document.hidden) cancelPointerFrame(); },{ signal });
     window.addEventListener("blur",neutral,{ signal });
     root.dataset.pointerTracking = "true";

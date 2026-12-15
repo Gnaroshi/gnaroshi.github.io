@@ -200,6 +200,30 @@ for(const locale of ["","/ko"])test(`identity and selected research states remai
   }
 });
 
+test.describe("touch rotation", () => {
+  test.use({ hasTouch:true, viewport:{width:390,height:844} });
+
+  test("lifting a finger keeps the selected side without advancing the foil", async ({page,browserName}) => {
+    test.skip(browserName !== "chromium", "Touch drag uses Chromium's input protocol.");
+    await page.goto("/ko/about/");
+    const stage = page.locator("[data-identity-stage]");
+    for (let i=0;i<3;i++) await stage.tap();
+    await expect(page.locator("[data-interactive-identity]")).toHaveAttribute("data-renderer","webgl");
+    const box = (await stage.boundingBox())!;
+    const client = await page.context().newCDPSession(page);
+    const touch = (type:"touchStart"|"touchMove"|"touchEnd",x:number) =>
+      client.send("Input.dispatchTouchEvent",{type,touchPoints:type==="touchEnd" ? [] : [{x:box.x+box.width*x,y:box.y+box.height/2,id:1}]});
+    await touch("touchStart",.25);
+    for (let step=1;step<=10;step++) await touch("touchMove",.25+step*.05);
+    await touch("touchEnd",0);
+    const rotation = () => page.locator("[data-identity-canvas]").evaluate(host=>Number(host.dataset.rotationY));
+    await expect.poll(rotation).toBeGreaterThan(2.8);
+    await page.waitForTimeout(600);
+    expect(await rotation()).toBeGreaterThan(2.8);
+    await expect(page.locator("[data-interactive-identity]")).toHaveAttribute("data-clicks","3");
+  });
+});
+
 test("document navigation never blends old and new text",async ({page}) => {
   await page.setViewportSize({width:1440,height:1000});await page.goto("/about/");
   for(const destination of ["/research/","/projects/","/about/"]) {
