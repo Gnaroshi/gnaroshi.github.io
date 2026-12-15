@@ -29,7 +29,7 @@ test.describe("all public page visual checklist", { tag: "@visual-v3" }, () => {
             window.scrollTo({top:0,behavior:"instant"});
             await document.fonts.ready;
             const visible=[...document.images].filter(image=>{
-              if(image.closest('[inert],[hidden],[aria-hidden="true"],dialog:not([open])'))return false;
+              if(image.closest('[inert],[hidden],[aria-hidden="true"],details:not([open]),dialog:not([open])'))return false;
               const box=image.getBoundingClientRect();
               return box.width>0&&box.height>0&&box.top<innerHeight&&box.bottom>0;
             });

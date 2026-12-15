@@ -26,7 +26,7 @@ test.describe("project story visual matrix", { tag:"@visual-v3" }, () => {
           document.documentElement.style.scrollBehavior="auto";
           for (let top=0;top<document.documentElement.scrollHeight;top+=window.innerHeight) { window.scrollTo(0,top); await new Promise((resolve) => setTimeout(resolve,20)); }
           // Closed demos deliberately defer their network request until opened.
-          await Promise.all([...document.images].filter(image => image.getClientRects().length).map(image => image.decode()));
+          await Promise.all([...document.images].filter(image => image.checkVisibility({ contentVisibilityAuto:true }) && !image.closest('details:not([open])')).map(image => image.decode()));
           window.scrollTo(0,0);
           await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
         });
