@@ -23,12 +23,10 @@ for (const prefix of ["", "/ko"]) {
   test(`concise core pages preserve useful content ${prefix || "en"}`, async ({ page }) => {
     await gotoPublicRoute(page, `${prefix}/`);
     await expect(page.locator(".identity-hero__headline")).toBeVisible();
-    await expect(page.locator("[data-project-desk]")).toHaveCSS("border-bottom-width", "0px");
+    await expect(page.locator("[data-selected-work]")).toHaveCSS("border-bottom-width", "0px");
     await expect(page.locator(".identity-hero__bio, .home-research, [data-system-workflow]")).toHaveCount(0);
     expect(await page.locator("main section").count()).toBeLessThanOrEqual(5);
-    await page.locator("[data-desk-flip]").click();
-    await expect(page.locator('[data-desk-back][aria-hidden="false"] ol')).toHaveCount(1);
-    await expect(page.locator("[data-desk-workflow], .home-desk__open")).toHaveCount(0);
+    await expect(page.locator("[data-work-panel]:visible img")).toHaveCount(1);
 
     await gotoPublicRoute(page, `${prefix}/about/`);
     await expect(page.locator(".interactive-identity")).toBeVisible();

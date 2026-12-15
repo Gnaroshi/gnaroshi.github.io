@@ -41,12 +41,10 @@ test.describe("approved public media", () => {
       await gotoPublicRoute(page, route);
       await expect(page.locator('main canvas')).toHaveCount(0);
       await expect(page.locator(".identity-hero__art img")).toHaveAttribute("src", /gnaroshi-print/);
-      await expect(page.locator(".home-desk picture img")).toHaveCount(3);
-      await expect(page.locator('[data-desk-sheet="0"] [data-desk-front]')).toHaveAttribute("aria-hidden", "false");
-      await expect(page.locator('.home-desk__story[data-active="true"] .home-desk__disclosure')).toContainText(/not a benchmark|벤치마크 결과가 아닙니다/);
-      await expect(page.locator(".home-desk__media-caption")).toHaveCount(0);
+      await expect(page.locator("[data-work-panel]:visible img")).toHaveCount(1);
+      await expect(page.locator("[data-work-panel]:visible [data-work-caption]")).toContainText(/demo data|데모 데이터/);
       const images = page.locator("main picture img");
-      await expect(images).toHaveCount(3);
+      await expect(images).toHaveCount(1);
       for (let index = 0; index < await images.count(); index += 1) {
         const image = images.nth(index);
         await expect(image).toHaveAttribute("width", /\d+/);

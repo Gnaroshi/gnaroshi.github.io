@@ -160,10 +160,10 @@ test("compact Hero and approved evidence media stay measurable", async ({ page }
     for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844 }]) {
       await page.setViewportSize(viewport);
       await gotoPublicRoute(page, locale);
-      const copy = await page.locator(".identity-hero__copy").boundingBox();
+      const copy = await page.locator(".identity-hero h1").boundingBox();
       expect(copy).not.toBeNull();
       await expect(page.locator('main canvas')).toHaveCount(0);
-      const next=await page.locator('.home-desk').boundingBox();
+      const next=await page.locator('[data-selected-work]').boundingBox();
       expect(next!.y).toBeLessThan(viewport.height);
       expect(copy!.x + copy!.width).toBeLessThanOrEqual(viewport.width);
       await expect(page.locator(".identity-hero__actions .button")).toHaveCount(1);

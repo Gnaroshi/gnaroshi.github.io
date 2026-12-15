@@ -67,9 +67,12 @@ const originalLanguage = locale === "ko" ? "영어 원문" : "Korean original";
   .writing-index > ol { padding: 0; margin: 0; list-style: none; }
   .writing-index > ol > li { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: var(--space-3) var(--space-6); padding: var(--space-6) 0; border-block-start: 1px solid var(--color-border-strong); }
   .writing-index__meta { grid-row: span 3; display: grid; align-content: start; gap: var(--space-2); color: var(--color-text-muted); font-size: var(--text-sm); }
+  .writing-index > ol h2 { font-size:1.625rem; line-height:1.36; text-wrap:balance; }
+  .writing-index > ol h2:lang(ko) a, .writing-index p:lang(ko) { word-break:keep-all; overflow-wrap:anywhere; }
+  .writing-index time { line-height:2; font-variant-numeric:tabular-nums; }
   .writing-index h2 a { color: var(--color-text); text-decoration: none; }
   .writing-index h2 a:hover { color:var(--color-accent); text-decoration:underline; }
   .writing-index p { max-width: 66ch; color: var(--color-text-secondary); }
   .writing-index__tags { display: flex; flex-wrap: wrap; gap: var(--space-3); color: var(--color-text-muted); font-size: var(--text-xs); }
-  @media (max-width: 767px) { .writing-index > ol > li { grid-template-columns: 1fr; } .writing-index__meta { grid-row: auto; display: flex; flex-wrap: wrap; } }
+  @media (max-width: 767px) { .writing-index > ol h2 { font-size:1.35rem; } .writing-index > ol > li { grid-template-columns: 1fr; } .writing-index__meta { grid-row: auto; display: flex; flex-wrap: wrap; } }
 </style>

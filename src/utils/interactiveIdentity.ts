@@ -17,11 +17,14 @@ export function mountInteractiveIdentity(root:HTMLElement):void {
   let pulse:Animation | null = null;
   let pointerListeners:AbortController | null = null;
   let pointerFrame = 0;
+  let suppressClick = false;
 
   const cancelPointerFrame = () => { cancelAnimationFrame(pointerFrame); pointerFrame = 0; };
   const stopPointerTracking = () => {
     pointerListeners?.abort(); pointerListeners = null;
     cancelPointerFrame();
+    suppressClick = false;
+    delete root.dataset.dragging;
     delete root.dataset.pointerTracking;
   };
   const startPointerTracking = () => {
@@ -29,7 +32,33 @@ export function mountInteractiveIdentity(root:HTMLElement):void {
     pointerListeners = new AbortController();
     const { signal } = pointerListeners;
     let clientX = 0, clientY = 0;
+    let drag: { id:number; x:number; y:number; size:number } | undefined;
+    stage.addEventListener("pointerdown",event => {
+      if (!event.isPrimary || event.button !== 0 || !scene || paused) return;
+      cancelPointerFrame();
+      suppressClick = false;
+      stage.setPointerCapture(event.pointerId);
+      drag = { id:event.pointerId, x:event.clientX, y:event.clientY, size:stage.clientWidth };
+    },{ signal });
+    const release = (event: PointerEvent) => {
+      if (drag?.id !== event.pointerId) return;
+      drag = undefined;
+      delete root.dataset.dragging;
+    };
+    stage.addEventListener("lostpointercapture", release, { signal });
+    stage.addEventListener("pointercancel", release, { signal });
+    stage.addEventListener("pointerup", release, { signal });
     document.addEventListener("pointermove",event => {
+      if (drag) {
+        if (event.pointerId !== drag.id || paused) return;
+        const dx = event.clientX-drag.x, dy = event.clientY-drag.y;
+        if (!suppressClick && Math.hypot(dx,dy) < 5) return;
+        suppressClick = true;
+        root.dataset.dragging = "true";
+        scene?.turn(dx * Math.PI * 2 / drag.size, dy * Math.PI / drag.size);
+        drag.x = event.clientX; drag.y = event.clientY;
+        return;
+      }
       if (!["mouse","pen"].includes(event.pointerType) || !scene || paused || reduced.matches || document.hidden) return;
       clientX = event.clientX; clientY = event.clientY;
       if (pointerFrame) return;
@@ -38,13 +67,17 @@ export function mountInteractiveIdentity(root:HTMLElement):void {
         const rect = stage.getBoundingClientRect();
         if (!rect.width || rect.bottom <= 0 || rect.top >= innerHeight) return;
         const centerX = rect.left + rect.width / 2, centerY = rect.top + rect.height / 2;
-        const x = (clientX - centerX) / Math.max(centerX,innerWidth - centerX,1);
-        const y = (clientY - centerY) / Math.max(centerY,innerHeight - centerY,1);
-        scene?.point(Math.max(-1,Math.min(1,x)),Math.max(-1,Math.min(1,y)));
+        // Each edge gets the full travel range, even on an asymmetric layout.
+        const axis = (p:number, center:number, size:number) =>
+          Math.atan(2 * (p-center) / Math.max(p < center ? center : size-center,1)) / Math.atan(2);
+        scene?.point(axis(clientX,centerX,innerWidth),axis(clientY,centerY,innerHeight));
       });
     },{ passive:true,signal });
-    const neutral = () => { cancelPointerFrame(); if (!reduced.matches) scene?.point(0,0); };
-    document.addEventListener("pointerleave",neutral,{ signal });
+    const neutral = () => { cancelPointerFrame(); if (!drag && !reduced.matches) scene?.point(0,0); };
+    // Touch ends with pointerleave even when the finger lifts inside the stage.
+    document.addEventListener("pointerleave",event => {
+      if (event.pointerType !== "touch") neutral();
+    },{ signal });
     document.addEventListener("visibilitychange",() => { if (document.hidden) cancelPointerFrame(); },{ signal });
     window.addEventListener("blur",neutral,{ signal });
     root.dataset.pointerTracking = "true";
@@ -67,9 +100,8 @@ export function mountInteractiveIdentity(root:HTMLElement):void {
     status.textContent = labels.loading;
     try {
       const { createIdentityScene } = await import("./identityScene");
-      const next = await createIdentityScene(host,image.src,reduced.matches);
-      if (generation !== token) { next.dispose(); return; }
-      scene = next;
+      if (generation !== token) return;
+      scene = createIdentityScene(host,reduced.matches);
       root.dataset.renderer = "webgl";
       scene.setPaused(paused);
       scene.setFoil(clicks >= 6);
@@ -82,10 +114,11 @@ export function mountInteractiveIdentity(root:HTMLElement):void {
     }
   };
 
-  stage.addEventListener("click",() => {
+  stage.addEventListener("click",event => {
+    if (suppressClick && event.detail > 0) { suppressClick = false; return; }
     clicks += 1;
     pulse?.cancel();
-    if (!reduced.matches) {
+    if (!reduced.matches && !scene) {
       pulse = image.animate([
         { transform:"scale(1) rotate(0)" },
         { transform:`scale(.91) rotate(${clicks % 2 ? -7 : 7}deg)`,offset:.25 },

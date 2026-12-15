@@ -97,7 +97,7 @@ test("About and current-focus surfaces keep truthful semantics", async ({ page }
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("What I’m doing now");
     await expect(page.locator(".now-freshness-notice")).toHaveCount(0);
   } else {
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Last recorded focus");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("What I was working on");
     await expect(page.locator(".now-freshness-notice")).toBeVisible();
     await expect(page.locator(".now-freshness-notice a")).toHaveAttribute("href", "/research/");
   }

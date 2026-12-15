@@ -5,7 +5,7 @@ for (const locale of ["", "/ko"]) {
     for (const viewport of [{ width:320, height:568 }, { width:390, height:844 }, { width:1024, height:768 }]) {
       await page.setViewportSize(viewport);
       await page.goto(`${locale}/`);
-      const nextHeading = page.locator(".home-desk h2");
+      const nextHeading = page.locator(".selected-work h2");
       const box = await nextHeading.boundingBox();
       expect(box!.y + box!.height).toBeLessThan(viewport.height);
       const actions = await page.locator(".identity-hero__actions .button").all();
@@ -73,12 +73,9 @@ test("paired information blocks start at the same content line", async ({ page }
   await expect(page.locator(".scenario")).toHaveCSS("padding-bottom", "0px");
 });
 
-test("public content never inherits undefined legacy typography tokens", async ({ page }) => {
+test("tech stack labels never inherit undefined legacy typography tokens", async ({ page }) => {
   await page.goto("/projects/");
   await expect(page.locator(".tech-stack li").first()).toHaveCSS("font-size", "14px");
-  await page.goto("/");
-  await page.locator("[data-desk-flip]").click();
-  await expect(page.locator('[data-desk-sheet="0"] [data-desk-back] ol')).toHaveCSS("list-style-type", "decimal");
 });
 
 test("workflow motion traces the selected public path without moving content", async ({ page }) => {
@@ -107,4 +104,16 @@ test("workflow motion traces the selected public path without moving content", a
   await fallback.click();
   const after = await fallback.boundingBox();
   expect(after!.height).toBeCloseTo(before!.height, 0);
+});
+
+test("the project index exposes every destination without sideways scrolling", async ({page}) => {
+  for (const prefix of ["", "/ko"]) {
+    await page.goto(`${prefix}/projects/`);
+    const links = page.locator(".projects-overview ol");
+    await expect(links.getByRole("link")).toHaveCount(3);
+    for (const width of [320, 360, 390, 420, 421]) {
+      await page.setViewportSize({width,height:844});
+      expect(await links.evaluate(list => list.scrollWidth - list.clientWidth)).toBeLessThanOrEqual(1);
+    }
+  }
 });

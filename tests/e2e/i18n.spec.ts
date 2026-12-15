@@ -13,9 +13,11 @@ test("English remains the unprefixed default and Korean uses /ko", async ({ page
   await expect(page.locator('.utility-nav .language-switcher a[lang="ko"]')).toHaveCount(0);
   await expect(page.getByRole("link", { name: "EN" }).first()).toHaveAttribute("href", "/");
   await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeVisible();
-  await expect(page.locator(".desktop-nav")).toContainText("Research");
+  await expect(page.locator(".desktop-nav").getByRole("link", { name: "Research", exact: true })).toHaveAttribute("href", "/ko/research/");
   await expect(page.locator(".desktop-nav")).toContainText("Blog");
   await expect(page.locator(".desktop-nav")).not.toContainText("논문 읽기");
+  await page.goto("/ko/about/");
+  await expect(page.locator(".desktop-nav")).toContainText("Research");
 });
 
 test("language switch preserves an equivalent static route", async ({ page }) => {

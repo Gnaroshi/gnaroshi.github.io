@@ -147,7 +147,7 @@ The public writing destination is named Blog, not Writing. When there are no pub
 
 ## Design And Accessibility
 
-- Maintain readable academic/editorial content and directly manipulable real materials. Home uses native CSS perspective on approved project evidence; Research uses question-linked image exploration and zoom/pan; Projects uses purpose filters and on-demand captured scenarios; About retains the opt-in approved identity. Do not restore unrelated introductory WebGL sculptures. Read `docs/content-led-interaction-brief.md` for the owner's latest correction and researched implementation brief.
+- Maintain readable academic/editorial content and directly manipulable real materials. Home uses a project index and approved scenario captures; Research uses question-linked image exploration and zoom/pan; Projects uses purpose filters and on-demand captured scenarios; About retains the opt-in approved identity. Do not restore unrelated introductory WebGL sculptures. Read `docs/content-led-interaction-brief.md` for design and reference decisions.
 - Keep site navigation and site-owned breadcrumb labels English in both locales; preserve Korean article content and natural Korean task copy. Do not stack language badges, estimated reading time, or a duplicate content-type eyebrow before article titles.
 - Keep application mode limited to public paper workflows and Activity views.
 - Use semantic landmarks and heading order.

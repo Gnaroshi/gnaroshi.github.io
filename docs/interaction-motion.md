@@ -8,11 +8,11 @@ This site uses motion to manipulate real project evidence, research figures, and
 
 The four core pages do not mount WebGL on entry. Compact introductions lead directly to their actual material: project evidence on Home, question-linked figures on Research, purpose-filtered projects and named demo stages on Projects, and the approved logo on About. No blank scene reservation, contour backdrop, or generic construction geometry remains.
 
-Each direct manipulation changes existing content or its inspection state. Keyboard alternatives, static HTML, reduced-motion behavior, meaningful image alternatives, and visible provenance are required. About's personal relief is an explicit opt-in exception; its approved identity is not substituted with new artwork.
+Each direct manipulation changes existing content or its inspection state. Keyboard alternatives, static HTML, reduced-motion behavior, meaningful image alternatives, and visible provenance are required. About's personal model is an explicit opt-in exception; its approved identity is not substituted with new artwork.
 
 Startup bytes and main-thread work during identical throttled input are measured before and after changes in both development and production. FPS caps and bounded timers do not by themselves prove responsiveness. See the current content-led QA record for conditions, actual results, and limitations.
 
-The request for a creative interactive site is not reduced to hover styling: evidence selection, direct dragging, zoom/pan, purpose filtering, captured workflow steps, and the opt-in relief have distinct outcomes. No custom cursor, scroll hijacking, snapshot transitions, invented activity, or generated application screenshot is added.
+The request for a creative interactive site is not reduced to hover styling: evidence selection, direct dragging, zoom/pan, purpose filtering, captured workflow steps, and the opt-in model have distinct outcomes. No custom cursor, scroll hijacking, snapshot transitions, invented activity, or generated application screenshot is added.
 
 ### Document navigation without snapshot ghosts
 
@@ -52,25 +52,19 @@ Pointer presses on commands and project links produce a short pixel-corner pulse
 
 Palette changes are immediate on text-bearing buttons/surfaces. Interpolating light and dark button backgrounds created a gray midpoint with insufficient text contrast; shadow, border, icon, and press feedback carry motion instead of blending foreground/background palettes.
 
-### Discoverable project desk
+### Home selected work
 
-Home places a three-project desk after a one-sentence introduction. It does not repeat the Research questions or repository architecture. Selection changes the approved evidence, summary, disclosure, and detail destination. Dragging selects a project; turning it over reveals one workflow list, without a second copy below. Arrow keys and Space provide equivalent input. Reset returns to the first front-facing project. Limitations remain on the project detail.
+The project index changes the approved media, short summary, disclosure, and project destination together. Its list becomes a keyboard-operable tablist when JavaScript starts; otherwise it continues to provide three ordinary project links and the initial Studio capture. Desktop uses a vertical list beside the evidence and mobile places it above the description. Named controls switch between real captures of Studio and PaperFlow; the VLA entry retains its repository evidence.
 
-The sources are the already-approved VLA repository evidence, Studio managed-app screen, and PaperFlow plan-review screen. Demo disclosure stays visible. Only the selected face is available to assistive technology; the readable HTML workflow faces forward when selected and uses a flat view for reduced motion or zoom. Inactive faces and stories are inert. No replacement screenshot or new achievement is generated.
-
-Native CSS perspective and transforms supply depth to ordinary DOM evidence. The small controller changes CSS variables only after selection or coalesced drag input; it has no render loop, WebGL context, texture copies, engine, or React hydration. Reduced-motion keeps selection/workflow controls with immediate flat views. Without JavaScript, the first approved evidence and case-study link remain readable.
-
-The evidence stage and controls retain fixed geometry across selection and turning. Only the chosen story participates in layout; inactive workflows no longer reserve a large blank below short summaries. Explicit selection can change the following document height, without moving the controls. Mobile choices use three stable columns, and dragging never captures a vertical scrolling gesture. DOM screenshot pixel checks and input/state tests verify the scene; canvas pixel checks apply separately to About's WebGL identity.
-
-Detected pinch zoom or pixel-ratio changes restore the flat DOM view, preserving the selected story. Lucide controls are server-rendered SVGs with local ISC/Feather MIT attribution; no icon client runtime is hydrated.
+Project and screen selection run a single 270ms picture reveal. There is no looping animation, 3D projection, or React island on Home. Reduced motion replaces the picture immediately. The frame reserves a fixed aspect ratio, alternative images are instantiated on demand, and the original-size link does not cover the image. About's opt-in identity remains separate.
 
 ### Opt-in identity interaction
 
-About renders the existing approved full-face logo, not a replacement asset or portrait. Clicks one and two give a short press/rotation response. Click three loads a Three.js relief reconstructed from the approved raster. Clicks four and five produce rotational impulses; click six adds a view-dependent prismatic foil shader. Later clicks repeat the response without adding a timer loop. The effect is personal identity, not evidence of a product or achievement; no commercial trading-card artwork is used.
+About renders the existing approved full-face logo, not a replacement asset or portrait. Clicks one and two give a short press/rotation response. Click three loads a faceted Three.js head modeled around the approved face landmarks, including a closed skull, folded ears, four eyes and separate jaw, teeth and brow surfaces. Clicks four and five produce rotational impulses; click six adds a view-dependent prismatic foil shader. Later clicks repeat the response without adding a timer loop. The effect is personal identity, not evidence of a product or achievement; no commercial trading-card artwork is used.
 
-After 3D activation, mouse/pen position anywhere in the page changes the relief angle, normalized around the logo and clamped to the existing bounded tilt. The logo never follows the pointer by moving its layout position. Input is coalesced to one update per frame; touch scrolling does not drive tilt. Enter/Space activate the same click sequence, and arrow keys change the angle. On the focused logo, Escape resets/disposes and P pauses/resumes. The visible identity caption, click indicators, and control row are removed at the owner's request; an offscreen localized status and accessible keyboard shortcuts remain. Reduced-motion disables passive pointer tracking while preserving explicit state changes and keyboard input. Failed WebGL/import leaves the approved original visible with an honest accessible unavailable state.
+After 3D activation, mouse/pen position anywhere in the page changes the model angle, with each half of the viewport normalized separately around the logo (about 61 degrees each way, 34 vertically). Dragging turns the head through a full revolution per stage width; a drag never advances the click sequence. The logo never follows the pointer by moving its layout position. Input is coalesced to one update per frame; touch scrolling does not drive tilt. Enter/Space activate the same click sequence, and arrow keys change the angle. On the focused logo, Escape resets/disposes and P pauses/resumes. The visible identity caption, click indicators, and control row are removed at the owner's request; an offscreen localized status and accessible keyboard shortcuts remain. Reduced-motion disables passive pointer tracking while preserving explicit state changes and keyboard input. Failed WebGL/import leaves the approved original visible with an honest accessible unavailable state.
 
-The identity-specific relief engine and Three.js core are dynamically imported only on click three. One instanced draw call uses a 64×64 raster grid. Pixel ratio is capped at 1.5; rendering stops after an interaction settles, while paused, offscreen, or in a hidden document. Fresh viewport geometry governs resumed input. A resized backing buffer receives one static repaint; there is no offscreen animation loop. Page exit releases geometry/material/WebGL resources; history restoration reconstructs the view. No React island or external texture request is introduced.
+The identity-specific model engine and Three.js core are dynamically imported only on click three. One vertex-colored geometry is drawn in one call; the shader responds to view angle, not a timer. Pixel ratio is capped at 1.5; rendering stops after an interaction settles, while paused, offscreen, or in a hidden document. Fresh viewport geometry governs resumed input. A resized backing buffer receives one static repaint; there is no offscreen animation loop. Page exit releases geometry/material/WebGL resources; history restoration reconstructs the view. No React island or external texture request is introduced.
 
 ### Content-led About, Research, and Projects
 
@@ -99,7 +93,7 @@ QA measures adjacent block gaps in a single browser frame, checks focused-contro
 
 ## Browser Strategy
 
-Scroll-driven progress, `@starting-style`, and intrinsic-size disclosure transitions are progressive enhancements. Unsupported browsers keep normal navigation and immediate state changes. Three.js is exclusive to the opt-in About relief. Home uses native CSS. Research retains its small bounded Embla controller. Ordinary navigation and reading need no animation library. The current research and self-applied prompt are in [content-led-interaction-brief.md](content-led-interaction-brief.md).
+Scroll-driven progress, `@starting-style`, and intrinsic-size disclosure transitions are progressive enhancements. Unsupported browsers keep normal navigation and immediate state changes. Three.js is exclusive to the opt-in About model. Home uses native CSS. Research retains its small bounded Embla controller. Ordinary navigation and reading need no animation library. The current research and self-applied prompt are in [content-led-interaction-brief.md](content-led-interaction-brief.md).
 
 References:
 

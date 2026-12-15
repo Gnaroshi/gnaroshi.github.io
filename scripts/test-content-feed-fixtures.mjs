@@ -1,17 +1,19 @@
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createBlogDiscoveryFixture } from "./lib/blog-discovery-fixture.mjs";
 import { createPaperDiscoveryFixture } from "./lib/paper-discovery-fixture.mjs";
 
 const contractRoot = resolve(process.env.CONTENT_FEED_CONTRACT_PATH || "../gnaroshi-content-feed");
+// Derived feeds live in the OS temp directory, outside their source checkout.
+const fixtureCommit = execFileSync("git", ["-C", contractRoot, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 const valid = ["bootstrap-empty", "one-english-blog", "one-korean-blog", "translated-blog-pair", "partial-blog-pair", "translated-paper-pair", "one-paper-multiple-sessions", "one-simple-public-review", "one-rich-review", "one-implementation", "valid-graph"];
 const invalid = ["invalid-dangling-graph-edge", "invalid-manifest-count", "invalid-activity-mismatch", "invalid-build-note-metric", "private-leak", "unhashed-asset"];
 
 function run(command, args, fixture, expectSuccess, extraEnv = {}) {
   const feedPath = resolve(contractRoot, "fixtures", fixture);
   console.log(`[content-feed] ${fixture}: ${command} ${args.join(" ")}`);
-  const result = spawnSync(command, args, { cwd: resolve("."), encoding: "utf8", env: { ...process.env, CONTENT_FEED_PATH: feedPath, CONTENT_FEED_CONTRACT_PATH: contractRoot, ...extraEnv } });
+  const result = spawnSync(command, args, { cwd: resolve("."), encoding: "utf8", env: { ...process.env, CONTENT_FEED_PATH: feedPath, CONTENT_FEED_CONTRACT_PATH: contractRoot, CONTENT_FEED_COMMIT: fixtureCommit, ...extraEnv } });
   if ((result.status === 0) !== expectSuccess) {
     throw new Error(`${fixture}: expected ${expectSuccess ? "success" : "failure"}\n${result.stdout}\n${result.stderr}`);
   }

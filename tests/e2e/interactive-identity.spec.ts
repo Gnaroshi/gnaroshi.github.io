@@ -97,9 +97,11 @@ for(const locale of ["","/ko"])for(const width of [1440,390,320])test(`3D tracks
   await page.mouse.move(5,y);await page.waitForTimeout(1100);
   expect(await stage.evaluate(element=>element.matches(":hover"))).toBe(false);
   const left=await canvas.screenshot();
+  expect(Number(await host.getAttribute("data-rotation-y"))).toBeLessThan(-1);
   await page.mouse.move(width-5,y);await page.waitForTimeout(800);
   expect(await stage.evaluate(element=>element.matches(":hover"))).toBe(false);
   const right=await canvas.screenshot();expect(right.equals(left)).toBe(false);
+  expect(Number(await host.getAttribute("data-rotation-y"))).toBeGreaterThan(1);
   for(const channel of (await sharp(right).stats()).channels.slice(0,3))expect(channel.stdev).toBeGreaterThan(20);
   expect(await stage.boundingBox()).toEqual(bounds);
   const settled=await host.getAttribute("data-frame");
@@ -110,6 +112,31 @@ for(const locale of ["","/ko"])for(const width of [1440,390,320])test(`3D tracks
   await page.mouse.move(5,y);await expect(root.locator("canvas")).toHaveCount(0);
   for(let count=0;count<3;count++)await stage.press("Enter");
   await expect(root).toHaveAttribute("data-renderer","webgl");await expect(root).toHaveAttribute("data-pointer-tracking","true");
+});
+
+for (const width of [1440,390]) test(`dragging the model exposes its back without advancing the foil counter ${width}`,async ({page})=>{
+  await page.setViewportSize({width,height:900});
+  await page.goto("/about/");
+  const root = page.locator("[data-interactive-identity]");
+  const stage = root.locator("button");
+  await stage.click({clickCount:3});
+  const canvas = root.locator("canvas");
+  await expect(canvas).toBeVisible();
+  const box = (await stage.boundingBox())!;
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  await page.mouse.move(x,y);
+  await page.waitForTimeout(1000);
+  const front = await canvas.screenshot();
+  await page.mouse.down();
+  await page.mouse.move(x + .49 * box.width,y,{steps:12});
+  await page.mouse.up();
+  await expect.poll(async()=>Number(await root.locator("[data-identity-canvas]").getAttribute("data-rotation-y"))).toBeGreaterThan(3);
+  await expect(root).toHaveAttribute("data-clicks","3");
+  const back = await canvas.screenshot();
+  expect(back.equals(front)).toBe(false);
+  expect((await sharp(back).stats()).channels[0].stdev).toBeGreaterThan(20);
+  await stage.click({clickCount:3});
+  await expect(root).toHaveAttribute("data-mode","foil");
 });
 
 test("WebGL-unavailable keeps the full approved logo and honest fallback",async ({page}) => {
@@ -171,6 +198,30 @@ for(const locale of ["","/ko"])test(`identity and selected research states remai
     await page.locator("[data-research-lens]").first().getByRole("tab").nth(1).click();
     expect((await new AxeBuilder({page}).withTags(["wcag2a","wcag2aa","wcag21aa"]).analyze()).violations).toEqual([]);
   }
+});
+
+test.describe("touch rotation", () => {
+  test.use({ hasTouch:true, viewport:{width:390,height:844} });
+
+  test("lifting a finger keeps the selected side without advancing the foil", async ({page,browserName}) => {
+    test.skip(browserName !== "chromium", "Touch drag uses Chromium's input protocol.");
+    await page.goto("/ko/about/");
+    const stage = page.locator("[data-identity-stage]");
+    for (let i=0;i<3;i++) await stage.tap();
+    await expect(page.locator("[data-interactive-identity]")).toHaveAttribute("data-renderer","webgl");
+    const box = (await stage.boundingBox())!;
+    const client = await page.context().newCDPSession(page);
+    const touch = (type:"touchStart"|"touchMove"|"touchEnd",x:number) =>
+      client.send("Input.dispatchTouchEvent",{type,touchPoints:type==="touchEnd" ? [] : [{x:box.x+box.width*x,y:box.y+box.height/2,id:1}]});
+    await touch("touchStart",.25);
+    for (let step=1;step<=10;step++) await touch("touchMove",.25+step*.05);
+    await touch("touchEnd",0);
+    const rotation = () => page.locator("[data-identity-canvas]").evaluate(host=>Number(host.dataset.rotationY));
+    await expect.poll(rotation).toBeGreaterThan(2.8);
+    await page.waitForTimeout(600);
+    expect(await rotation()).toBeGreaterThan(2.8);
+    await expect(page.locator("[data-interactive-identity]")).toHaveAttribute("data-clicks","3");
+  });
 });
 
 test("document navigation never blends old and new text",async ({page}) => {
