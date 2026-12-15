@@ -2,6 +2,32 @@ import { expect,test } from "@playwright/test";
 import sharp from "sharp";
 import AxeBuilder from "@axe-core/playwright";
 
+import { identityHalfExtent, identityModel } from "../../src/utils/identityModel";
+
+test("the relief is closed and stays inside the frame at every yaw", () => {
+  const model = identityModel();
+  const positions = model.getAttribute("position");
+  const indices = model.index!.array;
+  const edges = new Map<number, number>();
+  for (let i = 0; i < indices.length; i++) {
+    const a = indices[i]!, b = indices[i % 3 === 2 ? i - 2 : i + 1]!;
+    const edge = Math.min(a,b) * positions.count + Math.max(a,b);
+    edges.set(edge, (edges.get(edge) ?? 0) + 1);
+  }
+  expect([...edges.values()].every(count => count === 2)).toBe(true);
+  expect(Array.from(model.getAttribute("normal").array).every(Number.isFinite)).toBe(true);
+  for (let i = -23; i <= 23; i++) {
+    const pitch = i * .05, c = Math.cos(pitch), s = Math.sin(pitch);
+    let extreme = 0;
+    for (let v = 0; v < positions.count; v++) {
+      const x = positions.getX(v), y = positions.getY(v), z = positions.getZ(v);
+      extreme = Math.max(extreme, Math.abs(y*c - z*s), Math.hypot(x, y*s + z*c));
+    }
+    expect(extreme).toBeLessThan(identityHalfExtent(pitch));
+  }
+  model.dispose();
+});
+
 for (const locale of ["", "/ko"]) {
   test(`identity unlocks only after three plus three clicks ${locale || "en"}`,async ({page}) => {
     const errors:string[] = [];

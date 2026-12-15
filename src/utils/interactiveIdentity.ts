@@ -99,9 +99,9 @@ export function mountInteractiveIdentity(root:HTMLElement):void {
     const token = generation;
     status.textContent = labels.loading;
     try {
-      const { createIdentityScene } = await import("./identityScene");
+      const [{ createIdentityScene }] = await Promise.all([import("./identityScene"),image.decode()]);
       if (generation !== token) return;
-      scene = createIdentityScene(host,reduced.matches);
+      scene = createIdentityScene(host,reduced.matches,image);
       root.dataset.renderer = "webgl";
       scene.setPaused(paused);
       scene.setFoil(clicks >= 6);

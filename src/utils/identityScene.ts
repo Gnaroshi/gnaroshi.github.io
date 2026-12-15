@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { identityModel } from "./identityModel";
+import { identityHalfExtent, identityModel } from "./identityModel";
 
 export interface IdentityScene {
   point(x:number,y:number):void;
@@ -12,7 +12,7 @@ export interface IdentityScene {
   dispose():void;
 }
 
-export function createIdentityScene(host:HTMLElement, initialReduced:boolean):IdentityScene {
+export function createIdentityScene(host:HTMLElement, initialReduced:boolean, image:HTMLImageElement):IdentityScene {
   // The render loop stops at rest; retain the small capped buffer for repaint/capture.
   const renderer = new THREE.WebGLRenderer({ alpha:true,antialias:true,powerPreference:"low-power",preserveDrawingBuffer:true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
@@ -22,36 +22,63 @@ export function createIdentityScene(host:HTMLElement, initialReduced:boolean):Id
   host.append(renderer.domElement);
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-280,280,280,-280,1,1400); camera.position.set(0,0,800);
-  const uniforms = { uFoil:{value:0}, uAngle:{value:0} };
+  const print = new THREE.Texture(image);
+  print.colorSpace = THREE.SRGBColorSpace;
+  print.needsUpdate = true;
+  const uniforms = { uPrint:{value:print}, uFoil:{value:0}, uAngle:{value:0} };
   const material = new THREE.ShaderMaterial({
-    uniforms, vertexColors:true, side:THREE.DoubleSide,
+    uniforms,
     vertexShader:`
-      varying vec3 vColor, vNormal, vPosition;
+      attribute vec3 surface;
+      varying vec3 vSurface, vNormal, vPosition;
       void main() {
-        vec4 view = modelViewMatrix * vec4(position,1.0);
-        vColor = color;
+        vec4 view = modelViewMatrix * vec4(position,1.);
+        vSurface = surface;
         vNormal = normalMatrix * normal;
-        vPosition = view.xyz / 210.0;
+        vPosition = view.xyz / 210.;
         gl_Position = projectionMatrix * view;
       }`,
     fragmentShader:`
+      uniform sampler2D uPrint;
       uniform float uFoil, uAngle;
-      varying vec3 vColor, vNormal, vPosition;
+      varying vec3 vSurface, vNormal, vPosition;
       void main() {
-        vec3 n = normalize(vNormal) * (gl_FrontFacing ? 1.0 : -1.0);
-        vec3 light = normalize(vec3(-0.55,0.85,1.1));
-        float diffuse = .53 + .62 * max(dot(n,light),0.);
-        float gloss = pow(max(dot(n,normalize(light+vec3(0.,0.,1.))),0.),28.);
-        float edge = pow(1.0-abs(n.z),3.);
-        vec3 coat = vColor * diffuse + .09 * gloss + edge * vec3(.025,.065,.08);
+        vec3 n = normalize(vNormal);
+        vec3 light = normalize(vec3(-.5,.85,1.));
+        float diffuse = .66 + .5 * max(dot(n,light),0.);
+        vec3 halfDir = normalize(light + vec3(0.,0.,1.));
+        float gloss = pow(max(dot(n,halfDir),0.),52.);
+        float edge = pow(1.-abs(n.z),3.);
+        vec3 ink = vec3(.002,.009,.012);
+        vec3 copper = vec3(.89,.26,.036);
+        vec3 color = ink;
+        vec4 face = texture2D(uPrint, vSurface.xy);
+        float rim = vSurface.z;
+        if (rim < .01) {
+          color = mix(ink,face.rgb,face.a);
+        } else if (rim > .99) {
+          // A recessed diamond echoes the forehead mark on the reverse.
+          vec2 uv = abs(vSurface.xy-.5);
+          float d = length(uv) + .85*(uv.x+uv.y);
+          color = mix(vec3(.005,.065,.066),vec3(.018,.24,.21),1.-smoothstep(.16,.73,d));
+          if (d<.39) color=ink;
+          if ((d>.31 && d<.355) || (d>.07 && d<.21)) color=copper;
+          if (d>.52 && d<.54) color=vec3(.014,.11,.105);
+        } else {
+          color=mix(ink,vec3(.009,.14,.12),smoothstep(.2,.74,rim));
+          if ((rim>.08 && rim<.21) || (rim>.61 && rim<.68)) color=copper;
+        }
+        float pigment = smoothstep(.008,.18,max(color.r,color.g));
+        vec3 coat = color*diffuse + gloss*(.015+.14*pigment) + edge*vec3(.041,.079,.084);
         if (uFoil > 0.) {
-          float phase = dot(vPosition.xy,vec2(6.,9.)) + dot(n,vec3(2.,3.,6.)) + uAngle;
+          float phase = 6.*vPosition.x + 8.*vPosition.y + dot(n,vec3(1.5,2.,3.)) + uAngle;
           vec3 spectrum = .5 + .5*cos(phase + vec3(0.,2.094,4.188));
-          float ribbon = pow(.5 + .5*sin(phase*.62),8.);
-          float fleck = pow(max(sin(vPosition.x*94.)*sin(vPosition.y*107.),0.),16.);
-          float lacquer = smoothstep(.02,.16,max(vColor.r,vColor.g)) * (1.-smoothstep(.4,.8,vColor.b));
-          vec3 foil = coat * (.45 + spectrum) + (.15 + .46*ribbon + edge*.4)*spectrum;
-          coat = mix(coat,foil,lacquer) + lacquer*(.44*gloss + fleck*.24);
+          float ribbon = pow(.5+.5*cos(phase*.8),10.);
+          vec2 grid = vSurface.xy*42.;
+          float fleck = pow(max(sin(grid.x*3.14)*sin(grid.y*3.14),0.),16.);
+          float foil = .1 + .35*ribbon + .12*edge;
+          coat += pigment*(foil*spectrum + .24*fleck + .21*gloss);
+          coat += .08*ribbon*spectrum;
         }
         gl_FragColor = vec4(coat,1.);
         #include <colorspace_fragment>
@@ -74,6 +101,11 @@ export function createIdentityScene(host:HTMLElement, initialReduced:boolean):Id
     return visible;
   };
   const draw = () => {
+    const zoom = 274 / identityHalfExtent(mesh.rotation.x);
+    if (zoom !== camera.zoom) {
+      camera.zoom = zoom;
+      camera.updateProjectionMatrix();
+    }
     uniforms.uAngle.value = mesh.rotation.y * 2 + mesh.rotation.x;
     renderer.render(scene,camera);
     host.dataset.frame = String(++serial);
@@ -154,6 +186,6 @@ export function createIdentityScene(host:HTMLElement, initialReduced:boolean):Id
     setFoil(value) { const next=value?1:0;if(uniforms.uFoil.value===next)return;uniforms.uFoil.value=next;requestDraw(900); },
     setPaused(value) { paused=value;cancelAnimationFrame(frame);frame=0;if(!paused)requestDraw(0); },
     setReduced(value) { reduced=value;cancelAnimationFrame(frame);frame=0;requestDraw(0); },
-    dispose() { if(disposed)return;disposed=true;cancelAnimationFrame(frame);resizeObserver.disconnect();intersection.disconnect();document.removeEventListener("visibilitychange",onVisibility);renderer.domElement.removeEventListener("webglcontextlost",onContextLost);geometry.dispose();material.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove(); }
+    dispose() { if(disposed)return;disposed=true;cancelAnimationFrame(frame);resizeObserver.disconnect();intersection.disconnect();document.removeEventListener("visibilitychange",onVisibility);renderer.domElement.removeEventListener("webglcontextlost",onContextLost);geometry.dispose();print.dispose();material.dispose();renderer.dispose();renderer.forceContextLoss();renderer.domElement.remove(); }
   };
 }
