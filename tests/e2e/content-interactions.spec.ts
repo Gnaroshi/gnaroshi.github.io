@@ -108,7 +108,7 @@ for(const locale of ["","/ko"]) {
         images.push(await image.getAttribute("src"));
         const original=await root.locator("[data-walkthrough-open]").getAttribute("href");
         expect(original).toContain(await root.locator('[data-active="true"][data-walkthrough-screen]').getAttribute("data-walkthrough-original"));
-        await expect(root.locator('[data-walkthrough-note][data-active="true"]')).toContainText(locale?"데모":"demo");
+        await expect(root.locator('[data-walkthrough-note][data-active="true"]')).toContainText(locale?"데모":"Demo");
         expect((await root.boundingBox())!.height).toBeCloseTo(height,0);
         await checkGeometry(page);
       }

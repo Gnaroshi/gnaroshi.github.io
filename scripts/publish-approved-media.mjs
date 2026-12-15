@@ -6,14 +6,11 @@ const outputRoot = resolve("public/media/approved");
 await mkdir(outputRoot, { recursive: true });
 
 const jobs = [
-  { id: "home-research-workspace", source: "media-sources/candidates/home-hero-c.webp", widths: [640, 1200, 1600] },
   { id: "research-vla-task", source: "media-sources/candidates/research-vla-b.webp", widths: [640, 1200, 1600] },
   { id: "efficient-execution-en", source: "media-sources/exports/efficient-execution-en.png", widths: [640, 1200, 1600] },
   { id: "efficient-execution-ko", source: "media-sources/exports/efficient-execution-ko.png", widths: [640, 1200, 1600] },
   { id: "research-workflow-en", source: "media-sources/exports/research-workflow-en.png", widths: [640, 1200, 1600] },
   { id: "research-workflow-ko", source: "media-sources/exports/research-workflow-ko.png", widths: [640, 1200, 1600] },
-  { id: "project-gnaroshi-vla", source: "media-sources/exports/project-gnaroshi-vla.png", widths: [640, 1200, 1600] },
-  { id: "project-gnaroshi-dev", source: "media-sources/exports/project-gnaroshi-dev.png", widths: [640, 1200, 1600] }
 ];
 
 for (const job of jobs) {

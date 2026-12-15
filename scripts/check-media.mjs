@@ -44,14 +44,11 @@ const expected = [
 ];
 
 const approvedOutputs = [
-  { id: "home-research-workspace", ratio: 5 / 4 },
   { id: "research-vla-task", ratio: 4 / 3 },
   { id: "efficient-execution-en", ratio: 4 / 3 },
   { id: "efficient-execution-ko", ratio: 4 / 3 },
   { id: "research-workflow-en", ratio: 4 / 3 },
   { id: "research-workflow-ko", ratio: 4 / 3 },
-  { id: "project-gnaroshi-vla", ratio: 16 / 10 },
-  { id: "project-gnaroshi-dev", ratio: 16 / 10 }
 ].flatMap((asset) => [640, 1200, 1600].flatMap((width) => ["avif", "webp"].map((format) => ({ ...asset, width, format }))));
 
 approvedOutputs.push(...approvedProjectShowcases.flatMap((asset) => asset.widths.flatMap((width) => ["avif", "webp"].map((format) => ({ id: asset.id, ratio: asset.width / asset.height, width, format })))));
@@ -140,6 +137,11 @@ for (const path of [
   "/media/growth-evidence.svg"
 ]) {
   if (productionText.includes(path)) failures.push(`legacy ambiguous media remains referenced by production source: ${path}`);
+}
+
+const retired = /^(?:project-gnaroshi-(?:dev|vla)|home-research-workspace)-/;
+for (const path of await walk("public/media/approved")) {
+  if (retired.test(path.split("/").at(-1))) failures.push(`retired portfolio artwork in public output: ${path}`);
 }
 
 const distFiles = await walk("dist/dev/media-review");

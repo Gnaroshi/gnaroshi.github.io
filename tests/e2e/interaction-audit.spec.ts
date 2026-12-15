@@ -112,15 +112,20 @@ test("every visible button has an observable action", async ({ page }) => {
     const count = await buttons.count();
     for (let index = 0; index < count; index += 1) {
       await gotoPublicRoute(page, route);
-      const button = page.locator(actionable).nth(index);
+      // A walkthrough arrow can disable itself, changing the actionable indices.
+      const position = await buttons.nth(index).evaluate(el => Array.from(document.querySelectorAll("button")).indexOf(el as HTMLButtonElement));
+      const button = page.locator("button").nth(position);
       const before = await controlState(page, button);
       await button.click();
+      if (await button.evaluate(el => el.hasAttribute("data-work-screen"))) {
+        await expect(button).toHaveAttribute("aria-pressed", "true");
+      }
       const walkthrough=button.locator('xpath=ancestor::*[@data-walkthrough][1]');
       if(await walkthrough.count())await expect(walkthrough).not.toHaveAttribute("aria-busy","true");
       const after = await controlState(page, button);
       if (await button.evaluate((element) => element.matches('[data-print-edition][aria-pressed="true"], [data-work-screen][aria-pressed="true"], [data-tool-choice][aria-pressed="true"], [data-research-mode][aria-pressed="true"], [data-project-filter][aria-pressed="true"], [data-walkthrough-select][aria-pressed="true"]')) && before.pressed === "true") {
         expect(after, `${route}: current selection is stable`).toEqual(before);
-        const group=button.locator('xpath=ancestor::*[@role="group"][1]');
+        const group=button.locator('xpath=ancestor::*[@role="group" or @class="walkthrough__steps"][1]');
         await expect(group.locator('[aria-pressed="true"]')).toHaveCount(1);
         continue;
       }
@@ -165,7 +170,7 @@ test("project kind and product status are visible while Studio integration stays
     for (const kind of ["research", "application", "infrastructure"]) {
       const projects = page.locator(`[data-project-kind="${kind}"]`);
       expect(await projects.count(), `${route}: ${kind}`).toBeGreaterThan(0);
-      await expect(projects.first().locator("[data-project-kind-label]")).toBeVisible();
+      await expect(projects.first().locator(kind === "application" ? ".role-icon" : "[data-project-kind-label]")).toBeVisible();
     }
   }
 
@@ -352,11 +357,12 @@ test("signature motion is perceptible and remains optional", async ({ page }) =>
   expect(railSizes!.start).not.toBe(railSizes!.end);
 
   await gotoPublicRoute(page, "/projects/");
-  const evidence = page.locator("[data-motion-media]").first();
+  const evidence = page.locator(".walkthrough__screens").first();
   await evidence.scrollIntoViewIfNeeded();
   await evidence.hover();
-  await expect(evidence.locator("img")).toHaveCSS("transform", "none");
-  await expect.poll(() => evidence.evaluate((element) => Number.parseFloat(getComputedStyle(element, "::after").opacity))).toBeGreaterThan(.8);
+  await expect(evidence.locator("img").first()).toHaveCSS("transform", "none");
+  await evidence.locator("..").locator("[data-walkthrough-next]").click();
+  await expect(evidence.locator('[data-active="true"]')).toHaveCSS("animation-name","walkthrough-reveal");
 
   await gotoPublicRoute(page, "/research/");
   await expect(page.locator(".site-header__progress")).toHaveCSS("height", "4px");
@@ -369,11 +375,12 @@ test("signature motion is perceptible and remains optional", async ({ page }) =>
   await page.locator('[data-print-edition="1"]').click();
   await expect(page.locator(".identity-hero__art img")).toHaveCSS("transform", "none");
   await gotoPublicRoute(page, "/projects/");
-  const reducedEvidence = page.locator("[data-motion-media]").first();
+  const reducedEvidence = page.locator(".walkthrough__screens").first();
   await reducedEvidence.scrollIntoViewIfNeeded();
   await reducedEvidence.hover();
   await expect(reducedEvidence.locator("img")).toHaveCSS("transform", "none");
-  await expect.poll(() => reducedEvidence.evaluate((element) => Number.parseFloat(getComputedStyle(element, "::after").opacity))).toBe(0);
+  await reducedEvidence.locator("..").locator("[data-walkthrough-next]").click();
+  await expect(reducedEvidence.locator('[data-active="true"]')).toHaveCSS("animation-name","none");
 });
 
 test("Research navigation restores direct and history-managed locations", async ({ page }) => {
@@ -462,6 +469,7 @@ async function controlState(page: Page, button: ReturnType<Page["locator"]>) {
     pressed: await button.getAttribute("aria-pressed"),
     selected: await button.getAttribute("aria-selected"),
     disabled: await button.isDisabled(),
+    screen: await button.evaluate(el => el.closest("[data-walkthrough]")?.querySelector('[data-active="true"] img')?.getAttribute("src")),
     theme: await page.locator("html").getAttribute("data-theme"),
     bodyClass: await page.locator("body").getAttribute("class"),
     liveText: await page.locator('[aria-live]:visible').allInnerTexts()

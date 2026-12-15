@@ -27,9 +27,7 @@ const labels = locale === "ko"
       <nav class="section-nav research-overview" aria-label={labels.navigation} data-in-page-navigation data-scroll-spy>
         <ol data-in-page-scroller>
           {data.researchAreas.map(area => {
-            const media = getResearchMedia(area.id,locale);
             return <li><a href={getLocalePath(locale,`/research/#${area.slug}`)} data-in-page-link>
-              <img src={`/media/${media.id}-preview.webp`} width="192" height="144" alt="" decoding="async" />
               <span>{area.shortTitle}</span>
             </a></li>;
           })}
@@ -80,14 +78,14 @@ const labels = locale === "ko"
   for(const root of document.querySelectorAll<HTMLElement>("[data-research-explorer]"))mountResearchExplorer(root);
 </script>
 <style>
+  .research-page { gap:var(--space-4); }
   .research-intro { max-width:820px; }
   .research-intro :global(.page-header) { margin-bottom:0; }
-  .research-explorer { display:grid; gap:var(--space-5); min-width:0; }
+  .research-explorer { display:grid; gap:var(--space-4); min-width:0; }
   .research-overview { position:sticky; top:var(--header-height); z-index:12; background:var(--color-bg); padding-block:var(--space-2); }
   .research-overview ol { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--space-3); margin:0; padding:0; list-style:none; }
   .research-overview li { min-width:0; }
-  .research-overview a { display:grid; grid-template-columns:80px minmax(0,1fr); align-items:center; gap:var(--space-3); min-height:76px; padding:var(--space-2); text-decoration:none; color:var(--color-text-secondary); border-bottom:3px solid transparent; font-size:var(--text-sm); font-weight:700; }
-  .research-overview img { width:80px; height:60px; object-fit:contain; }
+  .research-overview a { display:grid; align-items:center; min-height:48px; padding:var(--space-2); text-decoration:none; color:var(--color-text-secondary); border-bottom:3px solid transparent; font-size:var(--text-sm); font-weight:700; }
   .research-overview a[aria-current="location"] { border-color:var(--color-accent); color:var(--color-text); background:var(--color-accent-soft); }
   .research-overview a:not([aria-current]):hover { background:var(--color-surface-muted); }
   .research-spread,.research-themes { min-width:0; }
@@ -97,7 +95,7 @@ const labels = locale === "ko"
   .research-theme__media { grid-row:2; }
   .research-theme__copy { grid-row:3; }
   .research-theme:first-child { padding-block-start:0; }
-  .research-theme__copy { display:grid; gap:var(--space-5); align-content:start; }
+  .research-theme__copy { display:grid; gap:var(--space-4); align-content:start; }
   .research-theme__header { scroll-margin-top:calc(var(--header-height) + var(--section-nav-height) + var(--space-4)); }
   .research-theme__header:focus { outline:none; }
   .research-theme__header:focus-visible h2 { text-decoration:underline; text-decoration-color:var(--color-focus); text-underline-offset:5px; }
@@ -144,5 +142,5 @@ const labels = locale === "ko"
     .research-theme__copy, [data-mode="focus"] .research-theme__copy { grid-area:2/1; align-self:start; }
     .research-theme__media, [data-mode="focus"] .research-gallery { grid-area:1/2/3/3; align-self:start; }
   }
-  @media(max-width:767px) { .research-overview a { grid-template-columns:1fr; align-content:start; gap:var(--space-2); padding:var(--space-2) var(--space-1); font-size:var(--text-xs); } .research-overview img { width:100%; height:48px; object-fit:cover; } .research-overview ol { gap:var(--space-2); } .research-theme__header h2 { font-size:var(--text-lg); } }
+  @media(max-width:767px) { .research-overview a { grid-template-columns:1fr; align-content:start; gap:var(--space-2); padding:var(--space-2) var(--space-1); font-size:var(--text-xs); } .research-overview ol { gap:var(--space-2); } .research-theme__header h2 { font-size:var(--text-lg); } }
 </style>

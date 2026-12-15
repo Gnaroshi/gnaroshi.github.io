@@ -10,18 +10,14 @@ interface Props {
 const { locale } = Astro.props;
 const entries = locale === "ko"
   ? [
-      ["at-a-glance-heading", "한눈에 보기"],
-      ["public-workflow", "공개 흐름"],
-      ["scenario-heading", "사용 흐름"],
       ["system-workflow-title-full", "저장소 구조"],
+      ["scenario-heading", "사용 흐름"],
       ["current-state", "현재 상태"],
       ["current-limitations", "현재 한계"]
     ]
   : [
-      ["at-a-glance-heading", "At a glance"],
-      ["public-workflow", "Public workflow"],
-      ["scenario-heading", "Example workflow"],
       ["system-workflow-title-full", "Repository structure"],
+      ["scenario-heading", "Example workflow"],
       ["current-state", "Current state"],
       ["current-limitations", "Current limitations"]
     ];

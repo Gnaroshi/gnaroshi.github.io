@@ -1,8 +1,9 @@
 ---
+import { ArrowUpRight } from "lucide-react";
 import type { ProjectFact } from "../../data/facts/projects";
 import type { Locale } from "../../i18n/types";
-import ApplicationRoleIcon from "./ApplicationRoleIcon.astro";
 import ProjectKindLabel from "./ProjectKindLabel.astro";
+import ApplicationRoleIcon from "./ApplicationRoleIcon.astro";
 
 interface Props {
   project: ProjectFact;
@@ -21,8 +22,8 @@ const roleLabel = `${title} ${locale === "ko" ? "애플리케이션 역할" : "a
     <ApplicationRoleIcon role={project.applicationGroup} projectId={project.id} label={roleLabel} />
   )}
   <div class="project-card-header__copy">
-    <ProjectKindLabel project={project} locale={locale} />
-    {level === 3 ? <h3><a href={href}>{title}</a></h3> : <h4><a href={href}>{title}</a></h4>}
+    {project.kind !== "application" && <ProjectKindLabel project={project} locale={locale} />}
+    {level === 3 ? <h3><a href={href}>{title}<ArrowUpRight aria-hidden="true" size={17}/></a></h3> : <h4><a href={href}>{title}<ArrowUpRight aria-hidden="true" size={17}/></a></h4>}
   </div>
 </div>
 
@@ -51,6 +52,9 @@ const roleLabel = `${title} ${locale === "ko" ? "애플리케이션 역할" : "a
     min-width: 0;
   }
 
+  h3 a :global(svg), h4 a :global(svg) { display:inline; vertical-align:middle; margin-inline-start:.4rem; color:var(--color-accent); }
+  h3 a:hover, h4 a:hover { text-decoration:underline; }
+  .project-card-header--application .project-card-header__copy { align-self:center; }
   h3 a,
   h4 a {
     color: var(--color-text);

@@ -17,6 +17,10 @@ The three project kinds are `research`, `application`, and `infrastructure`. App
 
 The index keeps selected work separate from applications. Application cards use the shared `applicationGroup` fact to distinguish research workflow, system utility, and learning tool roles without duplicating that classification in localized prose.
 
+## Choosing the first frame
+
+Use an approved screen showing the action in the summary, even when that means starting on step two. Keep the ordered steps and original-size capture available. The index and detail viewer share a single screen at a time. A step without a capture remains text. Neither a setup screen nor a fabricated desktop substitutes for evidence. For the two non-applications, the detail pages use the pinned setup revision and the interactive repository diagram.
+
 ## Localized stories
 
 `src/data/projectStories.ts` owns prose only. English and Korean each provide `cardSummary`, `heroSummary`, `overview`, audience, primary use, key features, privacy, current state, limitations, milestones, scenario copy, and kind-specific detail copy.

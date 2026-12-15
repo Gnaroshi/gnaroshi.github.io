@@ -64,7 +64,7 @@ for (const viewport of viewports) {
             window.scrollTo(0, top);
             await new Promise((resolve) => setTimeout(resolve, 30));
           }
-          const visibleImages = [...document.images].filter((image) => !image.closest('dialog:not([open]),[inert],[hidden],[aria-hidden="true"]'));
+          const visibleImages = [...document.images].filter((image) => !image.closest('details:not([open]),dialog:not([open]),[inert],[hidden],[aria-hidden="true"]'));
           await Promise.all(visibleImages.map((image) => image.complete ? image.decode().catch(() => undefined) : new Promise<void>((resolve) => {
             image.addEventListener("load", () => resolve(), { once: true });
             image.addEventListener("error", () => resolve(), { once: true });

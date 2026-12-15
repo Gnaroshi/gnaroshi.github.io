@@ -44,16 +44,15 @@ export type ApplicationProjectFacts = CommonProjectFacts & {
 
 export type ResearchProjectFacts = CommonProjectFacts & {
   kind: "research";
+  setupCheck: { revision: string; model: string; method: string; environment: string };
   applicationGroup: null;
   applicationFeatured: false;
-  primaryMediaId: "project-gnaroshi-vla";
 };
 
 export type InfrastructureProjectFacts = CommonProjectFacts & {
   kind: "infrastructure";
   applicationGroup: null;
   applicationFeatured: false;
-  primaryMediaId: "project-gnaroshi-dev";
 };
 
 export type ProjectFact = ResearchProjectFacts | InfrastructureProjectFacts | ApplicationProjectFacts;
@@ -61,25 +60,27 @@ export type ProjectFact = ResearchProjectFacts | InfrastructureProjectFacts | Ap
 export const projectFacts = [
   {
     id: "gnaroshi-vla", slug: "gnaroshi-vla", kind: "research", productStatus: "in-development", contentStage: "working",
+    // media-sources/evidence/gnaroshi-vla/{PROVENANCE.md,config.yaml}
+    setupCheck: { revision:"5dfa260ae47371b4b63545ba8e1c20b7817b231f", model:"Seer", method:"LR-NODE", environment:"seer_libero" },
     platforms: ["cli"], techStack: ["python", "shell", "yaml"], links: [{ id: "repository", href: "https://github.com/Gnaroshi/gnaroshi_vla" }],
     updatedAt: "2026-07-11", tags: ["VLA", "experiments", "reproducibility"], portfolio: "selected-projects", applicationGroup: null,
-    applicationFeatured: false, primaryMediaId: "project-gnaroshi-vla",
-    scenario: { id: "configure-and-check-run", stepIds: ["configure", "sanity-check", "inspect-manifest", "open-results"], mediaIds: ["project-gnaroshi-vla"], usesDemoData: true }
+    applicationFeatured: false,
+    scenario: { id: "configure-and-check-run", stepIds: ["configure", "sanity-check", "inspect-manifest", "open-results"], mediaIds: [], usesDemoData: true }
   },
   {
     id: "gnaroshi-dev", slug: "gnaroshi-dev", kind: "infrastructure", productStatus: "usable-locally", contentStage: "substantive",
-    platforms: ["static-site", "web"], techStack: ["astro", "typescript", "github-actions", "playwright"],
+    platforms: ["static-site", "web"], techStack: ["astro", "typescript", "playwright"],
     links: [{ id: "repository", href: "https://github.com/Gnaroshi/gnaroshi.github.io" }, { id: "live-site", href: "https://gnaroshi.dev" }],
     updatedAt: "2026-07-12", tags: ["Astro", "publishing", "i18n"], portfolio: "selected-projects", applicationGroup: null,
-    applicationFeatured: false, primaryMediaId: "project-gnaroshi-dev",
-    scenario: { id: "private-to-public-release", stepIds: ["write-private", "preview-fields", "publish-feed", "verify-deploy"], mediaIds: ["project-gnaroshi-dev"], usesDemoData: true }
+    applicationFeatured: false,
+    scenario: { id: "private-to-public-release", stepIds: ["write-private", "preview-fields", "publish-feed", "verify-deploy"], mediaIds: [], usesDemoData: true }
   },
   {
     id: "gnaroshi-studio", slug: "gnaroshi-studio", kind: "application", productStatus: "in-development", contentStage: "working",
     platforms: ["macos", "cli"], techStack: ["typescript", "react", "rust", "tauri"], links: [], updatedAt: "2026-07-12",
     tags: ["authoring", "publishing", "local-first"], portfolio: "managed-applications", applicationGroup: "research-workflow", applicationFeatured: true,
     studioIntegrationStatus: "available", distribution: "local-development", dataOwner: "Gnaroshi Studio and canonical Markdown repositories",
-    sourceRepository: "Gnaroshi/gnaroshi-studio", sourceCommit: "e6115c90ab866adde9ed1ea2cecda178fca96cdd", primaryShowcaseId: "gnaroshi-studio-managed-apps", textOnlyExemption: null,
+    sourceRepository: "Gnaroshi/gnaroshi-studio", sourceCommit: "e6115c90ab866adde9ed1ea2cecda178fca96cdd", primaryShowcaseId: "gnaroshi-studio-candidate-review", textOnlyExemption: null,
     scenario: { id: "managed-paper-handoff", stepIds: ["review-apps", "review-candidates", "preview-handoff", "checkpoint-preview"], mediaIds: ["gnaroshi-studio-managed-apps", "gnaroshi-studio-candidate-review", "gnaroshi-studio-handoff-preview"], usesDemoData: true }
   },
   {

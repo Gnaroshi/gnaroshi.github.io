@@ -49,5 +49,9 @@ const { locale } = Astro.props;
 <style is:global>
   .project-detail h2[id] { display:flex; gap:var(--space-2); align-items:baseline; }
   .heading-link { display:inline-grid; width:1.75rem; height:1.75rem; flex:0 0 1.75rem; place-items:center; padding:0; border:0; background:transparent; color:var(--color-text-muted); cursor:pointer; font-family:var(--font-mono); font-size:var(--text-sm); }
+  @media(hover:hover) {
+    .heading-link { opacity:0; }
+    h2:is(:hover,:focus-within) .heading-link { opacity:1; }
+  }
   .heading-link:hover { color:var(--color-accent); }
 </style>

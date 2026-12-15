@@ -25,7 +25,8 @@ test.describe("project story visual matrix", { tag:"@visual-v3" }, () => {
         await page.evaluate(async () => {
           document.documentElement.style.scrollBehavior="auto";
           for (let top=0;top<document.documentElement.scrollHeight;top+=window.innerHeight) { window.scrollTo(0,top); await new Promise((resolve) => setTimeout(resolve,20)); }
-          await Promise.all([...document.images].map((image) => image.decode().catch(() => undefined)));
+          // Closed demos deliberately defer their network request until opened.
+          await Promise.all([...document.images].filter(image => image.checkVisibility({ contentVisibilityAuto:true }) && !image.closest('details:not([open])')).map(image => image.decode()));
           window.scrollTo(0,0);
           await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
         });
@@ -36,6 +37,12 @@ test.describe("project story visual matrix", { tag:"@visual-v3" }, () => {
         }
         expect(await page.evaluate(() => document.documentElement.scrollWidth-document.documentElement.clientWidth),route).toBeLessThanOrEqual(1);
         await page.screenshot({path:path.join(directory,`${nameFor(route)}.png`),fullPage:true,animations:"disabled"});
+        if (route.endsWith("/contentdeck/")) {
+          const demo = page.locator(".playback-demo");
+          await demo.locator("summary").click();
+          await demo.locator("img:visible").evaluate((image: HTMLImageElement) => image.decode());
+          await demo.screenshot({ path:path.join(directory,`${nameFor(route)}-demo.png`), animations:"disabled" });
+        }
       }
     });
   }

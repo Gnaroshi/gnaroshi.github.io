@@ -1,5 +1,4 @@
 ---
-import type { ApprovedProjectShowcase } from "../../data/approvedProjectShowcases";
 import type { ApplicationProjectFacts } from "../../data/facts/projects";
 import { platformLabels } from "../../data/facts/techCatalog";
 import type { ProjectStory } from "../../data/projectStories";
@@ -12,22 +11,19 @@ import TechStackStrip from "./TechStackStrip.astro";
 interface Props {
   project: ApplicationProjectFacts;
   story: ProjectStory;
-  media: ApprovedProjectShowcase;
   locale: Locale;
   href: string;
   stackLabel: string;
-  lead?: boolean;
 }
 
-const { project, story, media, locale, href, stackLabel, lead = false } = Astro.props;
+const { project, story, locale, href, stackLabel } = Astro.props;
 ---
 
 <article
-  class:list={["featured-app", lead && "featured-app--lead", !lead && "featured-app--paired"]}
+  class="featured-app"
   data-project-id={project.id}
   data-project-kind={project.kind}
   data-motion-surface
-  style={`--source-media-ratio:${media.width}/${media.height}`}
 >
   <div class="featured-app__copy">
     <ProjectCardHeader project={project} locale={locale} title={story.title} href={href} />
@@ -37,5 +33,5 @@ const { project, story, media, locale, href, stackLabel, lead = false } = Astro.
     <p data-card-part="summary" data-card-summary>{story.cardSummary}</p>
     <TechStackStrip ids={project.techStack} max={4} label={stackLabel} />
   </div>
-  <WalkthroughMedia project={project} story={story} locale={locale} lead={lead} />
+  <WalkthroughMedia project={project} story={story} locale={locale} />
 </article>

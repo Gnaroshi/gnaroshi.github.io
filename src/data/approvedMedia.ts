@@ -10,17 +10,6 @@ export type ApprovedMediaAsset = {
 };
 
 export const approvedMedia = {
-  homeHero: {
-    id: "home-research-workspace",
-    width: 1600,
-    height: 1280,
-    widths: [640, 1200, 1600],
-    focalPoint: "50% 44%",
-    alt: {
-      en: "Generated illustration of a robot-arm experiment beside a paper, notebook, overhead camera, and model traces on a laptop.",
-      ko: "로봇 팔 실험 장치 옆에 논문과 노트, 상단 카메라, 모델 실행 화면이 놓인 생성 일러스트레이션."
-    }
-  },
   researchVla: {
     id: "research-vla-task",
     width: 1600,
@@ -76,38 +65,10 @@ export const approvedMedia = {
       ko: "읽기와 회상에서 확인, 다시 보기, 구체적인 결과물로 이어지는 국문 연구 흐름 도식."
     }
   },
-  projectVla: {
-    id: "project-gnaroshi-vla",
-    width: 1600,
-    height: 1000,
-    widths: [640, 1200, 1600],
-    focalPoint: "50% 50%",
-    alt: {
-      en: "Verified gnaroshi_vla repository evidence showing the directory structure, an actual configuration, a generated run manifest, and a redacted sanity-run terminal result.",
-      ko: "gnaroshi_vla 저장소의 디렉터리 구조와 실제 설정, 생성된 run manifest, 경로를 가린 sanity 실행 결과를 함께 보여 주는 검증 자료."
-    }
-  },
-  projectSite: {
-    id: "project-gnaroshi-dev",
-    width: 1600,
-    height: 1000,
-    widths: [640, 1200, 1600],
-    focalPoint: "50% 45%",
-    alt: {
-      en: "Verified gnaroshi.dev evidence combining the rendered English desktop page, Korean mobile page, and public build provenance.",
-      ko: "영문 데스크톱 화면과 국문 모바일 화면, 공개 빌드 출처를 함께 보여 주는 gnaroshi.dev 검증 자료."
-    }
-  }
 } as const satisfies Record<string, ApprovedMediaAsset>;
 
 export function getResearchMedia(areaId: string, locale: Locale): ApprovedMediaAsset {
   if (areaId === "practical-vla-systems") return approvedMedia.researchVla;
   if (areaId === "efficient-model-execution") return locale === "ko" ? approvedMedia.efficientExecutionKo : approvedMedia.efficientExecutionEn;
   return locale === "ko" ? approvedMedia.researchWorkflowKo : approvedMedia.researchWorkflowEn;
-}
-
-export function getProjectMedia(projectId: string): ApprovedMediaAsset | undefined {
-  if (projectId === "gnaroshi-vla") return approvedMedia.projectVla;
-  if (projectId === "gnaroshi-dev") return approvedMedia.projectSite;
-  return undefined;
 }

@@ -15,33 +15,33 @@ for (const prefix of ["", "/ko"]) {
     const panel = work.getByRole("tabpanel");
     const frame = panel.locator("[data-work-frame]:visible");
     const original = panel.locator("[data-work-original]");
-    await expect.poll(() => [...assets].some(path => path.includes("gnaroshi-studio-candidate-review"))).toBe(true);
-    expect([...assets].some(path => /gnaroshi-studio-handoff-preview|paperflow-/.test(path))).toBe(false);
+    await expect.poll(() => [...assets].some(path => path.includes("arxiv-discovery-discovery-list"))).toBe(true);
+    expect([...assets].some(path => /\/approved\/(arxiv-discovery-candidate-detail|paperflow-|gnaroshi-studio-)/.test(path))).toBe(false);
 
     const field = panel.locator(".selected-work__image");
     const initial = await field.boundingBox();
     const first = await frame.locator("img").evaluate((img: HTMLImageElement) => img.decode().then(() => img.currentSrc));
-    await expect(original).toHaveAttribute("href", /candidate-review-\d+\.webp$/);
+    await expect(original).toHaveAttribute("href", /discovery-list-\d+\.webp$/);
     const lastScreen = panel.locator("[data-work-screen]").last();
     await lastScreen.press("Enter");
     await expect(panel.locator('[data-work-screen][aria-pressed="true"]')).toHaveCount(1);
-    await expect(original).toHaveAttribute("href", /handoff-preview-\d+\.webp$/);
+    await expect(original).toHaveAttribute("href", /candidate-detail-\d+\.webp$/);
     expect(await frame.locator("img").evaluate((img: HTMLImageElement) => img.decode().then(() => img.currentSrc))).not.toBe(first);
     expect(await field.boundingBox()).toEqual(initial);
     await expect(frame.locator("picture")).toHaveCSS("clip-path", "none");
-    await expect(panel.locator("[data-work-caption]")).toContainText(/demo data|데모 데이터/);
+    await expect(panel.locator("[data-work-caption]")).toContainText(/Demo data|데모 데이터/);
 
-    const studio = work.getByRole("tab", { name: "Gnaroshi Studio" });
+    const discovery = work.getByRole("tab", { name: "Arxiv Discovery" });
     const paperflow = work.getByRole("tab", { name: "PaperFlow" });
-    await studio.press("ArrowDown");
+    await discovery.press("ArrowDown");
     await expect(paperflow).toBeFocused();
     await expect(paperflow).toHaveAttribute("aria-selected", "true");
     await expect(panel.getByRole("link", { name: "PaperFlow" })).toHaveAttribute("href", `${prefix}/projects/paperflow/`);
     await paperflow.press("End");
-    await expect(original).toHaveAttribute("href", /project-gnaroshi-vla/);
-    await expect(panel.locator("[data-work-caption]")).toContainText(/not a benchmark|벤치마크 결과가 아닙니다/);
-    await work.getByRole("tab", { name: "gnaroshi_vla" }).press("Home");
-    await expect(original).toHaveAttribute("href", /handoff-preview/);
+    await expect(original).toHaveAttribute("href", /gnaroshi-studio-candidate-review/);
+    await expect(panel.locator("[data-work-caption]")).toContainText(/Demo data|데모 데이터/);
+    await work.getByRole("tab", { name: "Gnaroshi Studio" }).press("Home");
+    await expect(original).toHaveAttribute("href", /candidate-detail/);
     await expect(work.getByRole("tabpanel")).toHaveCount(1);
   });
 
@@ -51,7 +51,7 @@ for (const prefix of ["", "/ko"]) {
       await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
       await page.goto(`${prefix}/`);
       const work = page.locator("[data-selected-work]");
-      for (const name of ["Gnaroshi Studio", "PaperFlow", "gnaroshi_vla"]) {
+      for (const name of ["Arxiv Discovery", "PaperFlow", "Gnaroshi Studio"]) {
         await work.getByRole("tab", { name }).click();
         expect((await new AxeBuilder({ page }).include("[data-selected-work]").analyze()).violations).toEqual([]);
       }
@@ -65,7 +65,7 @@ test("project links and the first capture are available without JavaScript", asy
     const page = await context.newPage();
     await page.goto("/");
     const work = page.locator("[data-selected-work]");
-    await expect(work.locator("img:visible")).toHaveCount(1);
+    await expect(work.locator("[data-work-frame]:visible img")).toHaveCount(1);
     await expect(work.getByRole("tab")).toHaveCount(0);
     await expect(work.locator("[data-work-choice]")).toHaveCount(3);
     await work.getByRole("link", { name: "PaperFlow", exact: true }).click();
@@ -91,7 +91,7 @@ test("touch can switch projects without a hover or drag affordance", async ({ br
 test("a slow or failed screenshot keeps the displayed frame and its original link", async ({ page }) => {
   let finish!: () => void;
   const requestHeld = new Promise<void>(resolve => { finish = resolve; });
-  await page.route("**/*handoff-preview-*.*", async route => {
+  await page.route("**/*candidate-detail-*.*", async route => {
     await requestHeld;
     await route.abort();
   });
@@ -101,22 +101,22 @@ test("a slow or failed screenshot keeps the displayed frame and its original lin
   const choices = panel.getByRole("group", { name: "Demo screens" });
   const original = panel.locator("[data-work-original]");
   const image = panel.locator("[data-work-frame]:visible img");
-  const change = choices.getByRole("button", { name: "PaperFlow preview" });
+  const change = choices.getByRole("button", { name: "Inspect one paper" });
   expect((await choices.boundingBox())!.y).toBeLessThan((await image.boundingBox())!.y);
 
   try {
     await change.click();
     await expect(change).toHaveAttribute("data-loading", "");
-    await expect(image).toHaveAttribute("src", /candidate-review/);
-    await expect(original).toHaveAttribute("href", /candidate-review/);
+    await expect(image).toHaveAttribute("src", /discovery-list/);
+    await expect(original).toHaveAttribute("href", /discovery-list/);
     expect(await panel.getByRole("status").count()).toBe(0);
   } finally { finish(); }
   await expect(panel.getByRole("status")).toContainText("Could not load");
-  await expect(image).toHaveAttribute("src", /candidate-review/);
-  await page.unroute("**/*handoff-preview-*.*");
+  await expect(image).toHaveAttribute("src", /discovery-list/);
+  await page.unroute("**/*candidate-detail-*.*");
   await change.click();
   await expect(change).toHaveAttribute("aria-pressed", "true");
-  await expect(original).toHaveAttribute("href", /handoff-preview/);
+  await expect(original).toHaveAttribute("href", /candidate-detail/);
 });
 
 test("the screenshot visibly reveals on selection and rests without a render loop", { tag: "@visual-v3" }, async ({ page }) => {

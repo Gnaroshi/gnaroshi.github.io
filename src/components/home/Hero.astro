@@ -14,7 +14,7 @@ const editions = ko ? ["오리지널", "야광", "실크스크린", "은판"] : 
 <section class="identity-hero" aria-labelledby="home-title" data-home-hero data-edition="0">
   <div class="identity-hero__inner">
     <div class="identity-hero__copy">
-      <h1 id="home-title">{copy.name}</h1>
+      <h1 id="home-title">{ko ? copy.name : <>{copy.name.split(" ")[0]} <i>{copy.name.split(" ").slice(1).join(" ")}</i></>}</h1>
       <p class="identity-hero__headline">{copy.home}</p>
       <div class="identity-hero__actions">
         <a class="button button--primary" href={getLocalePath(locale, "/about/")} data-astro-prefetch>{copy.about}<ArrowUpRight size={18} aria-hidden="true" /></a>
@@ -54,8 +54,31 @@ const editions = ko ? ["오리지널", "야광", "실크스크린", "은판"] : 
       ], { duration: 300, easing: "cubic-bezier(.2,.75,.3,1)" });
     }
     buttons.forEach((button, index) => button.addEventListener("click", () => select(index)));
-    reduced.addEventListener("change", () => motion?.cancel());
-    window.addEventListener("pagehide", () => motion?.cancel());
+    const plate = artwork.parentElement!;
+    let frame = 0;
+    let x = 0, y = 0;
+    const reset = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      plate.style.removeProperty("transform");
+      motion?.cancel();
+    };
+    window.addEventListener("pagehide", reset);
+    hero.addEventListener("pointermove", event => {
+      if (reduced.matches || event.pointerType !== "mouse") return;
+      x = event.clientX;
+      y = event.clientY;
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const bounds = hero.getBoundingClientRect();
+        const dx = (x - bounds.left) / bounds.width - .5;
+        const dy = (y - bounds.top) / bounds.height - .5;
+        plate.style.transform = `translate(${dx*18}px,${dy*12}px) rotate(${dx*13}deg)`;
+      });
+    }, { passive:true });
+    hero.addEventListener("pointerleave", reset);
+    reduced.addEventListener("change", reset);
     controls.hidden = false;
   }
 </script>
