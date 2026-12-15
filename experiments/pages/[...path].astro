@@ -1,0 +1,25 @@
+---
+import Frame from "../components/Frame.astro";
+import Index from "../components/Index.astro";
+import Pick from "../components/Pick.astro";
+import Dusk from "../components/Dusk.astro";
+import Offset from "../components/Offset.astro";
+import Dust from "../components/Dust.astro";
+import Keys from "../components/Keys.astro";
+import { portfolio, editions } from "../data";
+export function getStaticPaths() {
+  return [false, true].flatMap((ko) =>
+    Array.from({ length: editions.length + 1 }, (_, id) => ({
+      params: { path: [ko ? "ko" : "", id || ""].filter(Boolean).join("/") || undefined },
+      props: { ko, id },
+    })),
+  );
+}
+const { ko, id } = Astro.props;
+const p = portfolio(ko);
+const Page = [Index, Pick, Dusk, Offset, Dust, Keys][id];
+---
+
+<Frame p={p} id={id}>
+  <Page p={p} />
+</Frame>
