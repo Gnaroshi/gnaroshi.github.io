@@ -15,7 +15,7 @@ const editions = ko ? ["오리지널", "야광", "실크스크린", "은판"] : 
   <div class="identity-hero__inner">
     <div class="identity-hero__copy">
       <h1 id="home-title">{copy.name}</h1>
-      <p class="identity-hero__headline">{ko ? "논문과 코드를 정리하고, 실험을 다시 살펴보는 데 필요한 도구를 만듭니다." : "I build tools for working with papers, code, and experiments."}</p>
+      <p class="identity-hero__headline">{copy.home}</p>
       <div class="identity-hero__actions">
         <a class="button button--primary" href={getLocalePath(locale, "/about/")} data-astro-prefetch>{copy.about}<ArrowUpRight size={18} aria-hidden="true" /></a>
       </div>

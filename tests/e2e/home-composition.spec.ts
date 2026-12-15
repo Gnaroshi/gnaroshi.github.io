@@ -31,15 +31,19 @@ for (const [locale, prefix] of [["en", ""], ["ko", "/ko"]] as const) {
 
       const layout = await page.evaluate(() => {
         const bounds = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
-        const copy = bounds(".identity-hero__copy");
+        const copy = bounds(".identity-hero h1");
         const art = bounds(".identity-hero__art");
         const index = bounds(".selected-work__index");
-        const story = bounds(".selected-work__stories");
+        const story = bounds("[data-work-panel]:not([hidden]) figure");
+        const description = bounds("[data-work-panel]:not([hidden]) .selected-work__description");
+        const headline = bounds(".identity-hero__headline");
         const heading = bounds(".selected-work__heading");
         return {
           gap: bounds(".selected-work").top - bounds(".identity-hero").bottom,
           x: heading.x - copy.x,
-          artSeparate: art.left >= copy.right,
+          artSeparate: art.left >= copy.right && (headline.right <= art.left || headline.top >= art.bottom),
+          descriptionBelowIndex: description.top >= index.bottom,
+          descriptionSeparate: description.right <= story.left || description.bottom <= story.top,
           projectBeside: story.left >= index.right,
           projectBelow: story.top >= index.bottom,
           footerGap: bounds(".site-footer").top - (document.querySelector(".home-notes") ?? document.querySelector(".selected-work"))!.getBoundingClientRect().bottom,
@@ -49,6 +53,8 @@ for (const [locale, prefix] of [["en", ""], ["ko", "/ko"]] as const) {
       expect(layout.x).toBeCloseTo(0);
       expect(layout.gap).toBeCloseTo(0);
       expect(layout.artSeparate).toBe(true);
+      expect(layout.descriptionBelowIndex).toBe(true);
+      expect(layout.descriptionSeparate).toBe(true);
       expect(layout.overflow).toBeLessThanOrEqual(1);
       if (!hasPosts) expect(layout.footerGap).toBeCloseTo(48, 0);
       if (width >= 768) expect(layout.projectBeside).toBe(true);

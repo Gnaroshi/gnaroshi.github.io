@@ -49,7 +49,6 @@ const original = ({ id, widths }: typeof projects[number]["frames"][number]["med
     <ol class="selected-work__index" aria-label={labels.title}>
       {projects.map(({ story, href }, index) => <li>
         <a class="selected-work__entry" href={href} data-work-choice id={`work-choice-${index}`}>
-          <span class="selected-work__number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
           <span>{story.title}</span>
         </a>
       </li>)}
@@ -57,9 +56,9 @@ const original = ({ id, widths }: typeof projects[number]["frames"][number]["med
     <div class="selected-work__stories">
       {projects.map(({ facts, story, frames, href }, index) => <div class="selected-work__story" id={`work-panel-${index}`} data-work-panel hidden={index !== 0}>
         <div class="selected-work__description">
-          <h3><a href={href}>{story.title}<ArrowUpRight size={18} aria-hidden="true" /></a></h3>
           <p>{story.cardSummary}</p>
           <p class="selected-work__status">{productStatusLabels[locale][facts.productStatus]}</p>
+          <h3><a href={href}>{story.title}<ArrowUpRight size={16} aria-hidden="true" /></a></h3>
         </div>
         <figure>
           {frames.length > 1 && <div class="selected-work__screens" role="group" aria-label={labels.screens} hidden data-work-screens>

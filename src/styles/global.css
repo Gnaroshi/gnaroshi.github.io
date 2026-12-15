@@ -13,12 +13,17 @@ html {
 }
 
 body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
   min-width: 320px;
   margin: 0;
   background: var(--color-bg);
   color: var(--color-text);
   overflow-x: clip;
 }
+
+body:has(.site-main--dashboard) { --chrome-width: var(--width-dashboard); }
 
 :lang(en) body {
   font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -55,7 +60,7 @@ select {
 
 a {
   color: var(--color-accent);
-  text-decoration-thickness: 2px;
+  text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
 
@@ -180,26 +185,22 @@ video {
 }
 
 .site-footer {
-  border-top: var(--pixel-border) solid var(--color-border-strong);
+  margin-top: auto;
+  border-top: 1px solid var(--color-border);
 }
 
 .site-footer__inner {
   display: flex;
   gap: var(--space-5);
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  width: var(--width-dashboard);
+  width: var(--chrome-width, var(--width-wide));
   margin: 0 auto;
   padding: var(--space-6) 0;
 }
 
-.site-footer__title,
-.site-footer__text {
-  margin: 0;
-}
-
 .site-footer__title {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: var(--space-2);
   font-weight: 700;
@@ -208,22 +209,21 @@ video {
 .site-footer__title img {
   width: 32px;
   height: 32px;
-  border-radius: var(--radius-sm);
-  border: var(--pixel-border) solid var(--color-border-strong);
-  box-shadow: var(--shadow-sm);
-}
-
-.site-footer__text {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
 }
 
 .page-header {
   display: grid;
   gap: var(--space-3);
   margin-bottom: var(--space-flow);
-  padding-inline-start: var(--space-4);
-  border-inline-start: 4px solid var(--color-identity-orange);
+  padding-bottom: var(--space-4);
+}
+
+body[data-mode="editorial"] .page-header h1 {
+  font-family:var(--font-display);
+  line-height:1.12;
+}
+@media (min-width:768px) {
+  body[data-mode="editorial"] .page-header h1 { font-size:var(--text-4xl); }
 }
 
 .eyebrow {

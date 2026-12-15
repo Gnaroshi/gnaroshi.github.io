@@ -15,16 +15,15 @@
 
 @keyframes site-page-rail-enter {
   from {
-    background-size: 4px 0;
+    background-size: 0 3px;
   }
 }
 
 .page-header {
-  border-inline-start-color: transparent;
   background:
     linear-gradient(var(--color-identity-orange), var(--color-identity-orange))
     no-repeat
-    left top / 4px 100%;
+    left bottom / 2.5rem 3px;
   animation: site-page-rail-enter 700ms var(--ease-emphasized) both;
 }
 

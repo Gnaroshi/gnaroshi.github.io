@@ -15,8 +15,8 @@ const { locale } = Astro.props;
 const copy = academicCopy[locale];
 const canonical = getLocalePath(locale, "/about/");
 const sections = [
-  ["publications", copy.publications],
-  ["education", copy.education],
+  ["publications", locale === "ko" ? copy.publications : "Papers & articles"],
+  ["education", locale === "ko" ? "학력" : "Education"],
   ["honors", copy.honors]
 ];
 ---
@@ -31,12 +31,10 @@ const sections = [
   <PageShell class="about-page">
     <div class="about-introduction">
       <header class="about-introduction__copy">
-        <p class="about-alias">{profile.publicAlias}</p>
         <h1>{copy.name}</h1>
         {locale === "ko" && <p class="about-name-en" lang="en">{profile.englishName}</p>}
         <p class="about-affiliation">{copy.institution} · {copy.role}</p>
         <p class="about-bio">{copy.introduction}</p>
-        <ul role="list" class="about-interests">{copy.interests.map(interest => <li>{interest}</li>)}</ul>
         <div class="link-row">
           <ExternalLink href={profile.links.github}>GitHub</ExternalLink>
           <ExternalLink href={academicProfile.labUrl}>{copy.lab}</ExternalLink>
@@ -95,28 +93,28 @@ const sections = [
 </BaseLayout>
 
 <style>
-  .about-introduction { display:grid; gap:var(--space-6); align-items:center; padding-block:var(--space-3) var(--space-4); }
+  .about-introduction { display:grid; gap:var(--space-4); align-items:center; }
   .about-introduction__copy { display:grid; gap:var(--space-3); min-width:0; }
-  .about-alias, .profile-entry-meta { color:var(--color-accent); font:700 var(--text-sm)/1.5 var(--font-mono); }
-  .about-introduction h1 { font-size:var(--display-sm); line-height:1.05; max-width:none; }
+  .profile-entry-meta { color:var(--color-accent); font:600 var(--text-sm)/1.5 var(--font-mono); }
+  .about-introduction h1 { font:700 var(--display-sm)/1.08 var(--font-display); max-width:none; }
   .about-name-en { color:var(--color-text-muted); font-size:var(--text-lg); }
   .about-affiliation { font-weight:700; }
   .about-bio { color:var(--color-text-secondary); max-width:57ch; line-height:1.65; }
-  .about-interests { display:flex; flex-wrap:wrap; gap:0 var(--space-4); margin:0; padding:0; list-style:none; color:var(--color-text-secondary); font-size:var(--text-sm); }
-  .about-interests li { padding-block:var(--space-1); }
-  .about-interests li::before { content:""; display:inline-block; inline-size:5px; block-size:5px; background:var(--color-identity-teal); vertical-align:middle; margin-inline-end:var(--space-2); }
-  .about-introduction :global(.interactive-identity) { margin-inline:auto; width:min(100%, 17rem); }
-  .link-row { gap:var(--space-4); }
+  .about-introduction :global(.interactive-identity) { margin-inline:auto; width:min(100%, 23rem); }
+  .link-row { gap:0 var(--space-4); }
   .link-row a, .about-contents a { display:inline-flex; align-items:center; gap:var(--space-1); min-height:44px; font-size:var(--text-sm); font-weight:650; }
-  .about-contents { display:flex; flex-wrap:wrap; gap:0 var(--space-5); border-block:1px solid var(--color-border-strong); padding-block:var(--space-1); }
+  .about-contents { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0 var(--space-2); border-bottom:1px solid var(--color-border-strong); }
+  .about-contents a { text-decoration:none; color:var(--color-text-secondary); }
+  .about-contents a:hover, .about-contents a[aria-current] { text-decoration:underline; color:var(--color-accent); }
   .about-contents a[aria-current="location"] { color:var(--color-text); text-decoration-thickness:2px; }
-  .profile-band { display:grid; gap:var(--space-5); padding-block:var(--space-3) var(--space-5); }
+  .profile-band { display:grid; gap:var(--space-5); }
   .profile-band + .profile-band { border-top:1px solid var(--color-border); padding-top:var(--space-6); }
-  .profile-band h2 { font-size:var(--text-2xl); }
-  .profile-band h3 { max-width:62ch; font-size:var(--text-lg); }
+  .profile-band h2 { font:700 var(--text-2xl)/1.2 var(--font-display); }
+  .profile-band h3 { max-width:62ch; font-size:var(--text-lg); line-height:1.4; text-wrap:pretty; }
   .profile-papers { display:grid; margin:0; padding:0; list-style:none; }
   .profile-papers li { display:grid; gap:var(--space-2); padding-block:var(--space-4); }
   .profile-papers li:first-child { padding-top:0; }
+  .profile-papers li:last-child { padding-bottom:0; }
   .profile-papers li + li { border-top:1px solid var(--color-border); }
   .profile-authors, .profile-education p:not(.profile-entry-meta) { color:var(--color-text-secondary); }
   .profile-education { display:grid; gap:var(--space-2) var(--space-5); align-items:baseline; }
@@ -125,10 +123,11 @@ const sections = [
   .profile-experience { margin-block-start:var(--space-3); }
   [data-in-page-section] { scroll-margin-top:calc(var(--header-height) + var(--space-5)); }
   @media (min-width: 768px) {
-    .about-introduction { grid-template-columns:minmax(0,1fr) minmax(14rem, .52fr); gap:var(--space-8); padding-block:var(--space-5) var(--space-6); }
+    .about-introduction { grid-template-columns:minmax(0,1fr) minmax(16rem, .58fr); gap:var(--space-7); }
     .about-introduction h1 { font-size:var(--display-md); }
     .about-bio { font-size:var(--text-lg); }
-    .profile-band { grid-template-columns:minmax(0, .32fr) minmax(0, 1fr); gap:var(--space-7); }
+    .profile-band { grid-template-columns:minmax(12rem, .34fr) minmax(0, 1fr); gap:var(--space-6); }
+    .about-contents { gap:var(--space-6); justify-content:flex-start; }
     .profile-education { grid-template-columns:max-content minmax(0, 1fr); }
   }
 </style>

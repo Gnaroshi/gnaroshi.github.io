@@ -66,6 +66,7 @@
 
   --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
   --font-editorial: ui-serif, Georgia, Cambria, "Times New Roman", "AppleMyungjo", "Batang", serif;
+  --font-display: var(--font-editorial);
   --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
 
   --text-xs: 0.75rem;
@@ -124,6 +125,7 @@
   --paper-sticky-offset: calc(var(--header-height) + var(--paper-nav-height));
 }
 
+:root:lang(ko) { --font-display: var(--font-sans); }
 @media (min-width: 480px) { :root { --gutter: 20px; } }
 @media (min-width: 768px) { :root { --gutter: 28px; --space-flow: 2rem; --space-section: 4rem; } }
 @media (min-width: 1024px) { :root { --gutter: 32px; --header-height: 68px; } }
