@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "websiteCommit": "a5cc0a7bd8e4736443c2d329a77d6b8337698dc1",
+  "contentFeedCommit": "1deb21d9e0ca9c2f13211ea54ddef0370d4bb7fb",
+  "builtAt": "2026-12-15T10:36:26Z",
+  "workflowRunId": "local",
+  "workflowRunAttempt": "0",
+  "environment": "preview",
+  "contentHash": "c9a73861cd05863e59caee1bfb115bd979f2b59f25d5e72dbb8307179b5462ee",
+  "feedSchemaVersion": 1,
+  "scope": "/homepage_test/"
+}
