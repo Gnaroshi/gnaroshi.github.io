@@ -1,0 +1,112 @@
+import { chromium } from "playwright";
+import { AxeBuilder } from "@axe-core/playwright";
+import sharp from "sharp";
+import assert from "node:assert/strict";
+import { serve } from "./preview.mjs";
+
+const server = await serve();
+const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
+const errors = [];
+try {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  page.setDefaultTimeout(7500);
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("response", (r) => {
+    if (r.status() >= 400) errors.push(r.url());
+  });
+  const checked = new Set();
+  const audit = async (id) => {
+    const results = await new AxeBuilder({ page }).analyze();
+    for (const issue of results.violations)
+      errors.push([id, issue.id, issue.nodes[0].target, issue.nodes[0].failureSummary?.slice(0, 175)]);
+  };
+  for (const lang of ["", "ko/"])
+    for (const width of [1440, 1024, 768, 390, 320]) {
+      await page.setViewportSize({ width, height: width >= 1024 ? 940 : 850 });
+      const reduced = width === 390;
+      await page.emulateMedia({ reducedMotion: reduced ? "reduce" : "no-preference" });
+      for (let n = 0; n <= 5; n++) {
+        const id = lang + (n ? n + "/" : "");
+        await page.goto(server.url + id);
+        await page.evaluate(() => document.fonts.ready);
+        assert.equal(
+          await page.locator('meta[name="robots"]').getAttribute("content"),
+          "noindex,nofollow,noarchive",
+        );
+        assert.equal(await page.locator("h1").count(), 1);
+        if (n === 1) await page.locator("[data-machine] canvas").waitFor();
+        if (n === 4) await page.locator(".exposure img").waitFor({ state: "hidden" });
+        if (width === 1440 || width === 390) await audit(id);
+        if (width === 1440)
+          for (const url of await page.locator("a").evaluateAll((nodes) => nodes.map((a) => a.href))) {
+            if (checked.has(url) || !url.startsWith(new URL(server.url).origin)) continue;
+            const response = await page.request.get(url);
+            assert.ok(response.ok(), url);
+            checked.add(url);
+          }
+        const toggle = page.locator("[data-switch]:visible").first();
+        if (await toggle.count()) {
+          await toggle.click();
+          await page.locator("#switch[open]").waitFor();
+          await page.keyboard.press("Escape");
+          assert.equal(await page.locator("#switch[open]").count(), 0);
+        }
+        if (n === 1) {
+          const scene = page.locator(".machine canvas");
+          const a = await scene.screenshot();
+          assert.ok((await sharp(a).stats()).channels[0].stdev > 15);
+          await page.locator("[data-pick]").last().click();
+          await page.locator("[data-lift]").click();
+          await page.waitForTimeout(reduced ? 90 : 560);
+          assert.notDeepEqual(a, await scene.screenshot());
+          assert.equal(await page.locator("section:visible h2").innerText(), "Gnaroshi Studio");
+        }
+        if (n === 2) {
+          await page.locator('[data-sky="2"]').click();
+          await page.locator("[data-app]").nth(1).click();
+          assert.equal(await page.locator("article:visible h2").innerText(), "PaperFlow");
+          await page.locator(".browser [data-max]").click();
+          await page.locator(".browser [data-min]").click();
+          await page.locator('[data-window="0"]').click();
+        }
+        if (n === 3) {
+          await page.locator(".turn button").last().click();
+          assert.equal(await page.locator("article:visible h2").innerText(), "Gnaroshi Studio");
+          await page.locator(".zoom:visible").click();
+          await page.locator(".proof[open]").waitFor();
+          await page.keyboard.press("Escape");
+        }
+        if (n === 4) {
+          const portrait = page.locator(".exposure canvas");
+          if (width === 1440) await page.waitForTimeout(880);
+          const first = await portrait.screenshot();
+          assert.ok((await sharp(first).stats()).channels[0].stdev > 10);
+          await page.locator("[data-focus]").nth(1).click();
+          await page.locator("input").press("End");
+          await page.waitForTimeout(130);
+          assert.notDeepEqual(first, await portrait.screenshot());
+        }
+        if (n === 5) {
+          await page.keyboard.press("s");
+          await page.locator(".next").click();
+          assert.equal(await page.locator("article:visible h2").innerText(), "PaperFlow");
+          await page.locator(".preview:visible").click();
+          await page.locator(".full[open]").waitFor();
+          await page.keyboard.press("Escape");
+          await page.locator("input").press("Home");
+          assert.equal(await page.locator("output:visible").innerText(), "01/03");
+        }
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), id + width);
+      }
+      console.log(lang || "en", width, "six routes");
+    }
+  console.log(checked.size, "local destinations");
+  if (errors.length) {
+    console.error(JSON.stringify(errors.slice(0, 8)));
+    process.exitCode = 1;
+  }
+} finally {
+  await browser.close();
+  await server.close();
+}

@@ -1,0 +1,744 @@
+---
+import { ArrowUpRight, ArrowLeft, ArrowRight, Maximize, X, CornerDownLeft } from "lucide-react";
+import { mark, type Portfolio } from "../data";
+interface Props {
+  p: Portfolio;
+}
+const {
+  p: { ko, site, apps, copy, demo, detail },
+} = Astro.props;
+const labels = ["A", "S", "D", "F", "G", "H"];
+---
+
+<div class="room" data-keys>
+  <div class="signature">
+    <img src={mark} alt="" width="62" height="62" />
+    <div>
+      <h1>{copy.name}</h1>
+      <p>{copy.home}</p>
+    </div>
+    <a href={site + "about/"}>
+      {copy.about}
+      <ArrowUpRight size={17} />
+    </a>
+  </div>
+  <div class="deck">
+    <div class="machine">
+      <div class="plate">
+        <strong>
+          GN<span>/</span>06
+        </strong>
+        <div class="vents"></div>
+        <div class="lights">
+          <i></i>
+          <i></i>
+          <i></i>
+        </div>
+      </div>
+      <section class="screen" aria-live="polite">
+        {apps.map((app, i) => (
+          <article hidden={i > 0} data-selected={app.screens.indexOf(app.primary)}>
+            <div class="display">
+              <div class="row">
+                <span>
+                  {labels[i]} : 0{i + 1}
+                </span>
+                <span>{demo}</span>
+              </div>
+              <h2>{app.title}</h2>
+              <p>{app.summary}</p>
+              <div class="phase">
+                <output></output>
+                <span>{app.primary.title}</span>
+              </div>
+            </div>
+            <button
+              class="preview"
+              title={ko ? "화면 확대" : "Enlarge screenshot"}
+              aria-label={ko ? "화면 확대" : "Enlarge screenshot"}
+            >
+              {app.screens.map((s) => (
+                <img
+                  src={s.src}
+                  loading={s === app.primary && i === 0 ? "eager" : "lazy"}
+                  width="960"
+                  height="600"
+                  alt={s.alt}
+                  data-title={s.title}
+                  hidden={s !== app.primary}
+                />
+              ))}
+              <Maximize size={18} />
+            </button>
+          </article>
+        ))}
+      </section>
+      <div class="panel">
+        <div class="keyboard">
+          {apps.map((app, i) => (
+            <a href={app.href} data-key={labels[i]} class="key cap" title={app.title} aria-label={app.title}>
+              <span>
+                <b>{labels[i]}</b>
+                <img src={app.icon} alt="" width="48" height="48" />
+              </span>
+            </a>
+          ))}
+          <button
+            class="key prev"
+            aria-label={ko ? "이전 화면" : "Previous screen"}
+            title={ko ? "이전 화면" : "Previous screen"}
+          >
+            <span>
+              <ArrowLeft />
+            </span>
+          </button>
+          <button
+            class="key next"
+            aria-label={ko ? "다음 화면" : "Next screen"}
+            title={ko ? "다음 화면" : "Next screen"}
+          >
+            <span>
+              <ArrowRight />
+            </span>
+          </button>
+          <a class="key enter" href={apps[0].href}>
+            <span>
+              {detail}
+              <CornerDownLeft size={19} />
+            </span>
+          </a>
+        </div>
+        <div class="rotary">
+          <div class="shaft">
+            <div class="knob"></div>
+            <input type="range" min="0" max="2" step="1" value="0" aria-label={ko ? "시연 단계" : "Demo step"} />
+          </div>
+          <b>FRAME</b>
+        </div>
+      </div>
+    </div>
+  </div>
+  <dialog class="full">
+    <form method="dialog">
+      <button aria-label={ko ? "닫기" : "Close"}>
+        <X />
+      </button>
+    </form>
+    <img alt="" width="960" height="600" />
+    <p>{demo}</p>
+  </dialog>
+</div>
+<script>
+  const rack = document.querySelector<HTMLElement>("[data-keys]");
+  if (rack) {
+    const caps = Array.from(rack.querySelectorAll<HTMLAnchorElement>("[data-key]"));
+    const panels = rack.querySelectorAll("article");
+    const dial = rack.querySelector("input")!;
+    const enter = rack.querySelector<HTMLAnchorElement>(".enter")!;
+    const full = rack.querySelector<HTMLDialogElement>(".full")!;
+    let app = 0,
+      step = 0;
+    function display(index: number, frame?: number) {
+      app = index;
+      const panel = panels[app];
+      const images = panel.querySelectorAll("img");
+      step = frame === undefined ? Number(panel.dataset.selected) : (frame + images.length) % images.length;
+      panel.dataset.selected = String(step);
+      caps.forEach((k, j) => k.setAttribute("aria-pressed", String(app === j)));
+      panels.forEach((p, j) => (p.hidden = j !== app));
+      images.forEach((img, i) => (img.hidden = i !== step));
+      enter.href = caps[app].href;
+      dial.max = String(images.length - 1);
+      dial.value = String(step);
+      const title = images[step].dataset.title!;
+      dial.setAttribute("aria-valuetext", title);
+      rack!.style.setProperty("--spin", (step / (images.length - 1)) * 220 - 110 + "deg");
+      rack!.querySelectorAll(".lights i").forEach((led, i) => led.classList.toggle("on", i <= step));
+      panel.querySelector("output")!.textContent = "0" + (step + 1) + "/0" + images.length;
+      panel.querySelector(".phase span")!.textContent = title;
+      if (!matchMedia("(prefers-reduced-motion:reduce)").matches)
+        images[step].animate(
+          [
+            { filter: "contrast(1.6) brightness(1.6)", transform: "translateY(4px)" },
+            { filter: "none", transform: "none" },
+          ],
+          { duration: 215 },
+        );
+    }
+    caps.forEach((k, i) => {
+      k.setAttribute("role", "button");
+      k.setAttribute("aria-keyshortcuts", k.dataset.key!);
+      k.onclick = (e) => {
+        e.preventDefault();
+        display(i);
+      };
+      k.onkeydown = (e) => {
+        if (e.key === " ") {
+          e.preventDefault();
+          display(i);
+        }
+      };
+    });
+    rack.querySelector<HTMLButtonElement>(".prev")!.onclick = () => display(app, step - 1);
+    rack.querySelector<HTMLButtonElement>(".next")!.onclick = () => display(app, step + 1);
+    dial.oninput = () => display(app, +dial.value);
+    dial.addEventListener(
+      "wheel",
+      (e) => {
+        if (!dial.matches(":focus")) return;
+        e.preventDefault();
+        display(app, step + Math.sign(e.deltaY));
+      },
+      { passive: false },
+    );
+    panels.forEach(
+      (panel) =>
+        (panel.querySelector("button")!.onclick = () => {
+          const source = panel.querySelector<HTMLImageElement>("img:not([hidden])")!;
+          const img = full.querySelector("img")!;
+          img.src = source.src;
+          img.alt = source.alt;
+          full.showModal();
+        }),
+    );
+    window.addEventListener("keydown", (e) => {
+      if (
+        e.metaKey ||
+        e.ctrlKey ||
+        e.altKey ||
+        e.repeat ||
+        document.querySelector("dialog[open]") ||
+        e.target === dial
+      )
+        return;
+      const key = caps.find((c) => c.dataset.key === e.key.toUpperCase());
+      if (key) {
+        key.click();
+        return;
+      }
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") display(app, step + (e.key === "ArrowLeft" ? -1 : 1));
+      if (e.key === "Enter" && e.target === document.body) enter.click();
+    });
+    display(0);
+  }
+</script>
+<style>
+  :global(.edition-5) {
+    background: #ff8659;
+    color: #262122;
+    --bar: 66px;
+  }
+  :global(.edition-5 .brand) {
+    font: 700 1.2rem var(--mono);
+  }
+  .room {
+    position: relative;
+    isolation: isolate;
+    min-height: calc(100svh - var(--bar));
+    padding: 0 var(--edge) 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .room::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-size: 5px 5px;
+    background-image: radial-gradient(#47131338 0.75px, transparent 0.85px);
+    mask-image: linear-gradient(0deg, #000, transparent);
+  }
+  .signature,
+  .signature a,
+  .plate,
+  .lights,
+  .row,
+  .phase,
+  .key span {
+    display: flex;
+    align-items: center;
+  }
+  .signature {
+    width: min(1020px, 100%);
+    gap: 18px;
+    margin: 16px 0 25px;
+  }
+  .signature h1 {
+    font-size: 2.25rem;
+    line-height: 1.1;
+  }
+  .signature p {
+    font-weight: 520;
+    font-size: 1rem;
+    margin-top: 4px;
+    max-width: 44em;
+  }
+  .signature a {
+    margin-left: auto;
+    flex: none;
+    gap: 10px;
+    padding: 11px 18px;
+    border: 1.5px solid;
+    border-radius: 36px;
+    font-weight: 650;
+  }
+  .signature a:hover {
+    background: #262122;
+    color: white;
+  }
+  .deck {
+    width: min(1020px, 100%);
+    isolation: isolate;
+    background: #8a857d;
+    padding: 0 0 11px;
+    border: 2px solid #222022;
+    border-radius: 32px;
+    box-shadow:
+      0 2px 0 #57362d,
+      0 14px 8px -5px #59312680,
+      0 30px 44px -20px #64280e9c;
+  }
+  .machine {
+    padding: 20px 30px 30px;
+    background: #e5e3d9;
+    border-radius: 30px;
+    box-shadow:
+      inset 0 3px 2px #fff,
+      inset 0 -4px 3px #b1ada2;
+  }
+  .plate {
+    gap: 24px;
+    margin-bottom: 15px;
+  }
+  .plate strong {
+    font: bold 21px var(--mono);
+  }
+  .plate strong span {
+    color: #dc4217;
+  }
+  .vents {
+    height: 15px;
+    width: 120px;
+    background: repeating-linear-gradient(90deg, #56544f 0 3px, #fff 3px 4px, transparent 4px 8px);
+    border-radius: 4px;
+  }
+  .lights {
+    gap: 10px;
+    margin-left: auto;
+  }
+  .lights i {
+    display: block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #584f47;
+    box-shadow:
+      inset 0 2px 3px #080512,
+      0 1px white;
+  }
+  .lights i.on {
+    background: #ff5712;
+    box-shadow:
+      inset 0 2px 3px #cc4623,
+      0 0 8px #ff8e31;
+  }
+  .screen {
+    border: 3px solid #53534a;
+    border-radius: 15px;
+    box-shadow:
+      0 2px 1px white,
+      0 -2px 2px #898881;
+    background: #14191c;
+    color: #eaffd5;
+    padding: 12px;
+  }
+  article {
+    display: grid;
+    grid-template-columns: 40% minmax(0, 1fr);
+    min-height: 300px;
+  }
+  .display {
+    display: flex;
+    flex-direction: column;
+    padding: 12px 20px 10px 12px;
+    font-family: var(--mono);
+    background: repeating-linear-gradient(#25302c 0 1px, #1d2421 1px 4px);
+  }
+  .row {
+    justify-content: space-between;
+    font-size: 12px;
+    color: #91efbc;
+  }
+  h2 {
+    font:
+      650 2rem/1.09 Space,
+      sans-serif;
+    margin: auto 0 12px;
+    overflow-wrap: anywhere;
+  }
+  article p {
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  .phase {
+    gap: 12px;
+    margin-top: auto;
+    font-size: 13px;
+    color: #9af8cb;
+  }
+  output {
+    padding: 4px;
+    background: #a6f1c3;
+    color: #132719;
+    flex: none;
+  }
+  .preview {
+    position: relative;
+    display: block;
+    background: #101317;
+    cursor: zoom-in;
+    overflow: hidden;
+  }
+  .preview img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .preview svg {
+    position: absolute;
+    right: 7px;
+    bottom: 7px;
+    color: white;
+    background: #111f;
+    width: 32px;
+    height: 32px;
+    padding: 6px;
+  }
+  .panel {
+    display: flex;
+    gap: 22px;
+    margin-top: 24px;
+  }
+  .keyboard {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
+    background: #33322d;
+    padding: 5px;
+    border-radius: 13px;
+  }
+  .key {
+    --top: #fbfaf1;
+    --side: #9e998e;
+    display: block;
+    padding: 3px 5px 10px;
+    cursor: pointer;
+    background: var(--side);
+    border-radius: 9px;
+    color: #24242a;
+    box-shadow:
+      inset 0 -1px 1px #1118,
+      0 2px 0 #1117;
+    transition: transform 0.1s;
+  }
+  .key span {
+    height: 100%;
+    min-height: 82px;
+    position: relative;
+    justify-content: center;
+    gap: 12px;
+    border-radius: 7px;
+    background: var(--top);
+    box-shadow:
+      inset 0 2px 2px #fff6,
+      inset 0 -1px 3px #1113;
+  }
+  .key b {
+    position: absolute;
+    top: 4px;
+    left: 7px;
+    font: 12px var(--mono);
+  }
+  .key img {
+    border-radius: 3px;
+    image-rendering: pixelated;
+  }
+  .key:is([aria-pressed="true"], :active) {
+    transform: translateY(4px);
+    --side: #643414;
+    --top: #ff8143;
+  }
+  .key:is([aria-pressed="true"], :active) span {
+    box-shadow: inset 0 2px 4px #812a1255;
+  }
+  .key:focus-visible {
+    outline-color: #1428ed;
+  }
+  .key:hover span {
+    filter: brightness(1.08);
+  }
+  .key:not(.cap) span {
+    min-height: 50px;
+  }
+  .prev,
+  .next {
+    --top: #6ccbbb;
+    --side: #33776d;
+  }
+  .enter {
+    grid-column: span 4;
+    --top: #363a3b;
+    --side: #171817;
+    color: white;
+    font-weight: bold;
+  }
+  .rotary {
+    width: 130px;
+    display: grid;
+    gap: 9px;
+    align-content: center;
+    text-align: center;
+    font: 12px var(--mono);
+  }
+  .shaft {
+    position: relative;
+    background: #373733;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    box-shadow:
+      0 5px 8px #1a191599,
+      0 2px 1px #111;
+  }
+  .knob {
+    position: absolute;
+    inset: 1% 2% 6%;
+    border: 5px solid #151613;
+    border-radius: 50%;
+    background: repeating-conic-gradient(#44443f 0deg 2deg, #24231f 2deg 4deg);
+    transform: rotate(var(--spin));
+    transition: transform 0.3s;
+  }
+  .knob::before {
+    content: "";
+    position: absolute;
+    inset: 6%;
+    border-radius: 50%;
+    background: #343334;
+    box-shadow: inset 1px 2px 3px #777;
+  }
+  .knob::after {
+    content: "";
+    position: absolute;
+    inset: 5% 48% 67%;
+    background: #ff7848;
+  }
+  input {
+    position: absolute;
+    cursor: ew-resize;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    margin: 0;
+  }
+  .shaft:has(:focus-visible) {
+    outline: 3px solid #1617af;
+    outline-offset: 4px;
+  }
+  .full {
+    background: #171818;
+    color: white;
+    border: 0;
+    border-radius: 12px;
+    width: min(95%, 1000px);
+  }
+  .full::backdrop {
+    background: #120a08c7;
+  }
+  .full img {
+    width: 100%;
+    height: auto;
+    max-height: 75vh;
+    object-fit: contain;
+  }
+  .full button {
+    display: grid;
+    place-items: center;
+    margin-left: auto;
+    width: 44px;
+    height: 44px;
+  }
+  @media (max-width: 940px) {
+    .rotary {
+      width: 97px;
+    }
+    .key img {
+      width: 36px;
+      height: 36px;
+    }
+    .key b {
+      top: 3px;
+      left: 4px;
+    }
+    .key span {
+      min-height: 72px;
+    }
+    .machine {
+      padding: 15px 18px 22px;
+    }
+    .panel {
+      gap: 14px;
+    }
+    .signature h1 {
+      font-size: 1.9rem;
+    }
+    .signature p {
+      max-width: 28em;
+    }
+  }
+  @media (max-width: 710px) {
+    :global(.edition-5) {
+      --bar: 60px;
+    }
+    .room {
+      padding-inline: 3%;
+      justify-content: flex-start;
+    }
+    .signature {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      margin: 14px 0;
+      width: 94%;
+      gap: 8px;
+    }
+    .signature > img {
+      display: none;
+    }
+    .signature div {
+      display: contents;
+    }
+    .signature a {
+      grid-area: 1/2;
+      padding: 6px 11px;
+      font-size: 0.87rem;
+    }
+    .signature p {
+      grid-column: 1/-1;
+      font-size: 0.94rem;
+      line-height: 1.38;
+      margin: 0;
+    }
+    .machine {
+      padding: 12px 10px 16px;
+      border-radius: 18px;
+    }
+    .deck {
+      border-radius: 20px;
+      padding-bottom: 7px;
+    }
+    article {
+      display: flex;
+      flex-direction: column;
+      height: 327px;
+    }
+    .screen {
+      padding: 5px;
+    }
+    .display {
+      min-height: 145px;
+      padding: 8px 10px;
+    }
+    h2 {
+      font-size: 1.46rem;
+      margin: 8px 0;
+    }
+    article p {
+      font-size: 0.8rem;
+    }
+    .row,
+    .phase {
+      font-size: 11px;
+    }
+    .preview {
+      flex: 1;
+    }
+    .plate {
+      margin: 0 3px 9px;
+      gap: 18px;
+    }
+    .plate strong {
+      font-size: 16px;
+    }
+    .vents {
+      width: 80px;
+      height: 11px;
+    }
+    .panel {
+      gap: 7px;
+      margin-top: 12px;
+    }
+    .keyboard {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      padding: 4px;
+      gap: 4px;
+    }
+    .cap span {
+      min-height: 52px;
+    }
+    .cap b {
+      display: none;
+    }
+    .key {
+      padding: 1px 3px 6px;
+    }
+    .key img {
+      width: 34px;
+      height: 34px;
+    }
+    .key:not(.cap) span {
+      min-height: 40px;
+      font-size: 11px;
+      line-height: 1;
+      gap: 1px;
+    }
+    .key svg {
+      width: 17px;
+    }
+    .enter {
+      grid-column: auto;
+    }
+    .enter svg {
+      display: none;
+    }
+    .rotary {
+      width: 20%;
+      max-width: 95px;
+    }
+    .rotary b {
+      font-size: 10px;
+    }
+  }
+  @media (max-width: 365px) {
+    .signature h1 {
+      font-size: 1.55rem;
+    }
+    .rotary {
+      width: 16%;
+    }
+    .display {
+      min-height: 157px;
+    }
+    .signature p {
+      font-size: 0.87rem;
+    }
+    .key:not(.cap) span {
+      font-size: 10px;
+    }
+  }
+</style>

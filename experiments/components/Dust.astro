@@ -1,0 +1,415 @@
+---
+import { ArrowUpRight, ArrowLeft, ArrowRight, Aperture } from "lucide-react";
+import { mark, type Portfolio } from "../data";
+interface Props {
+  p: Portfolio;
+}
+const {
+  p: { name, ko, apps, copy, site, detail, brand },
+} = Astro.props;
+const subjects = [
+  { title: copy.name, icon: mark, summary: copy.introduction, href: site + "about/" },
+  ...apps.slice(0, 5),
+];
+---
+
+<div class="negative" data-negative>
+  <div class="exposure">
+    <img width="512" height="512" alt="" src={mark} />
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <h1 class="identity">
+    <span></span>
+    {name} / {copy.lab}
+  </h1>
+  <div class="subjects" aria-live="polite">
+    {subjects.map(({ title, summary, href }, i) => (
+      <article hidden={i > 0}>
+        {i === 0 ? (
+          <h2 class="who">
+            {ko ? title : name.split(" ")[0]} <br />
+            {ko ? <em>{brand}</em> : name.split(" ")[1]}
+          </h2>
+        ) : (
+          <h2>{title}</h2>
+        )}
+        <p>{summary}</p>
+        <a href={href}>
+          {i ? detail : copy.about}
+          <ArrowUpRight size={21} />
+        </a>
+      </article>
+    ))}
+  </div>
+  <div class="dock">
+    <div class="pager">
+      <button aria-label={ko ? "이전" : "Previous"}>
+        <ArrowLeft size={24} />
+      </button>
+      <output>01 / 06</output>
+      <button aria-label={ko ? "다음" : "Next"}>
+        <ArrowRight size={24} />
+      </button>
+    </div>
+    <div class="strip">
+      {subjects.map(({ title, icon, href }) => (
+        <a href={href} data-focus aria-label={title} title={title}>
+          <img src={icon} alt="" width="66" height="66" />
+        </a>
+      ))}
+    </div>
+    <label>
+      <Aperture size={21} />
+      <input type="range" min="0" max="100" value="6" aria-label={ko ? "입자 확산" : "Particle dispersion"} />
+    </label>
+  </div>
+</div>
+<script>
+  import { negative } from "../motion/negative";
+  const field = document.querySelector<HTMLElement>("[data-negative]");
+  if (field) negative(field);
+</script>
+<style>
+  @font-face {
+    font-family: Poster;
+    src: url("@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2");
+    font-weight: 800;
+    font-display: swap;
+  }
+  :global(.edition-4) {
+    background: #08080a;
+    color: #f6f5ef;
+    --acid: #deff53;
+  }
+  :global(.edition-4 .brand) {
+    text-transform: uppercase;
+  }
+  :global(.edition-4 .bar) {
+    color: #f3f5f3;
+  }
+  :global(.edition-4 .review) {
+    color: var(--acid);
+  }
+  .negative {
+    height: max(695px, calc(100svh - var(--bar)));
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: 0 var(--edge);
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .identity,
+  .dock,
+  .pager,
+  .strip,
+  label,
+  article a,
+  .pager button {
+    display: flex;
+    align-items: center;
+  }
+  .identity {
+    margin-top: 26px;
+    gap: 10px;
+    font: 12px var(--mono);
+    text-transform: uppercase;
+    color: var(--acid);
+  }
+  .identity span {
+    width: 19px;
+    height: 14px;
+    transform: skew(-22deg);
+    background: repeating-linear-gradient(90deg, var(--acid) 0 3px, transparent 3px 6px);
+  }
+  .exposure {
+    position: absolute;
+    inset: -1% 0 13% 33%;
+    z-index: -1;
+  }
+  .exposure img {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 70%;
+    height: auto;
+    max-height: 95%;
+    object-fit: contain;
+  }
+  .exposure canvas {
+    width: 100%;
+    height: 100%;
+  }
+  .subjects {
+    align-self: center;
+    width: 38%;
+    padding-block: 22px;
+  }
+  h2 {
+    font:
+      800 10.25rem/0.82 Poster,
+      Space,
+      sans-serif;
+    text-transform: uppercase;
+  }
+  .who:lang(ko) {
+    font:
+      900 7.4rem/1.15 Space,
+      sans-serif;
+  }
+  .who em {
+    display: block;
+    color: var(--acid);
+    font:
+      800 4.9rem/1 Poster,
+      sans-serif;
+  }
+  h2 {
+    font-size: 5.8rem;
+    overflow-wrap: anywhere;
+    line-height: 0.9;
+  }
+  .who {
+    font-size: 10.25rem;
+    line-height: 0.82;
+  }
+  article p {
+    font-size: 1.14rem;
+    line-height: 1.55;
+    color: #cccdc8;
+    max-width: 20em;
+    margin: 29px 0 22px;
+  }
+  article a {
+    width: fit-content;
+    font-size: 1.13rem;
+    gap: 25px;
+    color: var(--acid);
+    border-bottom: 1px solid;
+    padding: 0 0 5px;
+  }
+  article a:hover {
+    color: white;
+  }
+  .dock {
+    justify-content: space-between;
+    margin-bottom: 24px;
+    border-top: 1px solid #424442;
+    padding-top: 20px;
+  }
+  .pager {
+    gap: 12px;
+    font: 14px var(--mono);
+  }
+  .pager button {
+    width: 46px;
+    height: 46px;
+    justify-content: center;
+    border: 1px solid #747670;
+    border-radius: 50%;
+  }
+  .pager button:hover {
+    background: var(--acid);
+    color: black;
+  }
+  .strip {
+    gap: 7px;
+  }
+  .strip a {
+    border: 1px solid #4a4a48;
+    cursor: pointer;
+    padding: 7px;
+    background: #141516;
+    transition: transform 0.25s;
+  }
+  .strip a[aria-pressed="true"] {
+    border-color: var(--acid);
+    box-shadow: inset 0 -3px var(--acid);
+  }
+  .strip a:hover {
+    transform: translateY(-6px);
+  }
+  .strip img {
+    width: 48px;
+    height: 48px;
+    image-rendering: pixelated;
+  }
+  label {
+    gap: 12px;
+    color: var(--acid);
+  }
+  input {
+    width: 130px;
+    min-height: 42px;
+    accent-color: var(--acid);
+    cursor: ew-resize;
+  }
+  @media (min-width: 1650px) {
+    .exposure {
+      right: 6%;
+    }
+    .who {
+      font-size: 12.5rem;
+    }
+    h2 {
+      font-size: 6.75rem;
+    }
+  }
+  @media (max-width: 1280px) {
+    .who {
+      font-size: 8rem;
+    }
+    .who:lang(ko) {
+      font-size: 5.85rem;
+    }
+    h2 {
+      font-size: 4.8rem;
+    }
+  }
+  @media (max-width: 1030px) {
+    .who {
+      font-size: 6.65rem;
+    }
+    h2 {
+      font-size: 3.68rem;
+    }
+    .strip img {
+      width: 40px;
+      height: 40px;
+    }
+    .pager {
+      gap: 6px;
+    }
+    input {
+      width: 88px;
+    }
+    .pager button {
+      width: 40px;
+      height: 40px;
+    }
+    .who:lang(ko) {
+      font-size: 4.3rem;
+    }
+    .who em {
+      font-size: 3.5rem;
+    }
+  }
+  @media (max-width: 820px) {
+    .negative {
+      height: auto;
+      min-height: calc(100svh - var(--bar));
+      grid-template-rows: auto minmax(265px, 1fr) auto auto;
+    }
+    .identity {
+      margin-top: 12px;
+    }
+    .exposure canvas {
+      position: absolute;
+      inset: 0;
+    }
+    .exposure {
+      position: relative;
+      inset: auto;
+      height: 100%;
+      min-height: 260px;
+      margin: 0 -4%;
+      order: 1;
+    }
+    .subjects {
+      order: 2;
+      width: auto;
+      padding: 0 0 16px;
+      min-height: 180px;
+    }
+    .who {
+      font-size: 4.5rem;
+    }
+    h2 {
+      font-size: 3.5rem;
+    }
+    .who br {
+      display: none;
+    }
+    .who br + em {
+      display: inline-block;
+      font-size: 2.5rem;
+      margin-left: 10px;
+    }
+    .who:not(:lang(ko)) {
+      word-spacing: 0.12em;
+    }
+    .who:lang(ko) {
+      font-size: 3rem;
+    }
+    article p {
+      margin: 12px 0;
+      font-size: 1rem;
+      max-width: 33em;
+    }
+    article a {
+      font-size: 1rem;
+      gap: 10px;
+      padding-bottom: 2px;
+    }
+    .dock {
+      order: 3;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-top: 12px;
+      margin-bottom: 12px;
+    }
+    .strip {
+      order: -1;
+      width: 100%;
+      justify-content: space-between;
+    }
+    .strip a {
+      padding: 4px;
+    }
+    .strip img {
+      width: 38px;
+      height: 38px;
+    }
+    .pager {
+      font-size: 12px;
+    }
+    .pager svg {
+      width: 20px;
+    }
+    label {
+      gap: 7px;
+    }
+  }
+  @media (max-width: 420px) {
+    .who {
+      font-size: 3.8rem;
+    }
+    h2 {
+      font-size: 2.9rem;
+    }
+    .strip {
+      gap: 3px;
+    }
+    .who:lang(ko) {
+      font-size: 2.6rem;
+    }
+    .who br + em {
+      font-size: 2rem;
+    }
+  }
+  @media (max-width: 355px) {
+    .strip img {
+      width: 31px;
+      height: 31px;
+    }
+    .who {
+      font-size: 3.3rem;
+    }
+    .who:lang(ko) {
+      font-size: 2.05rem;
+    }
+    input {
+      width: 72px;
+    }
+  }
+</style>

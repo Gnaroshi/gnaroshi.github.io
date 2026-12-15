@@ -1,0 +1,651 @@
+---
+import { ArrowLeft, ArrowRight, ArrowUpRight, Expand, X } from "lucide-react";
+import type { Portfolio } from "../data";
+interface Props {
+  p: Portfolio;
+}
+const {
+  p: { name, ko, apps, site, copy, demo, detail },
+} = Astro.props;
+const picks = [apps[1], apps[2], apps[0], apps[3], apps[4]];
+const words = ko
+  ? ["서재 정리", "논문 노트", "새 논문", "실험 기록", "GPU 상태"]
+  : ["Library", "Notebook", "Discovery", "Runs", "Compute"];
+---
+
+<div class="issue" data-issue data-ink="0">
+  <div class="headline">
+    <h1>
+      {ko ? copy.name : name.split(" ")[0]} <i>{ko ? name : name.split(" ")[1]}</i>
+    </h1>
+    <p>
+      {copy.home}
+      <a href={site + "about/"}>
+        {copy.about} <ArrowUpRight size={21} />
+      </a>
+    </p>
+  </div>
+  <div class="folio">
+    <span>{ko ? "소프트웨어 선집" : "Selected software"}</span>
+    <span>
+      {copy.institution} / {copy.lab}
+    </span>
+    <b>01 / 05</b>
+  </div>
+  <div class="spread">
+    <div class="contents">
+      {picks.map((app, i) => (
+        <a href={app.href} data-article={i}>
+          <small>0{i + 1}</small>
+          <span>{app.title}</span>
+          <ArrowUpRight size={23} />
+        </a>
+      ))}
+    </div>
+    <div class="print" aria-live="polite">
+      {picks.map((app, i) => (
+        <article hidden={i > 0}>
+          <div class="photograph">
+            <div class="ink" aria-hidden="true">
+              {words[i]}
+            </div>
+            <button
+              class="sticker"
+              title={ko ? "화면 확대" : "Enlarge screenshot"}
+              aria-label={ko ? "화면 확대" : "Enlarge screenshot"}
+            >
+              <img src={app.icon} alt="" width="128" height="128" />
+            </button>
+            <img
+              class="capture"
+              src={app.primary.src}
+              width="960"
+              height="600"
+              alt={app.primary.alt}
+              loading={i === 0 ? "eager" : "lazy"}
+            />
+            <button
+              class="zoom"
+              aria-label={ko ? "화면 확대" : "Enlarge screenshot"}
+              title={ko ? "화면 확대" : "Enlarge screenshot"}
+            >
+              <Expand size={21} />
+            </button>
+          </div>
+          <div class="info">
+            <small>
+              FIG. 0{i + 1} / {demo}
+            </small>
+            <h2>{app.title}</h2>
+            <p>{app.summary}</p>
+            <a href={app.href}>
+              {detail} <ArrowUpRight size={22} />
+            </a>
+          </div>
+        </article>
+      ))}
+      <div class="turn">
+        <button aria-label={ko ? "이전 프로젝트" : "Previous project"}>
+          <ArrowLeft size={31} />
+        </button>
+        <button aria-label={ko ? "다음 프로젝트" : "Next project"}>
+          <ArrowRight size={31} />
+        </button>
+      </div>
+    </div>
+  </div>
+  <dialog class="proof">
+    <form method="dialog">
+      <button aria-label={ko ? "닫기" : "Close"}>
+        <X size={26} />
+      </button>
+    </form>
+    <img width="960" height="600" alt="" />
+    <p>{demo}</p>
+  </dialog>
+</div>
+<script>
+  const issue = document.querySelector<HTMLElement>("[data-issue]");
+  if (issue) {
+    const entries = issue.querySelectorAll<HTMLAnchorElement>("[data-article]");
+    const articles = issue.querySelectorAll<HTMLElement>("article");
+    const proof = issue.querySelector<HTMLDialogElement>(".proof")!;
+    let index = 0;
+    function choose(i: number) {
+      const direction = i > index ? 1 : -1;
+      index = (i + entries.length) % entries.length;
+      issue!.dataset.ink = String(index);
+      issue!.querySelector("b")!.textContent = "0" + (index + 1) + " / 05";
+      entries.forEach((a, j) => a.setAttribute("aria-pressed", String(j === index)));
+      articles.forEach((a, j) => (a.hidden = j !== index));
+      if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+      const a = articles[index];
+      a.querySelector(".photograph")!.animate(
+        [{ clipPath: direction > 0 ? "inset(0 96% 0 0)" : "inset(0 0 0 96%)" }, { clipPath: "inset(0)" }],
+        { duration: 440, easing: "cubic-bezier(.18,.76,.19,1)" },
+      );
+      a.querySelector(".capture")!.animate(
+        [{ transform: "rotate(7deg) translate(4%,8%)" }, { transform: "rotate(-8deg)" }],
+        { duration: 560, easing: "cubic-bezier(.2,.8,.22,1)" },
+      );
+    }
+    entries.forEach((a, i) => {
+      a.setAttribute("role", "button");
+      a.setAttribute("aria-pressed", String(i === 0));
+      a.onclick = (e) => {
+        e.preventDefault();
+        choose(i);
+      };
+      a.onkeydown = (e) => {
+        if (e.key === " ") {
+          e.preventDefault();
+          choose(i);
+        }
+      };
+    });
+    issue
+      .querySelectorAll<HTMLButtonElement>(".turn button")
+      .forEach((b, i) => (b.onclick = () => choose(index + (i ? 1 : -1))));
+    issue.querySelectorAll<HTMLButtonElement>("article button").forEach(
+      (b) =>
+        (b.onclick = () => {
+          const img = articles[index].querySelector<HTMLImageElement>(".capture")!;
+          const enlargement = proof.querySelector("img")!;
+          enlargement.src = img.src;
+          enlargement.alt = img.alt;
+          proof.showModal();
+        }),
+    );
+    let start = 0;
+    const book = issue.querySelector<HTMLElement>(".print")!;
+    book.ontouchstart = (e) => {
+      start = e.touches[0].clientX;
+    };
+    book.ontouchend = (e) => {
+      const dx = e.changedTouches[0].clientX - start;
+      if (Math.abs(dx) > 60) choose(index - Math.sign(dx));
+    };
+    window.addEventListener("keydown", (e) => {
+      if (document.querySelector("dialog[open]")) return;
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") choose(index + (e.key === "ArrowRight" ? 1 : -1));
+    });
+  }
+</script>
+<style>
+  @font-face {
+    font-family: Cut;
+    src: url("@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2");
+    font-weight: 100 900;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: Cut;
+    src: url("@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2");
+    font-weight: 100 900;
+    font-display: swap;
+    font-style: italic;
+  }
+  :global(.edition-3) {
+    background: #fffcf4;
+    color: #201911;
+    --edge: max(4%, calc((100% - 1550px) / 2));
+  }
+  :global(.edition-3 .brand) {
+    font-family: Cut, Georgia, serif;
+    font-style: italic;
+    font-size: 1.45rem;
+  }
+  .issue {
+    margin: 0 var(--edge) 20px;
+    border-top: 2px solid;
+    --paper: #ff5128;
+    --ink: #241a12;
+    --accent: #be350b;
+  }
+  [data-ink="1"] {
+    --paper: #2c2ebd;
+    --ink: #f8f4ce;
+    --accent: #2c2ebd;
+  }
+  [data-ink="2"] {
+    --paper: #f8cbdc;
+    --ink: #911133;
+    --accent: #911133;
+  }
+  [data-ink="3"] {
+    --paper: #08584e;
+    --ink: #d4fe78;
+    --accent: #08584e;
+  }
+  [data-ink="4"] {
+    --paper: #ffd231;
+    --ink: #262735;
+    --accent: #9f3406;
+  }
+  .headline,
+  .folio,
+  .contents a,
+  .info a,
+  .headline a,
+  .turn {
+    display: flex;
+    align-items: center;
+  }
+  .headline {
+    justify-content: space-between;
+    gap: 4%;
+    padding: 28px 0 30px;
+  }
+  h1 {
+    font:
+      580 8.95rem/0.99 Cut,
+      Georgia,
+      serif;
+  }
+  h1 i {
+    color: var(--accent);
+    font-weight: 440;
+  }
+  h1:lang(ko) {
+    font:
+      800 6.4rem/1.1 Space,
+      sans-serif;
+  }
+  h1:lang(ko) i {
+    display: inline-block;
+    font:
+      italic 500 3.45rem/1 Cut,
+      serif;
+  }
+  .headline p {
+    width: 26%;
+    line-height: 1.45;
+    font-size: 1.05rem;
+  }
+  .headline a,
+  .info a {
+    width: fit-content;
+    gap: 5px;
+    border-bottom: 1px solid;
+    margin-top: 9px;
+    font-weight: 700;
+  }
+  .headline a:hover,
+  .info a:hover {
+    color: var(--accent);
+  }
+  .folio {
+    border-block: 1px solid;
+    justify-content: space-between;
+    padding: 11px 0;
+    font: 13px var(--mono);
+    text-transform: uppercase;
+  }
+  .folio b {
+    color: var(--accent);
+  }
+  .spread {
+    display: grid;
+    grid-template-columns: 23% 1fr;
+    padding: 22px 0 0;
+    gap: 2.5%;
+  }
+  .contents a {
+    font:
+      500 1.25rem/1.15 Cut,
+      Georgia,
+      serif;
+    cursor: pointer;
+    min-height: 70px;
+    gap: 10px;
+    border-bottom: 1px solid #bcb6ab;
+    transition: color 0.2s;
+  }
+  .contents small,
+  .info small {
+    font: 13px var(--mono);
+  }
+  .contents a svg {
+    margin-left: auto;
+    visibility: hidden;
+  }
+  .contents a[aria-pressed="true"] svg {
+    visibility: visible;
+  }
+  .contents a:hover,
+  .contents a[aria-pressed="true"] {
+    color: var(--accent);
+  }
+  .contents a[aria-pressed="true"] span {
+    font-style: italic;
+  }
+  .print {
+    position: relative;
+    touch-action: pan-y;
+  }
+  article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 26%;
+    gap: 4%;
+  }
+  .photograph {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    height: clamp(445px, 58svh, 690px);
+    background: var(--paper);
+    color: var(--ink);
+    container-type: inline-size;
+  }
+  .photograph::after {
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(#2c1c2c80 0.6px, transparent 0.8px);
+    background-size: 3px 3px;
+    content: "";
+    pointer-events: none;
+    mix-blend-mode: overlay;
+  }
+  .ink {
+    position: absolute;
+    left: 5%;
+    top: 6%;
+    font:
+      italic 840 16cqi/0.93 Cut,
+      Georgia,
+      serif;
+  }
+  .ink:lang(ko) {
+    font:
+      900 13cqi/1 Space,
+      sans-serif;
+  }
+  [data-ink="1"] .ink,
+  [data-ink="2"] .ink,
+  [data-ink="4"] .ink {
+    font-size: 13.7cqi;
+  }
+  .capture {
+    position: absolute;
+    left: 13%;
+    top: 34%;
+    width: 81%;
+    height: auto;
+    transform: rotate(-8deg);
+    transform-origin: 50% 45%;
+    box-shadow: -7px 12px 0 var(--ink);
+    border: 1px solid var(--ink);
+  }
+  .sticker {
+    position: absolute;
+    top: 43%;
+    left: 5%;
+    transform: rotate(13deg);
+    z-index: 1;
+    width: 19%;
+    box-shadow: 4px 5px var(--ink);
+  }
+  .sticker img {
+    image-rendering: pixelated;
+    width: 100%;
+    height: auto;
+  }
+  .zoom,
+  .proof button,
+  .turn button {
+    display: grid;
+    place-items: center;
+    min-height: 46px;
+    min-width: 46px;
+    background: #fffcf4;
+    color: #201911;
+    border: 1px solid;
+  }
+  .zoom {
+    position: absolute;
+    bottom: 14px;
+    right: 14px;
+  }
+  .info {
+    padding-bottom: 90px;
+  }
+  .info h2 {
+    font:
+      600 2.4rem/1 Cut,
+      Georgia,
+      serif;
+    margin: 26px 0 14px;
+    overflow-wrap: anywhere;
+  }
+  .info p {
+    line-height: 1.5;
+    font-size: 1.05rem;
+  }
+  .info a {
+    margin-top: 28px;
+  }
+  .turn {
+    position: absolute;
+    bottom: 0;
+    left: 74%;
+    gap: 9px;
+  }
+  .turn button {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+  }
+  .turn button:hover,
+  .zoom:hover {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .proof {
+    padding: 10px;
+    border: 0;
+    max-width: min(1000px, 95%);
+    background: #fffcf4;
+  }
+  .proof::backdrop {
+    background: #211910cb;
+  }
+  .proof img {
+    width: 100%;
+    height: auto;
+    max-height: 78svh;
+    object-fit: contain;
+  }
+  .proof p {
+    font: 13px var(--mono);
+    margin-top: 5px;
+  }
+  .proof button {
+    margin: 0 0 6px auto;
+  }
+  @media (max-width: 1350px) {
+    h1 {
+      font-size: 7.2rem;
+    }
+    .info h2 {
+      font-size: 2rem;
+    }
+    .contents a {
+      font-size: 1.13rem;
+    }
+  }
+  @media (max-width: 1120px) {
+    h1 {
+      font-size: 5.9rem;
+    }
+    .headline p {
+      width: 31%;
+    }
+    .spread {
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    .contents {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .contents a {
+      min-height: 46px;
+      font:
+        600 0.96rem Space,
+        sans-serif;
+    }
+    .contents a svg {
+      display: none;
+    }
+    .contents a[aria-pressed="true"] {
+      border-color: var(--accent);
+      border-width: 2px;
+    }
+    .photograph {
+      height: 450px;
+    }
+    h1:lang(ko) {
+      font-size: 4rem;
+    }
+    h1:lang(ko) i {
+      font-size: 2rem;
+    }
+  }
+  @media (max-width: 810px) {
+    .headline {
+      display: block;
+      padding: 18px 0;
+    }
+    h1 {
+      font-size: 5rem;
+    }
+    .headline p {
+      width: 100%;
+      max-width: 560px;
+      font-size: 1rem;
+      margin-top: 10px;
+    }
+    .contents {
+      gap: 4px 14px;
+    }
+    .info h2 {
+      font-size: 1.65rem;
+    }
+    .info p {
+      font-size: 0.95rem;
+    }
+    .info small {
+      font-size: 11px;
+    }
+    .photograph {
+      height: 360px;
+    }
+  }
+  @media (min-width: 641px) and (max-width: 1024px) and (orientation: portrait) {
+    .photograph {
+      height: clamp(430px, 53svh, 675px);
+    }
+    .capture {
+      width: 89%;
+      left: 9%;
+      top: 27%;
+    }
+    .sticker {
+      top: 50%;
+    }
+  }
+  @media (max-width: 640px) {
+    :global(.edition-3 .brand) {
+      font-size: 1.1rem;
+    }
+    h1 {
+      font-size: 3.65rem;
+    }
+    h1:lang(ko) {
+      font-size: 3.2rem;
+    }
+    h1:lang(ko) i {
+      font-size: 1.4rem;
+    }
+    .headline a {
+      display: inline-flex;
+      margin: 0 0 0 8px;
+      vertical-align: middle;
+    }
+    .folio span + span {
+      display: none;
+    }
+    .folio {
+      font-size: 11px;
+    }
+    .spread {
+      display: flex;
+      flex-direction: column;
+      padding-top: 13px;
+    }
+    .contents {
+      order: 2;
+      display: grid;
+      gap: 0;
+    }
+    .contents a {
+      font-size: 1rem;
+    }
+    .contents a svg {
+      display: block;
+    }
+    article {
+      display: block;
+    }
+    .photograph {
+      height: auto;
+      aspect-ratio: 1.28;
+    }
+    .info {
+      padding: 16px 0 0;
+    }
+    .info h2 {
+      max-width: 65%;
+      margin: 8px 0;
+      font-size: 1.65rem;
+    }
+    .info a {
+      margin-top: 8px;
+      min-height: 40px;
+    }
+    .turn {
+      bottom: auto;
+      top: 0;
+      right: 0;
+      left: auto;
+      transform: translateY(calc(100cqi / 1.28 + 16px));
+    }
+    .print {
+      container-type: inline-size;
+    }
+    .turn button {
+      width: 46px;
+      height: 46px;
+    }
+    .turn svg {
+      width: 23px;
+    }
+  }
+  @media (max-width: 410px) {
+    h1 {
+      font-size: 3.08rem;
+    }
+    .info h2 {
+      font-size: 1.43rem;
+    }
+  }
+  @media (max-width: 350px) {
+    h1 {
+      font-size: 2.65rem;
+    }
+    h1:lang(ko) {
+      font-size: 2.5rem;
+    }
+  }
+</style>

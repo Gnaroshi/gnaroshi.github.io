@@ -1,0 +1,450 @@
+---
+import { ArrowUpRight, RotateCcw, ArrowDownToLine, ArrowUpFromLine } from "lucide-react";
+import type { Portfolio } from "../data";
+interface Props {
+  p: Portfolio;
+}
+const {
+  p: { ko, apps, copy, name, site },
+} = Astro.props;
+const picks = [apps[1], apps[0], apps[3], apps[2]];
+---
+
+<div class="bench" data-bench>
+  <div class="floor"></div>
+  <div class="intro">
+    <small>
+      <i></i>
+      {copy.institution} / {copy.lab}
+    </small>
+    <h1>
+      {ko ? copy.name : name.split(" ")[0]}
+      <br />
+      {ko ? (
+        <em>{name}</em>
+      ) : (
+        <span>
+          {name.split(" ")[1]}
+          <b>.</b>
+        </span>
+      )}
+    </h1>
+    <p>{copy.home}</p>
+    <a class="bio" href={site + "about/"}>
+      {copy.about}
+      <ArrowUpRight size={19} />
+    </a>
+  </div>
+  <div class="cell">
+    <div class="machine" data-machine data-icons={JSON.stringify(picks.map((item) => item.icon))}>
+      <img class="flat" src={picks[0].icon} alt="" width="128" height="128" />
+    </div>
+    <div class="manipulate" hidden>
+      <button data-turn aria-label={ko ? "시점 초기화" : "Reset view"} title={ko ? "시점 초기화" : "Reset view"}>
+        <RotateCcw size={19} />
+      </button>
+      <button data-lift>
+        <span>
+          <ArrowDownToLine size={18} />
+          {ko ? "내리기" : "Place"}
+        </span>
+        <span hidden>
+          <ArrowUpFromLine size={18} />
+          {ko ? "들기" : "Lift"}
+        </span>
+      </button>
+    </div>
+  </div>
+  <div class="conveyor">
+    <div class="tabs">
+      {picks.map((app, i) => (
+        <a data-pick href={app.href} aria-label={app.title}>
+          <img src={app.icon} alt="" width="42" height="42" />
+          <span>0{i + 1}</span>
+        </a>
+      ))}
+    </div>
+    <div aria-live="polite">
+      {picks.map((app, i) => (
+        <section hidden={i > 0}>
+          <div>
+            <h2>{app.title}</h2>
+            <p>{app.summary}</p>
+          </div>
+          <a href={app.href} aria-label={app.title}>
+            <ArrowUpRight size={29} />
+          </a>
+        </section>
+      ))}
+    </div>
+  </div>
+</div>
+<script>
+  const bench = document.querySelector<HTMLElement>("[data-bench]");
+  if (bench) {
+    const picks = Array.from(bench.querySelectorAll<HTMLAnchorElement>("[data-pick]"));
+    const machine = bench.querySelector<HTMLElement>("[data-machine]")!;
+    const flat = machine.querySelector("img")!;
+    let i = 0;
+    const model = import("../motion/robot").then(({ robot }) => robot(machine)).catch(() => null);
+    machine.addEventListener("pick-block", (event) => picks[(event as CustomEvent<number>).detail].click());
+    picks.forEach((pick, index) => {
+      pick.setAttribute("role", "button");
+      pick.setAttribute("aria-pressed", String(index === 0));
+      pick.onkeydown = (e) => {
+        if (e.key === " ") {
+          e.preventDefault();
+          pick.click();
+        }
+      };
+      pick.onclick = (e) => {
+        e.preventDefault();
+        i = index;
+        picks.forEach((node, j) => node.setAttribute("aria-pressed", String(j === i)));
+        bench.querySelectorAll("section").forEach((node, j) => (node.hidden = j !== i));
+        flat.src = pick.querySelector("img")!.src;
+        model.then((r) => r?.pick(i));
+      };
+    });
+  }
+</script>
+<style>
+  :global(.edition-1) {
+    background: #f3f4ef;
+    color: #1b201f;
+  }
+  :global(.edition-1 .bar) {
+    border-bottom: 1px solid #c9cec8;
+    background: #f3f4ef;
+  }
+  .bench {
+    position: relative;
+    isolation: isolate;
+    min-height: calc(100svh - var(--bar));
+    display: grid;
+    grid-template-columns: 35% 65%;
+    grid-template-rows: 1fr auto;
+    padding-inline: var(--edge);
+    overflow: clip;
+  }
+  .floor {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background-image: radial-gradient(#a4a79c 0.8px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: linear-gradient(100deg, transparent 8%, #000 80%);
+  }
+  .intro {
+    align-self: center;
+    position: relative;
+    z-index: 1;
+    padding: 40px 0;
+    pointer-events: none;
+  }
+  .intro small {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font: 13px var(--mono);
+    text-transform: uppercase;
+  }
+  i {
+    background: #f34c13;
+    width: 11px;
+    height: 11px;
+    transform: rotate(45deg);
+  }
+  h1 {
+    font-size: 8rem;
+    line-height: 0.91;
+    margin: 26px 0 24px;
+    font-weight: 700;
+  }
+  h1 em {
+    font-size: 2.8rem;
+    font-style: normal;
+    color: #435254;
+    line-height: 1.3;
+    display: block;
+    margin-top: 12px;
+  }
+  h1 b {
+    color: #f34c13;
+  }
+  .intro p {
+    max-width: 22em;
+    line-height: 1.48;
+    font-size: 1.18rem;
+  }
+  .bio,
+  .manipulate,
+  .manipulate button,
+  .manipulate span,
+  .conveyor,
+  .tabs,
+  .tabs a,
+  section,
+  section a {
+    display: flex;
+    align-items: center;
+  }
+  .bio {
+    width: fit-content;
+    gap: 14px;
+    background: #18201e;
+    color: white;
+    border-radius: 40px;
+    padding: 13px 19px;
+    margin-top: 27px;
+    font-weight: 650;
+    pointer-events: auto;
+  }
+  .bio:hover,
+  section a:hover {
+    background: #fc6524;
+    color: #141817;
+  }
+  .cell {
+    min-height: 570px;
+    position: relative;
+  }
+  .machine {
+    position: absolute;
+    inset: 0 -8% 0 -7%;
+    touch-action: pan-y;
+    cursor: grab;
+  }
+  .machine:active {
+    cursor: grabbing;
+  }
+  .machine :global(canvas) {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+  }
+  .flat {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 32%;
+    height: auto;
+    transform: translate(-50%, -50%) rotate(12deg);
+    image-rendering: pixelated;
+  }
+  .manipulate {
+    position: absolute;
+    top: 5%;
+    right: 0;
+    gap: 8px;
+  }
+  .manipulate button {
+    background: #fff;
+    border: 1px solid #bcc5bd;
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+    border-radius: 30px;
+  }
+  .manipulate span {
+    padding-inline: 14px;
+    gap: 8px;
+    font-weight: 600;
+  }
+  .manipulate button:hover {
+    border-color: #18201e;
+  }
+  .conveyor {
+    align-self: end;
+    grid-column: 1/-1;
+    border-block: 1px solid #bcc5bd;
+    margin: 0 0 28px;
+    gap: 4%;
+    padding-block: 18px;
+  }
+  .conveyor > div:last-child {
+    flex: 1;
+  }
+  .tabs {
+    gap: 8px;
+  }
+  .tabs a {
+    cursor: pointer;
+    gap: 12px;
+    font: 13px var(--mono);
+    padding: 12px 15px;
+    border: 1px solid #b6bbb6;
+    border-radius: 6px;
+    background: #ffffffa8;
+  }
+  .tabs a[aria-pressed="true"] {
+    background: #ff7133;
+    color: #111714;
+    border-color: #24241d;
+    box-shadow: 0 3px #24241d;
+    transform: translateY(-2px);
+  }
+  .tabs a:hover {
+    border-color: #141817;
+  }
+  section {
+    gap: 18px;
+    justify-content: space-between;
+  }
+  section h2 {
+    font-size: 1.5rem;
+  }
+  section p {
+    line-height: 1.45;
+    color: #46504e;
+  }
+  section a {
+    width: 56px;
+    height: 56px;
+    flex: none;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid;
+    transition: background 0.2s;
+  }
+  @media (min-width: 1151px) and (max-width: 1310px) {
+    h1 {
+      font-size: 7rem;
+    }
+  }
+  @media (max-width: 1150px) {
+    h1 {
+      font-size: 6.5rem;
+    }
+    .tabs a {
+      padding: 10px;
+      gap: 6px;
+    }
+    .cell {
+      min-height: 480px;
+    }
+    .intro p {
+      font-size: 1.07rem;
+    }
+  }
+  @media (max-width: 920px) {
+    h1 {
+      font-size: 5rem;
+    }
+    .tabs span {
+      display: none;
+    }
+    .cell {
+      min-height: 420px;
+    }
+    .intro small {
+      font-size: 10px;
+    }
+  }
+  @media (max-width: 740px), (max-width: 1024px) and (orientation: portrait) {
+    .bench {
+      display: flex;
+      flex-direction: column;
+    }
+    .intro {
+      width: 100%;
+      padding: 24px 0 0;
+    }
+    .intro small {
+      font-size: 11px;
+    }
+    h1 {
+      font-size: 3.8rem;
+      margin: 12px 0;
+    }
+    h1 br {
+      display: none;
+    }
+    h1 span::before {
+      content: " ";
+    }
+    h1 em {
+      display: inline;
+      font-size: 1.25rem;
+      margin-left: 10px;
+    }
+    .intro p {
+      font-size: 1rem;
+      padding-right: 0;
+      max-width: 28rem;
+    }
+    .bio {
+      padding: 0;
+      background: none;
+      color: #181f1d;
+      font-size: 0.92rem;
+      margin-top: 4px;
+      gap: 4px;
+      min-height: 38px;
+    }
+    .cell {
+      min-height: 306px;
+      aspect-ratio: 1.18;
+      width: 100%;
+      max-height: 590px;
+      flex: 1;
+    }
+    .machine {
+      inset: -4% -10% 12%;
+    }
+    .manipulate {
+      right: 0;
+      top: auto;
+      bottom: 12px;
+    }
+    .manipulate button {
+      min-height: 40px;
+      min-width: 40px;
+      font-size: 0.82rem;
+    }
+    .conveyor {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 16px;
+      width: 100%;
+      margin: 0 0 16px;
+      padding-block: 14px;
+    }
+    .tabs {
+      justify-content: space-between;
+    }
+    .tabs a {
+      flex: 1;
+      justify-content: center;
+      padding: 8px 4px;
+    }
+    .tabs img {
+      width: 32px;
+      height: 32px;
+    }
+    section {
+      min-height: 82px;
+    }
+    section h2 {
+      font-size: 1.25rem;
+    }
+    section p {
+      font-size: 0.9rem;
+    }
+    section a {
+      width: 44px;
+      height: 44px;
+    }
+  }
+  @media (max-width: 415px) {
+    h1 {
+      font-size: 3.1rem;
+    }
+  }
+  @media (max-width: 365px) {
+    h1 {
+      font-size: 2.6rem;
+    }
+  }
+</style>

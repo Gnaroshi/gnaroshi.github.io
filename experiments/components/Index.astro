@@ -1,0 +1,137 @@
+---
+import { ArrowUpRight } from "lucide-react";
+import { editions, editionUrl, root, type Portfolio } from "../data";
+interface Props {
+  p: Portfolio;
+}
+const {
+  p: { ko },
+} = Astro.props;
+const descriptions = ko
+  ? ["로봇 팔과 컨베이어", "수원의 픽셀 데스크톱", "활자와 잉크", "입자로 그린 아이콘", "여섯 개의 앱 키"]
+  : [
+      "Robot workbench",
+      "A pixel desktop at dusk",
+      "A software magazine",
+      "Particle portraits",
+      "A tactile control deck",
+    ];
+---
+
+<div class="catalog">
+  <h1>
+    {ko ? "홈페이지 시안" : "Home studies"} <sup>05</sup>
+  </h1>
+  <ol>
+    {editions.map((label, i) => (
+      <li>
+        <a href={editionUrl(i + 1, ko)}>
+          <figure>
+            <img
+              src={root + "covers/" + (i + 1) + ".webp"}
+              width="1000"
+              height="680"
+              alt=""
+              loading={i < 2 ? "eager" : "lazy"}
+            />
+          </figure>
+          <div>
+            <span>0{i + 1}</span>
+            <h2>{label}</h2>
+            <ArrowUpRight size={25} />
+          </div>
+          <p>{descriptions[i]}</p>
+        </a>
+      </li>
+    ))}
+  </ol>
+</div>
+<style>
+  :global(.edition-0) {
+    background: #f3f4f0;
+    color: #172021;
+  }
+  .catalog {
+    padding: 28px var(--edge) 54px;
+  }
+  h1 {
+    font:
+      700 4rem/1.1 Space,
+      sans-serif;
+    margin-bottom: 34px;
+  }
+  sup {
+    font: 16px var(--mono);
+    vertical-align: top;
+  }
+  ol {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 36px 24px;
+  }
+  li {
+    grid-column: span 2;
+  }
+  li:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+  figure {
+    overflow: hidden;
+    outline: 1px solid #0002;
+    background: #dbddd9;
+  }
+  img {
+    width: 100%;
+    height: auto;
+    transition: transform 0.5s;
+  }
+  a:hover img {
+    transform: scale(1.04);
+  }
+  a {
+    display: block;
+  }
+  a > div {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 14px;
+  }
+  span {
+    font: 14px var(--mono);
+  }
+  h2 {
+    font-size: 1.6rem;
+  }
+  svg {
+    margin-left: auto;
+  }
+  p {
+    margin: 3px 0 0 31px;
+    color: #4a5657;
+  }
+  @media (max-width: 960px) {
+    li {
+      grid-column: span 3;
+    }
+    h2 {
+      font-size: 1.32rem;
+    }
+  }
+  @media (max-width: 640px) {
+    ol {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 22px;
+    }
+    .catalog {
+      padding-top: 16px;
+    }
+  }
+</style>

@@ -7,6 +7,9 @@
     "node": ">=24 <25"
   },
   "scripts": {
+    "studies:build": "astro build --config experiments/astro.config.mjs && node experiments/package.mjs",
+    "studies:preview": "node experiments/preview.mjs",
+    "studies:check": "node experiments/check.mjs",
     "dev": "npm run content:check && ASTRO_TELEMETRY_DISABLED=1 astro dev --force",
     "build": "npm run content:check && ASTRO_TELEMETRY_DISABLED=1 astro build --force && node scripts/prune-sitemap.mjs && node scripts/finalize-travel-pages.mjs",
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
@@ -62,6 +65,11 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.9",
     "@axe-core/playwright": "^4.12.1",
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/silkscreen": "^5.3.1",
     "@playwright/test": "^1.61.1",
     "@types/three": "^0.186.0",
     "linkedom": "^0.18.13",
