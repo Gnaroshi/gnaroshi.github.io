@@ -43,7 +43,10 @@ test("custom 404 renders useful navigation", async ({ page }) => {
   const recovery = page.getByRole("region", { name: "Useful links" });
   await expect(recovery.getByRole("link", { name: "Home" })).toBeVisible();
   await expect(recovery.getByRole("link", { name: "Projects" })).toBeVisible();
-  await expect(recovery.getByRole("link", { name: "Papers" })).toBeVisible();
+  const research = recovery.getByRole("link", { name: "Research" });
+  await expect(research).toBeVisible();
+  await expect(research).toHaveAttribute("href", "/research/");
+  await expect(recovery.locator('a[href="/papers/"]')).toHaveCount(0);
 });
 
 test("main routes do not overflow at 390px", async ({ page }) => {

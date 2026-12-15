@@ -137,6 +137,9 @@
   font-weight: 700;
 }
 
+.writing-page:has(.blog-search) { gap:var(--space-4); }
+.writing-page:has(.blog-search) .page-header { grid-template-columns:1fr auto; align-items:baseline; }
+
 .blog-search {
   display: grid;
   gap: var(--space-4);

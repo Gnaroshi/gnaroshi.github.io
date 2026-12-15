@@ -115,27 +115,27 @@ export const enCopy = {
   },
   researchAreas: {
     "practical-vla-systems": {
-      shortTitle: "Comparable VLA experiments",
-      question: "How can different VLA models be compared fairly?",
-      motivation: "Different repository structures make the same experiment hard to run across models.",
-      hypothesis: "A shared run structure with small, model-specific adapters.",
-      uncertainty: "The shared structure still needs to preserve details that affect correctness.",
+      shortTitle: "Comparing VLA models",
+      question: "Did the model change, or did the experiment?",
+      motivation: "Seer and SimVLA handle observations and actions differently. Running the same task in both repositories doesn’t guarantee a fair comparison.",
+      hypothesis: "I keep the task and run settings together. Each model gets its own adapter for inputs and actions.",
+      uncertainty: "Which settings can I share without changing what either model sees?",
       relatedLabels: ["gnaroshi_vla"]
     },
     "efficient-model-execution": {
-      shortTitle: "Efficient model execution",
-      question: "Can less computation preserve model behavior?",
-      motivation: "State reuse and approximations need checks for changed behavior.",
-      hypothesis: "Measure explicit reuse and update paths across experiments.",
-      uncertainty: "The useful boundary may change with the model, observation history, and action decoder.",
+      shortTitle: "Reusing model state",
+      question: "When can a robot skip a computation?",
+      motivation: "Two frames can look almost identical just as the gripper makes contact. That small change might matter for the next action.",
+      hypothesis: "I want to compare actions step by step, recording when the model reuses an earlier state and when it computes a new one.",
+      uncertainty: "How early can I spot a change in behavior if I’m only looking at the final success rate?",
       relatedLabels: ["Experiment setup"]
     },
     "human-ai-research-tools": {
-      shortTitle: "Research judgment with AI",
-      question: "Where should AI help and human judgment remain?",
-      motivation: "Generated summaries can hide uncertainty as easily as they save time.",
-      hypothesis: "Tools for organizing notes, finding questions, and revisiting—not deciding what is true.",
-      uncertainty: "The right amount of structure will only become clear through repeated use.",
+      shortTitle: "Reading with AI",
+      question: "Could I defend this summary without the AI?",
+      motivation: "A fluent summary can make a claim sound obvious even when I couldn’t point to the experiment behind it.",
+      hypothesis: "I use the note to keep track of questions. For each claim, I want to find the figure or table that would answer one.",
+      uncertainty: "Which questions still make sense when I come back to the paper a week later?",
       relatedLabels: ["Blog", "Reading"]
     }
   },
@@ -428,17 +428,17 @@ export const enCopy = {
   },
   now: {
     currentlyReading: [
-      "How Seer and SimVLA expose model inputs, state, and action outputs differently.",
-      "Ways to reuse model state while keeping approximation and evaluation boundaries clear."
+      "How Seer and SimVLA turn an observation into an action.",
+      "Which model states can carry over to the next frame."
     ],
     currentlyBuilding: [
-      "A shared experiment layout for running VLA models with separate model, method, environment, and result settings.",
-      "Run manifests and environment snapshots that make experiment context easier to revisit."
+      "A way to run the same task with different VLA models.",
+      "A record of the code and environment behind each run."
     ],
     currentQuestions: [
-      "Which parts of a VLA experiment can be shared across models?",
-      "Which representations can be reused without changing behavior in ways I cannot see?",
-      "How much context is enough to understand an old experiment later?"
+      "What can two models share without changing the experiment?",
+      "How do I tell when reusing a state changes the robot’s next move?",
+      "What will I need to know when I open this run six months from now?"
     ]
   },
   skillGroups: [

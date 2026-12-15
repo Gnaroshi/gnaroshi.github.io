@@ -3,8 +3,25 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import ExternalLink from "../components/common/ExternalLink.astro";
 import { profile } from "../data/profile";
 import type { Locale } from "../i18n/types";
-import { translate } from "../i18n/utils";
+import { academicProfile } from "../data/facts/academicProfile";
+import { academicCopy } from "../data/locales/academicProfile";
+import { getLocalePath, translate } from "../i18n/utils";
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 ---
-<BaseLayout locale={locale} title={translate(locale, "links.title")} description={translate(locale, "links.body")}><header class="page-header"><p class="eyebrow">{translate(locale, "links.eyebrow")}</p><h1>{translate(locale, "links.title")}</h1><p class="lede">{translate(locale, "links.body")}</p></header><section class="section"><div class="link-row"><ExternalLink href={profile.links.github}>GitHub</ExternalLink>{profile.links.email && <ExternalLink href={`mailto:${profile.links.email}`}>Email</ExternalLink>}{profile.links.scholar && <ExternalLink href={profile.links.scholar}>Google Scholar</ExternalLink>}{profile.links.cv && <ExternalLink href={profile.links.cv}>CV</ExternalLink>}</div></section></BaseLayout>
+<BaseLayout locale={locale} title={translate(locale, "links.title")} description={translate(locale, "links.body")}>
+  <header class="page-header"><h1>{translate(locale, "links.title")}</h1></header>
+  <ul class="profile-links">
+    <li><ExternalLink href={profile.links.github}>GitHub · @{profile.publicAlias}</ExternalLink></li>
+    <li><a href={getLocalePath(locale, "/about/") + "#publications"}>{academicCopy[locale].publications}</a></li>
+    <li><ExternalLink href={academicProfile.labUrl}>{academicCopy[locale].lab}</ExternalLink></li>
+    {profile.links.email && <li><ExternalLink href={`mailto:${profile.links.email}`}>{profile.links.email}</ExternalLink></li>}
+    {profile.links.scholar && <li><ExternalLink href={profile.links.scholar}>Google Scholar</ExternalLink></li>}
+    {profile.links.cv && <li><ExternalLink href={profile.links.cv}>CV</ExternalLink></li>}
+  </ul>
+</BaseLayout>
+
+<style>
+  .profile-links { list-style:none; padding:0; margin:0; font-size:var(--text-lg); }
+  .profile-links li { padding-block:var(--space-4); border-top:1px solid var(--color-border); }
+</style>
