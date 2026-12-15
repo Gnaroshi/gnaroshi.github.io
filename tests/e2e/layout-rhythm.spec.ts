@@ -105,3 +105,15 @@ test("workflow motion traces the selected public path without moving content", a
   const after = await fallback.boundingBox();
   expect(after!.height).toBeCloseTo(before!.height, 0);
 });
+
+test("the project index exposes every destination without sideways scrolling", async ({page}) => {
+  for (const prefix of ["", "/ko"]) {
+    await page.goto(`${prefix}/projects/`);
+    const links = page.locator(".projects-overview ol");
+    await expect(links.getByRole("link")).toHaveCount(3);
+    for (const width of [320, 360, 390, 420, 421]) {
+      await page.setViewportSize({width,height:844});
+      expect(await links.evaluate(list => list.scrollWidth - list.clientWidth)).toBeLessThanOrEqual(1);
+    }
+  }
+});

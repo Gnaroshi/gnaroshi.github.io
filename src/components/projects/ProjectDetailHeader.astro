@@ -1,19 +1,15 @@
 ---
 import { platformLabels } from "../../data/facts/techCatalog";
 import type { ProjectFact } from "../../data/facts/projects";
-import { getProjectUi } from "../../data/projectUi";
 import type { ProjectStory } from "../../data/projectStories";
 import { productStatusLabels } from "../../data/projectStories";
 import type { Locale } from "../../i18n/types";
-import { getLocalePath } from "../../i18n/utils";
 import ApplicationRoleIcon from "./ApplicationRoleIcon.astro";
 import ProjectKindLabel from "./ProjectKindLabel.astro";
 interface Props { project: ProjectFact; story: ProjectStory; locale: Locale }
 const { project, story, locale } = Astro.props;
-const labels = getProjectUi(locale);
 ---
 <header class="project-hero" data-project-id={project.id}>
-  <a class="back-link" href={getLocalePath(locale,"/projects/")}>← {labels.back}</a>
   <div class="project-hero__identity">
     {project.kind === "application" && <ApplicationRoleIcon role={project.applicationGroup} projectId={project.id} label={`${story.title} ${locale === "ko" ? "애플리케이션 역할" : "application role"}`} size="large"/>}
     <div><ProjectKindLabel project={project} locale={locale} size="large" /><h1>{story.title}</h1></div>

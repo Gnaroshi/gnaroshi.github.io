@@ -101,7 +101,7 @@ test("a slow or failed screenshot keeps the displayed frame and its original lin
   const choices = panel.getByRole("group", { name: "Demo screens" });
   const original = panel.locator("[data-work-original]");
   const image = panel.locator("[data-work-frame]:visible img");
-  const change = choices.getByRole("button", { name: "Preview the handoff" });
+  const change = choices.getByRole("button", { name: "PaperFlow preview" });
   expect((await choices.boundingBox())!.y).toBeLessThan((await image.boundingBox())!.y);
 
   try {
