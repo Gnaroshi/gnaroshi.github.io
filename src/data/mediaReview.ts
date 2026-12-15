@@ -56,14 +56,11 @@ export const mediaReviewCandidates: MediaReviewCandidate[] = [
 ];
 
 export const approvedMediaCandidateIds = [
-  "home-hero-c",
   "research-vla-b",
   "efficient-execution-en",
   "efficient-execution-ko",
   "research-workflow-en",
-  "research-workflow-ko",
-  "project-gnaroshi-vla",
-  "project-gnaroshi-dev"
+  "research-workflow-ko"
 ] as const;
 
 export function totalSemanticScore(score: SemanticScore) {

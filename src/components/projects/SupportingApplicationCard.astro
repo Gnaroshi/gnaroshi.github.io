@@ -12,19 +12,15 @@ interface Props {
   story: ProjectStory;
   locale: Locale;
   href: string;
-  groupLabel: string;
   stackLabel: string;
-  platformsLabel: string;
 }
 
-const { project, story, locale, href, groupLabel, stackLabel, platformsLabel } = Astro.props;
+const { project, story, locale, href, stackLabel } = Astro.props;
 ---
 
 <article class="supporting-app" data-project-id={project.id} data-project-kind={project.kind} data-application-group={project.applicationGroup} data-motion-surface>
-  <p class="purpose-label" data-card-part="group">{groupLabel}</p>
   <ProjectCardHeader project={project} locale={locale} title={story.title} href={href} />
-  <p class="project-meta" data-card-part="meta">{productStatusLabels[locale][project.productStatus]}</p>
+  <p class="project-meta" data-card-part="meta">{productStatusLabels[locale][project.productStatus]} · {project.platforms.map((id) => platformLabels[id][locale]).join(" · ")}</p>
   <p data-card-part="summary" data-card-summary>{story.cardSummary}</p>
-  <p class="platform-list" data-card-part="platforms"><span>{platformsLabel}</span> {project.platforms.map((id) => platformLabels[id][locale]).join(" · ")}</p>
   <TechStackStrip ids={project.techStack} max={3} label={stackLabel} />
 </article>

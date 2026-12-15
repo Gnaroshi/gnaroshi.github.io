@@ -7,8 +7,6 @@ import HeadingPermalinks from "../components/projects/HeadingPermalinks.astro";
 import ApplicationProjectDetail from "../components/projects/ApplicationProjectDetail.astro";
 import InfrastructureProjectDetail from "../components/projects/InfrastructureProjectDetail.astro";
 import ResearchProjectDetail from "../components/projects/ResearchProjectDetail.astro";
-import { getProjectMedia } from "../data/approvedMedia";
-import { getApprovedProjectShowcase } from "../data/approvedProjectShowcases";
 import { techCatalog } from "../data/facts/techCatalog";
 import { projectFacts } from "../data/facts/projects";
 import { getLocalizedData } from "../data/locales";
@@ -32,10 +30,6 @@ const relatedKeys = new Set(localizedProject.relatedWriting);
 const related = posts.filter((post) => relatedKeys.has(post.data.translationKey));
 const canonicalPath = getLocalePath(locale, `/projects/${project.slug}/`);
 const repositoryUrl = project.links.find((link) => link.id === "repository")?.href;
-const applicationMedia = project.kind === "application" ? getApprovedProjectShowcase(project.primaryShowcaseId) : undefined;
-const selectedMedia = project.kind !== "application" ? getProjectMedia(project.id) : undefined;
-if (project.kind === "application" && !applicationMedia) throw new Error(`${project.id}: approved application media is missing`);
-if (project.kind !== "application" && !selectedMedia) throw new Error(`${project.id}: selected-project evidence is missing`);
 ---
 
 <BaseLayout locale={locale} title={story.title} description={story.heroSummary} canonical={canonicalPath} type="article" width="wide" modifiedTime={project.updatedAt} articleTags={[...project.tags]} pageProgress>
@@ -47,9 +41,9 @@ if (project.kind !== "application" && !selectedMedia) throw new Error(`${project
       ...(repositoryUrl ? {codeRepository:repositoryUrl,programmingLanguage:project.techStack.map((id) => techCatalog[id].label)} : {})
     }}/>
 
-    {project.kind === "application" && applicationMedia && <ApplicationProjectDetail project={project} story={story} locale={locale} media={applicationMedia} hasPublicRepository={Boolean(repositoryUrl)}/>}
-    {project.kind === "research" && selectedMedia && <ResearchProjectDetail project={project} story={story} locale={locale} media={selectedMedia}/>}
-    {project.kind === "infrastructure" && selectedMedia && <InfrastructureProjectDetail project={project} story={story} locale={locale} media={selectedMedia}/>}
+    {project.kind === "application" && <ApplicationProjectDetail project={project} story={story} locale={locale} hasPublicRepository={Boolean(repositoryUrl)}/>}
+    {project.kind === "research" && <ResearchProjectDetail project={project} story={story} locale={locale}/>}
+    {project.kind === "infrastructure" && <InfrastructureProjectDetail project={project} story={story} locale={locale}/>}
 
     {related.length > 0 && <section class="prose-section"><h2 id="related-writing">{translate(locale,"projects.relatedWriting")}</h2><ul>{related.map((post) => <li><a href={getBlogPostHref(post)}>{post.data.title}</a></li>)}</ul></section>}
     {project.links.length > 0 && <footer class="project-links" aria-label={labels.links}>{project.links.map((link) => <ExternalLink href={link.href}>{story.linkLabels[link.id] ?? link.id}</ExternalLink>)}</footer>}

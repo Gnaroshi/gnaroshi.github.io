@@ -5,23 +5,40 @@ import { getProjectShowcases } from "../../data/approvedProjectShowcases";
 import type { ApplicationProjectFacts } from "../../data/facts/projects";
 import type { ProjectStory } from "../../data/projectStories";
 import type { Locale } from "../../i18n/types";
-interface Props { project:ApplicationProjectFacts; story:ProjectStory; locale:Locale; lead:boolean }
-const { project,story,locale,lead }=Astro.props;
-const entries=getProjectShowcases(project.id).filter(asset=>project.scenario.mediaIds.includes(asset.id)).map(asset=>({asset,step:story.scenario.steps.find(step=>step.id===asset.stepId)!}));
-const initial=Math.max(0,entries.findIndex(entry=>entry.asset.id===project.primaryShowcaseId));
+interface Props { project:ApplicationProjectFacts; story:ProjectStory; locale:Locale; detail?:boolean }
+const { project,story,locale,detail = false }=Astro.props;
+const captures = getProjectShowcases(project.id).filter(asset => project.scenario.mediaIds.includes(asset.id));
+const entries = story.scenario.steps.flatMap(step => {
+  const asset = captures.find(item => item.stepId === step.id);
+  return asset ? [{asset, step}] : [];
+});
+const initial = entries.findIndex(entry => entry.asset.id === project.primaryShowcaseId);
+if (initial < 0) throw new Error(`Missing approved primary screen for ${project.id}`);
 const labels=locale==="ko"?{steps:"시연 화면",previous:"이전 화면",next:"다음 화면",enlarge:"화면 크게 보기",loading:"화면 불러오는 중",error:"화면을 불러오지 못했습니다. 다시 선택해 주세요."}:{steps:"Demo screens",previous:"Previous screen",next:"Next screen",enlarge:"Enlarge screen",loading:"Loading screen",error:"This screen could not load. Select it again to retry."};
 const original=(asset:typeof entries[number]["asset"])=>`/media/approved/${asset.id}-${asset.widths.at(-1)}.webp`;
-const sizes=lead?"(min-width:1100px) 42vw, 100vw":"(min-width:1100px) 38vw, 100vw";
+const sizes = detail ? "(min-width:900px) 690px, 100vw" : "(min-width:1100px) 360px, 100vw";
 ---
-<figure class="featured-app__figure walkthrough" data-walkthrough data-step={initial} data-initial={initial} data-walkthrough-labels={JSON.stringify(labels)}>
-  <div class="walkthrough__steps" hidden data-walkthrough-steps role="group" aria-label={`${story.title}: ${labels.steps}`}>
-    {entries.map(({step},index)=><button type="button" data-walkthrough-select={index} aria-pressed={index===initial}><span aria-hidden="true">{index+1}</span>{step.title}</button>)}
-  </div>
+<figure class:list={["walkthrough",detail ? "walkthrough--detail" : "featured-app__figure"]} data-capture-app={project.id} data-walkthrough data-step={initial} data-initial={initial} data-walkthrough-labels={JSON.stringify(labels)}>
+  {detail && <ol class="walkthrough__steps" aria-label={labels.steps}>
+    {story.scenario.steps.map((step,i) => {
+      const index = entries.findIndex(entry => entry.step.id === step.id);
+      const descriptionId = `${project.id}-step-${i}`;
+      return <li>
+        <span aria-hidden="true">{i+1}</span>
+        <div>
+          {index < 0 ? <strong>{step.title}</strong> :
+            <button type="button" disabled data-walkthrough-select={index} aria-pressed={index===initial} aria-describedby={descriptionId}>{step.title}</button>}
+          <p id={descriptionId}>{step.description}</p>
+        </div>
+      </li>;
+    })}
+  </ol>}
   <div class="walkthrough__screens" data-card-part="media">
-    {entries.map(({asset},index)=><div class="featured-app__media walkthrough__screen" data-walkthrough-screen={index} data-active={index===initial} data-walkthrough-alt={asset.alt[locale]} data-walkthrough-original={original(asset)} aria-hidden={index!==initial?"true":undefined} inert={index!==initial} style={`--source-media-ratio:${asset.width}/${asset.height}`}>
+    {entries.map(({asset},index)=><div class="walkthrough__screen" data-walkthrough-screen={index} data-active={index===initial} data-walkthrough-alt={asset.alt[locale]} data-walkthrough-original={original(asset)} aria-hidden={index!==initial?"true":undefined} inert={index!==initial}>
       {index===initial?<ResponsiveImage asset={asset} locale={locale} sizes={sizes} fit="contain"/>:<template data-walkthrough-template><ResponsiveImage asset={{...asset,alt:{en:"",ko:""}}} locale={locale} loading="eager" sizes={sizes} fit="contain"/></template>}
     </div>)}
   </div>
+  <noscript><a href={original(entries[initial]!.asset)}>{labels.enlarge}</a></noscript>
   <div class="walkthrough__controls" hidden data-walkthrough-controls>
     <button type="button" data-walkthrough-previous aria-label={labels.previous} title={labels.previous}><ArrowLeft size={18} aria-hidden="true"/></button>
     <label><span class="sr-only">{`${story.title}: ${labels.steps}`}</span><input type="range" min="0" max={entries.length-1} value={initial} step="1" data-walkthrough-range/><output data-walkthrough-counter>{initial+1} / {entries.length}</output></label>
@@ -31,7 +48,7 @@ const sizes=lead?"(min-width:1100px) 42vw, 100vw":"(min-width:1100px) 38vw, 100v
   <p class="walkthrough__feedback" role="status" hidden data-walkthrough-feedback></p>
   <figcaption class="walkthrough__notes" aria-live="polite" aria-atomic="true">
     {entries.map(({asset,step},index)=><div class="walkthrough__note" data-walkthrough-note={index} data-active={index===initial} aria-hidden={index!==initial?"true":undefined} inert={index!==initial}>
-      <p class="walkthrough__step-title" data-walkthrough-title><strong>{step.title}</strong></p><p>{step.description}</p><p class="walkthrough__caption">{asset.demoDisclosure[locale]}</p>
+      <p class="walkthrough__step-title" data-walkthrough-title><strong>{step.title}</strong></p><p class="walkthrough__caption">{detail ? asset.demoDisclosure[locale] : locale === "ko" ? "데모 데이터" : "Demo data"}</p>
     </div>)}
   </figcaption>
 </figure>
@@ -40,31 +57,53 @@ const sizes=lead?"(min-width:1100px) 42vw, 100vw":"(min-width:1100px) 38vw, 100v
   for(const root of document.querySelectorAll<HTMLElement>("[data-walkthrough]"))mountWalkthrough(root);
 </script>
 <style>
-  .walkthrough { min-width:0; gap:var(--space-3); }
-  .walkthrough__steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); min-height:88px; gap:var(--space-2); }
-  .walkthrough__steps[hidden],.walkthrough__feedback[hidden] { display:none; }
-  .walkthrough__steps button { display:grid; grid-template-columns:20px minmax(0,1fr); gap:var(--space-2); text-align:start; align-content:start; align-items:start; padding:var(--space-2); border:0; border-bottom:3px solid var(--color-border); background:none; color:var(--color-text-secondary); font:inherit; font-size:var(--text-xs); line-height:1.5; }
-  .walkthrough__steps button[aria-pressed="true"] { border-color:var(--app-key,var(--color-accent)); background:var(--color-surface-muted); color:var(--color-text); }
-  .walkthrough__steps button span { display:grid; place-items:center; width:20px; height:20px; background:var(--color-surface-muted); font-family:var(--font-mono); }
+  .walkthrough { display:grid; min-width:0; gap:var(--space-2); margin:0; align-content:start; }
+  .walkthrough__steps { padding:0; margin:0; list-style:none; }
+  .walkthrough__steps li {
+    position:relative; display:grid; align-items:baseline; grid-template-columns:1.5rem minmax(0,1fr); gap:.5rem; text-align:start;
+    width:100%; padding:.75rem; border:0; border-inline-start:3px solid transparent;
+    background:none; color:var(--color-text-secondary); font:inherit; font-size:var(--text-sm);
+  }
+  .walkthrough__steps :is(button,strong) { display:block; color:var(--color-text); min-height:0; font:700 var(--text-base)/1.5 var(--font-sans); text-align:start; }
+  .walkthrough__steps button::after { position:absolute; inset:0; content:""; }
+  .walkthrough__steps li:has(:focus-visible) { outline:2px solid var(--color-focus); }
+  .walkthrough__steps li > span:first-child { font:600 var(--text-sm)/1.6 var(--font-mono); }
+  .walkthrough__steps li:has(button:enabled:hover) { background:var(--color-surface-muted); }
+  .walkthrough__steps li:has([aria-pressed="true"]) { border-color:var(--color-accent); background:var(--color-accent-soft); }
   .walkthrough__screens,.walkthrough__notes { display:grid; min-width:0; }
-  .walkthrough__screen { min-width:0; }
-  .walkthrough__screen :global(.responsive-media) { width:100%; height:100%; }
-  .walkthrough__notes { gap:var(--space-3); }
-  .walkthrough__note { display:grid; align-content:start; gap:var(--space-2); }
-  .walkthrough__step-title { margin:0; font-size:var(--text-base); color:var(--color-text); }
-  [data-enhanced] .walkthrough__step-title { display:none; }
-  .walkthrough__note > p { color:var(--color-text-secondary); font-size:var(--text-sm); line-height:1.6; }
-  .walkthrough__caption { color:var(--color-text-muted); font-size:var(--text-xs); line-height:1.5; }
-  .walkthrough__screen,.walkthrough__note { grid-area:1/1; }
+  .walkthrough__screens { overflow:hidden; aspect-ratio:1.92; border-radius:6px; border:1px solid var(--color-border-strong); background:var(--color-surface-muted); }
+  .walkthrough__screen,.walkthrough__note { min-width:0; min-height:0; grid-area:1/1; }
+  .walkthrough__screen { position:relative; }
+  .walkthrough__screen :global(.responsive-media) { position:absolute; inset:0; }
+  .walkthrough .walkthrough__screen :global(.responsive-media img) { display:block; height:auto; }
+  [data-capture-app="contentdeck"] .walkthrough__screens { aspect-ratio:1.6; }
+  [data-capture-app="codex-unlock-stale"] .walkthrough__screens { aspect-ratio:1120/760; }
+  .walkthrough__notes { font-size:var(--text-sm); color:var(--color-text-secondary); }
+  .walkthrough__note { display:flex; flex-wrap:wrap; justify-content:space-between; align-content:start; gap:0 var(--space-2); }
+  .walkthrough--detail [data-walkthrough-title] { display:none; }
+  .walkthrough__caption { font-size:var(--text-xs); color:var(--color-text-muted); }
   .walkthrough [data-active="false"] { visibility:hidden; pointer-events:none; }
-  .walkthrough__controls { display:grid; grid-template-columns:44px minmax(0,1fr) 44px 44px; gap:var(--space-2); align-items:center; }
-  .walkthrough__controls[hidden] { display:none; }
-  button,.walkthrough__open { display:grid; place-items:center; min-height:44px; padding:0; border:1px solid var(--color-border-strong); background:var(--color-surface); color:var(--color-text); cursor:pointer; }
-  button:disabled { opacity:.4; cursor:default; }
-  label { display:grid; grid-template-columns:minmax(0,1fr) 3.5em; align-items:center; gap:var(--space-3); }
+  .walkthrough__controls { display:grid; grid-template-columns:44px minmax(0,1fr) 44px 44px; gap:var(--space-1); align-items:center; }
+  .walkthrough__controls[hidden],.walkthrough__feedback[hidden] { display:none; }
+  button,.walkthrough__open { display:grid; place-items:center; min-height:44px; padding:0; border:0; background:none; color:var(--color-text); cursor:pointer; }
+  .walkthrough__controls button:enabled:hover,.walkthrough__open:hover { background:var(--color-accent-soft); color:var(--color-accent); }
+  .walkthrough__controls button:disabled { opacity:.4; cursor:default; }
+  label { display:grid; grid-template-columns:minmax(0,1fr) 3em; align-items:center; gap:var(--space-2); }
   input { width:100%; min-width:0; height:44px; accent-color:var(--color-accent); cursor:ew-resize; }
   input,button { scroll-margin-block:calc(var(--header-height) + var(--section-nav-height) + var(--space-2)) var(--space-4); }
   output { font-family:var(--font-mono); font-size:var(--text-xs); text-align:end; }
   .walkthrough__feedback { color:var(--color-text-secondary); font-size:var(--text-sm); }
-  @media(prefers-reduced-motion:no-preference) { [data-enhanced] .walkthrough__screen[data-active="true"] { animation:walkthrough-reveal 220ms ease-out; } @keyframes walkthrough-reveal { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } } }
+  @media(min-width:900px) {
+    .walkthrough--detail { grid-template-columns:minmax(17rem,1fr) minmax(0,1.85fr); column-gap:var(--space-5); }
+    .walkthrough__steps { grid-area:1/1/4/2; align-self:start; }
+    .walkthrough--detail > :not(ol) { grid-column:2; }
+  }
+  @media(max-width:899px) {
+    .walkthrough__steps { order:1; margin-top:var(--space-2); }
+    .walkthrough__steps li { padding:.5rem; }
+  }
+  @media(prefers-reduced-motion:no-preference) {
+    [data-enhanced] .walkthrough__screen[data-active="true"] { animation:walkthrough-reveal 220ms ease-out; }
+    @keyframes walkthrough-reveal { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
+  }
 </style>

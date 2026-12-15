@@ -50,7 +50,7 @@ test.describe("verified Gnaroshi applications", () => {
       const techItems=page.locator('[data-tech-stack="grid"] li');
       expect(await techItems.count()).toBeGreaterThanOrEqual(3);
       for(let index=0;index<await techItems.count();index+=1){await expect(techItems.nth(index).locator("svg")).toHaveAttribute("aria-label",/.+/);await expect(techItems.nth(index).locator("span")).not.toHaveText("");}
-      const disclosure=page.locator(".scenario figcaption span,.scenario__disclosure");
+      const disclosure=page.locator(".scenario .walkthrough__caption,.scenario__disclosure");
       expect(await disclosure.count()).toBeGreaterThan(0);
       for(let index=0;index<await disclosure.count();index+=1) await expect(disclosure.nth(index)).not.toHaveText("");
     });
@@ -60,27 +60,18 @@ test.describe("verified Gnaroshi applications", () => {
     for (const slug of selectedProjectSlugs) {
       test(`${localePrefix || "/en"} ${slug} shows complete evidence and project facts`, async ({ page }) => {
         await page.goto(`${localePrefix}/projects/${slug}/`);
-        await expect(page.locator(".primary-evidence picture img")).toHaveCount(1);
-        await expect(page.locator(".primary-evidence figcaption")).toHaveCount(1);
         await expect(page.locator(".at-a-glance")).toHaveCount(1);
         await expect(page.locator("[data-project-template] .split-section")).toHaveCount(3);
-
         for (const width of [1440, 360]) {
           await page.setViewportSize({ width, height: 900 });
-          await page.reload();
-          const geometry = await page.locator(".primary-evidence").evaluate((element) => {
-            const media = element.querySelector(".primary-evidence__frame")!.getBoundingClientRect();
-            const caption = element.querySelector("figcaption")!.getBoundingClientRect();
-            const figure = element.getBoundingClientRect();
-            return {
-              order: caption.top - media.bottom,
-              containment: figure.bottom - caption.bottom,
-              overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-            };
-          });
-          expect(geometry.order).toBeGreaterThanOrEqual(-1);
-          expect(geometry.containment).toBeGreaterThanOrEqual(-1);
-          expect(geometry.overflow).toBeLessThanOrEqual(1);
+          const evidence = page.locator("#project-evidence");
+          await expect(evidence).toBeVisible();
+          await expect(evidence.locator("picture")).toHaveCount(0);
+          if (slug === "gnaroshi-vla") {
+            await expect(evidence).toContainText("seer_libero");
+            await expect(evidence.getByRole("link")).toHaveAttribute("href", /tree\/5dfa260/);
+          } else await expect(evidence.locator("[data-system-explorer]")).toBeVisible();
+          expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
         }
       });
     }
@@ -88,40 +79,33 @@ test.describe("verified Gnaroshi applications", () => {
     for (const slug of applicationSlugs) {
       test(`${localePrefix || "/en"} ${slug} shows approved evidence and complete facts`, async ({ page }) => {
         await page.goto(`${localePrefix}/projects/${slug}/`);
-        await expect(page.locator(".primary-evidence picture img")).toHaveCount(1);
-        await expect(page.locator(".primary-evidence figcaption")).toHaveCount(1);
-        await expect(page.locator(".scenario picture img")).toHaveCount(2);
-        await expect(page.locator(".scenario figcaption")).toHaveCount(2);
-        const evidenceImages=page.locator(".primary-evidence img,.scenario img");
-        for(const image of await evidenceImages.all()){
-          await image.scrollIntoViewIfNeeded();
-          await expect.poll(()=>image.evaluate((node:HTMLImageElement)=>node.complete&&node.naturalWidth>0&&node.currentSrc!=="")).toBe(true);
+        const viewer = page.locator(".scenario [data-walkthrough]");
+        if (slug === "contentdeck") {
+          await expect(viewer).toBeHidden();
+          await page.locator(".playback-demo summary").click();
         }
-        const imageSources = await evidenceImages.evaluateAll((images) => images.map((image) => (image as HTMLImageElement).currentSrc));
-        expect(new Set(imageSources).size).toBe(imageSources.length);
-        for (const figure of await page.locator(".primary-evidence,.scenario figure").all()) {
-          const containment = await figure.evaluate((element) => {
-            const figureBox = element.getBoundingClientRect();
-            const captionBox = element.querySelector("figcaption")?.getBoundingClientRect();
-            if (!captionBox) throw new Error("Expected every evidence figure to contain a caption");
-            return figureBox.bottom - captionBox.bottom;
-          });
-          expect(containment).toBeGreaterThanOrEqual(-1);
-        }
-
-        await page.setViewportSize({ width: 360, height: 800 });
-        await page.reload();
-        await expect(page.locator(".primary-evidence figcaption")).toHaveCount(1);
-        await expect(page.locator(".scenario figcaption")).toHaveCount(2);
-        for (const figure of await page.locator(".primary-evidence,.scenario figure").all()) {
-          const geometry = await figure.evaluate((element) => {
-            const media = element.querySelector(".primary-evidence__frame,.scenario__media")!.getBoundingClientRect();
-            const caption = element.querySelector("figcaption")!.getBoundingClientRect();
-            const figureBox = element.getBoundingClientRect();
-            return { order: caption.top - media.bottom, containment: figureBox.bottom - caption.bottom };
-          });
-          expect(geometry.order).toBeGreaterThanOrEqual(-1);
-          expect(geometry.containment).toBeGreaterThanOrEqual(-1);
+        await expect(viewer.locator("picture img")).toHaveCount(1);
+        await expect(viewer.locator("template")).toHaveCount(2);
+        await expect(viewer.locator("ol li")).toHaveCount(slug === "codex-unlock-stale" ? 3 : 4);
+        for (const width of [1440,360]) {
+          await page.setViewportSize({width,height:900});
+          const sources = new Set<string>();
+          for (let i=0;i<3;i++) {
+            await viewer.locator(`[data-walkthrough-select="${i}"]`).click();
+            await expect(viewer).toHaveAttribute("data-step",String(i));
+            const image = viewer.locator('[data-active="true"] img');
+            await expect(image).toBeVisible();
+            await expect(image).not.toHaveAttribute("alt","");
+            sources.add(await image.evaluate((img:HTMLImageElement)=>img.decode().then(()=>img.currentSrc)));
+            await expect(viewer.locator('figcaption [data-active="true"] .walkthrough__caption')).not.toBeEmpty();
+            const gap=await viewer.evaluate(el=>{
+              const last = Math.max(...["ol","figcaption"].map(s=>el.querySelector(s)!.getBoundingClientRect().bottom));
+              return el.getBoundingClientRect().bottom-last;
+            });
+            expect(gap).toBeGreaterThanOrEqual(-1);
+            expect(gap).toBeLessThanOrEqual(12);
+          }
+          expect(sources.size).toBe(3);
         }
         expect(await page.locator(".tech-groups li").count()).toBeGreaterThanOrEqual(3);
         await expect(page.locator(".technical-facts code")).toHaveText(/[0-9a-f]{12}/);
@@ -186,9 +170,9 @@ test.describe("verified Gnaroshi applications", () => {
       for (const width of [1024, 1100, 1440]) {
         await page.setViewportSize({ width, height: 1000 });
         await page.goto(`${localePrefix}/projects/`);
-        if (width >= 1100) await assertAligned(".featured-app--paired", ["media", "header", "meta", "summary", "stack"], 2);
-        await assertAligned(".supporting-app:nth-child(-n+2)", ["group", "header", "meta", "summary", "platforms", "stack"], 2);
-        await assertAligned(".supporting-app:nth-child(n+3)", ["group", "header", "meta", "summary", "platforms", "stack"], 2);
+        if (width >= 1100) await assertAligned(".featured-app", ["media", "header", "meta", "summary", "stack"], 3);
+        await assertAligned(".supporting-app:nth-child(-n+2)", ["header", "meta", "summary", "stack"], 2);
+        await assertAligned(".supporting-app:nth-child(n+3)", ["header", "meta", "summary", "stack"], 2);
       }
 
       for (const card of await page.locator(".selected-project,.featured-app,.supporting-app").all()) {

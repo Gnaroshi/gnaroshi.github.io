@@ -56,7 +56,7 @@ for(const locale of ["en","ko"] as const){
   });
 
   test(`${locale} app scenario only fetches selected captures and preserves the current screen on failure`,async({page})=>{
-    await page.goto(locale==="ko"?"/ko/projects/":"/projects/");
+    await page.goto(locale==="ko"?"/ko/projects/arxiv-discovery/":"/projects/arxiv-discovery/");
     const root=page.locator('[data-walkthrough]').first();await root.scrollIntoViewIfNeeded();
     await expect(root.locator("img")).toHaveCount(1);await expect(root.locator("template")).toHaveCount(2);
     const initial=await root.getAttribute("data-step");const buttons=root.locator('[data-walkthrough-select]');
@@ -74,7 +74,7 @@ for(const locale of ["en","ko"] as const){
   });
 
   test(`${locale} a slow scenario image cannot replace the latest selection`,async({page})=>{
-    await page.goto(locale==="ko"?"/ko/projects/":"/projects/");
+    await page.goto(locale==="ko"?"/ko/projects/arxiv-discovery/":"/projects/arxiv-discovery/");
     const root=page.locator('[data-walkthrough]').first();await root.scrollIntoViewIfNeeded();
     const source=await root.locator('[data-walkthrough-screen="1"]').getAttribute("data-walkthrough-original");
     const id=source!.split("/").at(-1)!.replace(/-\d+\.webp$/,"");

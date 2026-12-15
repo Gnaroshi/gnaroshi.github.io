@@ -42,7 +42,7 @@ test.describe("approved public media", () => {
       await expect(page.locator('main canvas')).toHaveCount(0);
       await expect(page.locator(".identity-hero__art img")).toHaveAttribute("src", /gnaroshi-print/);
       await expect(page.locator("[data-work-panel]:visible img")).toHaveCount(1);
-      await expect(page.locator("[data-work-panel]:visible [data-work-caption]")).toContainText(/demo data|데모 데이터/);
+      await expect(page.locator("[data-work-panel]:visible [data-work-caption]")).toContainText(/Demo data|데모 데이터/);
       const images = page.locator("main picture img");
       await expect(images).toHaveCount(1);
       for (let index = 0; index < await images.count(); index += 1) {
@@ -72,21 +72,21 @@ test.describe("approved public media", () => {
   for (const route of ["/projects/", "/ko/projects/"]) {
     test(`${route} renders selected evidence and approved featured-app screenshots`, async ({ page }) => {
       await gotoPublicRoute(page, route);
-      await expect(page.locator(".selected-project picture img")).toHaveCount(2);
+      await expect(page.locator('.selected-project picture, main [src*="project-gnaroshi-"]')).toHaveCount(0);
       await expect(page.locator(".featured-app picture img")).toHaveCount(3);
       await expect(page.locator(".featured-app template")).toHaveCount(6);
       await expect(page.locator('.featured-app [data-walkthrough-screen][data-active="true"] picture img')).toHaveCount(3);
       for(const screen of await page.locator('.featured-app [data-walkthrough-screen][data-active="true"]').all())await expect(screen).toHaveAttribute("aria-hidden", "false");
-      await expect(page.locator(".selected-project__media[aria-hidden]")).toHaveCount(0);
       await expect(page.locator(".featured-app__figure figcaption")).toHaveCount(3);
-      await expect(page.locator(".selected-project__figure figcaption")).toHaveCount(2);
+      await expect(page.locator(".selected-project h3 a")).toHaveCount(2);
     });
   }
 
   for (const route of ["/projects/gnaroshi-vla/", "/projects/gnaroshi-dev/", "/ko/projects/gnaroshi-vla/", "/ko/projects/gnaroshi-dev/"]) {
     test(`${route} renders project-specific evidence`, async ({ page }) => {
       await gotoPublicRoute(page, route);
-      await expect(page.locator(".primary-evidence picture img")).toHaveCount(1);
+      await expect(page.locator('main [src*="project-gnaroshi-"]')).toHaveCount(0);
+      await expect(page.locator(route.includes("gnaroshi-vla") ? "#project-evidence dl" : "#project-evidence .system-diagram")).toBeVisible();
     });
   }
 

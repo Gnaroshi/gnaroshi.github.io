@@ -37,12 +37,14 @@ export function mountWalkthrough(root:HTMLElement):void {
       commit(selected);feedback.textContent=labels.error;feedback.classList.remove("sr-only");
     }finally{if(token===request)root.removeAttribute("aria-busy");}
   };
-  choices.forEach((button,index)=>button.addEventListener("click",()=>void select(index)));
+  choices.forEach((button,index)=>{
+    button.disabled=false;
+    button.addEventListener("click",()=>void select(index));
+  });
   range.addEventListener("input",()=>void select(Number(range.value)));
   previous.addEventListener("click",()=>void select(Math.max(0,selected-1)));
   next.addEventListener("click",()=>void select(Math.min(screens.length-1,selected+1)));
   root.querySelector<HTMLElement>("[data-walkthrough-controls]")!.hidden=false;
-  root.querySelector<HTMLElement>("[data-walkthrough-steps]")!.hidden=false;
   root.dataset.enhanced="true";commit(selected);
   window.addEventListener("pagehide",()=>{request++;root.removeAttribute("aria-busy");feedback.hidden=true;commit(selected);});
 }

@@ -2,15 +2,12 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import PageHeader from "../components/layout/PageHeader.astro";
 import PageShell from "../components/layout/PageShell.astro";
-import ResponsiveImage from "../components/media/ResponsiveImage.astro";
 import FeaturedApplicationCard from "../components/projects/FeaturedApplicationCard.astro";
 import ProjectCardHeader from "../components/projects/ProjectCardHeader.astro";
 import SupportingApplicationCard from "../components/projects/SupportingApplicationCard.astro";
 import TechStackStrip from "../components/projects/TechStackStrip.astro";
 import SectionNav from "../components/navigation/SectionNav.astro";
 import ProjectFilters from "../components/projects/ProjectFilters.astro";
-import { getProjectMedia } from "../data/approvedMedia";
-import { getApprovedProjectShowcase } from "../data/approvedProjectShowcases";
 import { platformLabels } from "../data/facts/techCatalog";
 import { projectFacts } from "../data/facts/projects";
 import { getProjectStory, productStatusLabels } from "../data/projectStories";
@@ -24,26 +21,22 @@ const selected = projectFacts.filter((project) => project.portfolio === "selecte
 type ApplicationProject = Extract<(typeof projectFacts)[number], { kind: "application" }>;
 const applications = projectFacts.filter((project): project is ApplicationProject => project.kind === "application");
 const featured = applications.filter((project) => project.applicationFeatured);
-const featuredLead = featured[0];
-const featuredPair = featured.slice(1);
 const supporting = applications.filter((project) => !project.applicationFeatured);
 type ApplicationGroup = ApplicationProject["applicationGroup"];
 const applicationGroups: readonly ApplicationGroup[] = ["research-workflow", "system-utilities", "learning-tools"];
 const labels = locale === "ko" ? {
-  selected:"실험과 웹", featured:"논문 도구", supporting:"유틸리티", stack:"기술 구성", platforms:"지원 환경",
-  sections:"프로젝트 구역", evidence:"검증된 프로젝트 자료",
-  groups:{"research-workflow":"연구 작업 흐름","system-utilities":"시스템 도구","learning-tools":"학습 도구"}
+  selected:"실험과 웹", featured:"논문 도구", supporting:"유틸리티", stack:"기술 구성", sections:"프로젝트 구역"
 } : {
-  selected:"Experiments & web", featured:"Paper tools", supporting:"Utilities", stack:"Tech stack", platforms:"Platforms",
-  sections:"Project sections", evidence:"Verified project evidence",
-  groups:{"research-workflow":"Research workflow","system-utilities":"System utilities","learning-tools":"Learning tools"}
+  selected:"Experiments & web", featured:"Paper tools", supporting:"Utilities", stack:"Tech stack", sections:"Project sections"
 };
 ---
 
 <BaseLayout locale={locale} title={translate(locale, "nav.projects")} description={translate(locale, "projects.intro")} width="wide" pageProgress>
   <PageShell class="projects-page">
-    <div class="projects-intro"><PageHeader title={translate(locale, "projects.title")} /></div>
-    <ProjectFilters locale={locale}/>
+    <div class="projects-intro">
+      <PageHeader title={translate(locale, "projects.title")} />
+      <ProjectFilters locale={locale}/>
+    </div>
 
     <SectionNav class="projects-overview" label={labels.sections} items={[
       ["selected-projects", labels.selected], ["featured-applications", labels.featured], ["supporting-applications", labels.supporting]
@@ -52,11 +45,7 @@ const labels = locale === "ko" ? {
     <section id="selected-projects" class="project-section project-section--selected" aria-labelledby="selected-projects-heading" tabindex="-1" data-in-page-section>
       <header class="section-heading"><h2 id="selected-projects-heading">{labels.selected}</h2></header>
       <div class="selected-list">
-        {selected.map((project) => { const story = getProjectStory(locale, project.id); const media = getProjectMedia(project.id)!; const href = getLocalePath(locale, `/projects/${project.slug}/`); return <article class="selected-project" data-project-id={project.id} data-project-kind={project.kind} style={`--source-media-ratio:${media.width}/${media.height}`}>
-          <figure class="selected-project__figure">
-            <a class="selected-project__media" data-card-part="media" data-motion-media href={href}><ResponsiveImage asset={media} locale={locale} sizes="(min-width: 1024px) 55vw, 100vw" loading={project === selected[0] ? "eager" : "lazy"}/></a>
-            <figcaption>{story.scenario.demoDisclosure}</figcaption>
-          </figure>
+        {selected.map((project) => { const story = getProjectStory(locale, project.id); const href = getLocalePath(locale, `/projects/${project.slug}/`); return <article class="selected-project" data-project-id={project.id} data-project-kind={project.kind}>
           <div class="selected-project__copy"><ProjectCardHeader project={project} locale={locale} title={story.title} href={href}/><p class="project-meta" data-card-part="meta">{productStatusLabels[locale][project.productStatus]} · {project.platforms.map((id) => platformLabels[id][locale]).join(" · ")}</p><p data-card-part="summary" data-card-summary>{story.cardSummary}</p><TechStackStrip ids={project.techStack} max={4} label={labels.stack}/></div>
         </article>})}
       </div>
@@ -65,23 +54,21 @@ const labels = locale === "ko" ? {
     <section id="featured-applications" class="project-section project-section--featured" aria-labelledby="featured-applications-heading" tabindex="-1" data-in-page-section>
       <header class="section-heading"><h2 id="featured-applications-heading">{labels.featured}</h2></header>
       <div class="featured-apps" data-application-group="research-workflow">
-        {featuredLead && <FeaturedApplicationCard project={featuredLead} story={getProjectStory(locale, featuredLead.id)} media={getApprovedProjectShowcase(featuredLead.primaryShowcaseId)!} locale={locale} href={getLocalePath(locale, `/projects/${featuredLead.slug}/`)} stackLabel={labels.stack} lead/>}
-        <div class="featured-app-pair">
-          {featuredPair.map((project) => <FeaturedApplicationCard project={project} story={getProjectStory(locale, project.id)} media={getApprovedProjectShowcase(project.primaryShowcaseId)!} locale={locale} href={getLocalePath(locale, `/projects/${project.slug}/`)} stackLabel={labels.stack}/>)}
-        </div>
+        {featured.map((project) => <FeaturedApplicationCard project={project} story={getProjectStory(locale, project.id)} locale={locale} href={getLocalePath(locale, `/projects/${project.slug}/`)} stackLabel={labels.stack}/>)}
       </div>
     </section>
 
     <section id="supporting-applications" class="project-section project-section--supporting" aria-labelledby="supporting-applications-heading" tabindex="-1" data-in-page-section>
       <header class="section-heading"><h2 id="supporting-applications-heading">{labels.supporting}</h2></header>
       <div class="supporting-apps">
-        {applicationGroups.flatMap((group) => supporting.filter((project) => project.applicationGroup === group).map((project) => <SupportingApplicationCard project={project} story={getProjectStory(locale, project.id)} locale={locale} href={getLocalePath(locale, `/projects/${project.slug}/`)} groupLabel={labels.groups[group]} stackLabel={labels.stack} platformsLabel={labels.platforms}/>))}
+        {applicationGroups.flatMap((group) => supporting.filter((project) => project.applicationGroup === group).map((project) => <SupportingApplicationCard project={project} story={getProjectStory(locale, project.id)} locale={locale} href={getLocalePath(locale, `/projects/${project.slug}/`)} stackLabel={labels.stack}/>))}
       </div>
     </section>
   </PageShell>
 </BaseLayout>
 <style>
-  .projects-intro { max-width:820px; }
+  .projects-intro { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:var(--space-3); }
+  .projects-page { gap:var(--space-4); }
   .projects-intro :global(.page-header) { margin-bottom:0; }
   .projects-page :global(.projects-overview) { border-block-end:1px solid var(--color-border-strong); }
   .projects-page :global(.projects-overview a[aria-current="location"]) { background:transparent; }
