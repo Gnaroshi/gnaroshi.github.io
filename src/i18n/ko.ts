@@ -3,7 +3,7 @@ import type { Dictionary } from "./en";
 export const ko = {
   "site.name": "Gnaroshi",
   "identity.original": "원본",
-  "identity.dimensional": "3D 입체",
+  "identity.dimensional": "3D 모델",
   "identity.foil": "홀로그램 포일",
   "identity.activate": "Gnaroshi 로고 활성화",
   "identity.pause": "로고 움직임 일시 정지",

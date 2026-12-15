@@ -1,7 +1,7 @@
 export const en = {
   "site.name": "Gnaroshi",
   "identity.original": "Original",
-  "identity.dimensional": "3D relief",
+  "identity.dimensional": "3D model",
   "identity.foil": "Holographic foil",
   "identity.activate": "Activate Gnaroshi logo",
   "identity.pause": "Pause logo motion",

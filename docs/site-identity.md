@@ -48,4 +48,4 @@ Review the 16px, 32px, and 64px outputs on light and dark backgrounds after chan
 
 ## About Interaction
 
-The About logo uses the same approved full-face `/icon-512.png`. Its opt-in 3D relief samples that raster at runtime; it does not edit the master, change the favicon/header/footer, use the rejected canopy asset, or introduce an AI-generated replacement. The three-click/three-click state sequence, foil shader, lifecycle, and accessibility contract are documented in [interaction-motion.md](interaction-motion.md).
+About and Home share the transparent full-face print. The optional Three.js model uses hand-placed landmarks in the 512px mark’s coordinate system and closed, mirrored surfaces; it does not edit the master, change the favicon/header/footer, use the rejected canopy asset, or introduce an AI-generated replacement. The three-click/three-click state sequence, foil shader, lifecycle, and accessibility contract are documented in [interaction-motion.md](interaction-motion.md).

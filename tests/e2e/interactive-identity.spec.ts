@@ -97,9 +97,11 @@ for(const locale of ["","/ko"])for(const width of [1440,390,320])test(`3D tracks
   await page.mouse.move(5,y);await page.waitForTimeout(1100);
   expect(await stage.evaluate(element=>element.matches(":hover"))).toBe(false);
   const left=await canvas.screenshot();
+  expect(Number(await host.getAttribute("data-rotation-y"))).toBeLessThan(-1);
   await page.mouse.move(width-5,y);await page.waitForTimeout(800);
   expect(await stage.evaluate(element=>element.matches(":hover"))).toBe(false);
   const right=await canvas.screenshot();expect(right.equals(left)).toBe(false);
+  expect(Number(await host.getAttribute("data-rotation-y"))).toBeGreaterThan(1);
   for(const channel of (await sharp(right).stats()).channels.slice(0,3))expect(channel.stdev).toBeGreaterThan(20);
   expect(await stage.boundingBox()).toEqual(bounds);
   const settled=await host.getAttribute("data-frame");
@@ -110,6 +112,31 @@ for(const locale of ["","/ko"])for(const width of [1440,390,320])test(`3D tracks
   await page.mouse.move(5,y);await expect(root.locator("canvas")).toHaveCount(0);
   for(let count=0;count<3;count++)await stage.press("Enter");
   await expect(root).toHaveAttribute("data-renderer","webgl");await expect(root).toHaveAttribute("data-pointer-tracking","true");
+});
+
+for (const width of [1440,390]) test(`dragging the model exposes its back without advancing the foil counter ${width}`,async ({page})=>{
+  await page.setViewportSize({width,height:900});
+  await page.goto("/about/");
+  const root = page.locator("[data-interactive-identity]");
+  const stage = root.locator("button");
+  await stage.click({clickCount:3});
+  const canvas = root.locator("canvas");
+  await expect(canvas).toBeVisible();
+  const box = (await stage.boundingBox())!;
+  const x = box.x + box.width / 2, y = box.y + box.height / 2;
+  await page.mouse.move(x,y);
+  await page.waitForTimeout(1000);
+  const front = await canvas.screenshot();
+  await page.mouse.down();
+  await page.mouse.move(x + .49 * box.width,y,{steps:12});
+  await page.mouse.up();
+  await expect.poll(async()=>Number(await root.locator("[data-identity-canvas]").getAttribute("data-rotation-y"))).toBeGreaterThan(3);
+  await expect(root).toHaveAttribute("data-clicks","3");
+  const back = await canvas.screenshot();
+  expect(back.equals(front)).toBe(false);
+  expect((await sharp(back).stats()).channels[0].stdev).toBeGreaterThan(20);
+  await stage.click({clickCount:3});
+  await expect(root).toHaveAttribute("data-mode","foil");
 });
 
 test("WebGL-unavailable keeps the full approved logo and honest fallback",async ({page}) => {
