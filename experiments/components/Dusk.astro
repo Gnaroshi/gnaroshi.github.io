@@ -1,0 +1,550 @@
+---
+import {
+  Minus,
+  Maximize2,
+  X,
+  ArrowUpRight,
+  Sun,
+  Sunset,
+  Moon,
+  SquareUserRound,
+  PanelsTopLeft,
+} from "lucide-react";
+import { mark, type Portfolio } from "../data";
+interface Props {
+  p: Portfolio;
+}
+const {
+  p: { ko, site, apps, copy, detail, demo },
+} = Astro.props;
+const labels = ko ? ["낮", "노을", "밤"] : ["Day", "Dusk", "Night"];
+---
+
+<div class="desktop" data-desktop>
+  <canvas aria-hidden="true"></canvas>
+  <div class="wallpaper">
+    {labels.map((label, i) => (
+      <button data-sky={i} aria-pressed={i === 1} title={label} aria-label={label}>
+        {i === 0 ? <Sun size={20} /> : i === 1 ? <Sunset size={20} /> : <Moon size={20} />}
+      </button>
+    ))}
+  </div>
+  <div class="icons">
+    {apps.slice(0, 5).map((app, i) => (
+      <a href={app.href} data-app={i}>
+        <img width="54" height="54" src={app.icon} alt="" />
+        <span>{app.title}</span>
+      </a>
+    ))}
+  </div>
+  <section class="window welcome">
+    <header data-grab>
+      <b>Profile.txt</b>
+      <span></span>
+      <button data-min title={ko ? "최소화" : "Minimize"} aria-label={ko ? "최소화" : "Minimize"}>
+        <Minus size={18} />
+      </button>
+      <button data-max title={ko ? "최대화" : "Maximize"} aria-label={ko ? "최대화" : "Maximize"}>
+        <Maximize2 size={15} />
+      </button>
+    </header>
+    <div class="profile">
+      <img src={mark} width="180" height="180" alt="" />
+      <div>
+        <h1>{copy.name}</h1>
+        <p>{copy.home}</p>
+        <a href={site + "about/"}>
+          {copy.about}
+          <ArrowUpRight size={17} />
+        </a>
+      </div>
+    </div>
+  </section>
+  <section class="window browser" hidden>
+    <header data-grab>
+      <b>Applications</b>
+      <span></span>
+      <button data-max title={ko ? "최대화" : "Maximize"} aria-label={ko ? "최대화" : "Maximize"}>
+        <Maximize2 size={15} />
+      </button>
+      <button data-min aria-label={ko ? "닫기" : "Close"} title={ko ? "닫기" : "Close"}>
+        <X size={19} />
+      </button>
+    </header>
+    {apps.slice(0, 5).map((app, i) => (
+      <article hidden={i > 0}>
+        <h2>{app.title}</h2>
+        <p>{app.summary}</p>
+        <figure>
+          <img src={app.primary.src} alt={app.primary.alt} width="960" height="600" loading="lazy" />
+          <figcaption>{demo}</figcaption>
+        </figure>
+        <a href={app.href}>
+          {detail}
+          <ArrowUpRight size={18} />
+        </a>
+      </article>
+    ))}
+  </section>
+  <footer>
+    <button data-window="0" aria-pressed="true">
+      <SquareUserRound size={20} />
+      {ko ? "프로필" : "Profile"}
+    </button>
+    <button data-window="1" aria-pressed="false">
+      <PanelsTopLeft size={20} />
+      {ko ? "앱" : "Apps"}
+    </button>
+    <time></time>
+  </footer>
+</div>
+<script>
+  import { sky } from "../motion/sky";
+  const desktop = document.querySelector<HTMLElement>("[data-desktop]");
+  if (desktop) {
+    const paint = sky(desktop.querySelector("canvas")!);
+    const rows = desktop.querySelectorAll<HTMLButtonElement>("[data-sky]");
+    rows.forEach(
+      (b, i) =>
+        (b.onclick = () => {
+          paint(i);
+          rows.forEach((node) => node.setAttribute("aria-pressed", String(node === b)));
+        }),
+    );
+    const windows = Array.from(desktop.querySelectorAll<HTMLElement>(".window"));
+    const tabs = Array.from(desktop.querySelectorAll<HTMLButtonElement>("[data-window]"));
+    const apps = Array.from(desktop.querySelectorAll<HTMLAnchorElement>("[data-app]"));
+    let top = 0;
+    const phone = matchMedia("(max-width:760px)");
+    const focus = (index: number, open = true) => {
+      if (open) top = index;
+      else if (index === top) top = 1 - top;
+      windows[index].hidden = !open;
+      windows.forEach((win, i) => {
+        if (phone.matches && i !== top) win.hidden = true;
+        win.style.zIndex = top === i ? "3" : "2";
+        tabs[i].setAttribute("aria-pressed", String(!win.hidden));
+      });
+      apps.forEach((app, i) =>
+        app.setAttribute(
+          "aria-pressed",
+          String(!windows[1].hidden && !windows[1].querySelectorAll("article")[i].hidden),
+        ),
+      );
+    };
+    const reset = () => {
+      windows.forEach((win) => {
+        win.style.left = "";
+        win.style.top = "";
+      });
+      if (phone.matches && windows.every((win) => !win.hidden)) focus(top);
+    };
+    window.addEventListener("resize", reset);
+    apps.forEach((app, i) => {
+      app.setAttribute("role", "button");
+      app.onkeydown = (e) => {
+        if (e.key === " ") {
+          e.preventDefault();
+          app.click();
+        }
+      };
+      app.onclick = (e) => {
+        e.preventDefault();
+        desktop.querySelectorAll("article").forEach((article, j) => (article.hidden = j !== i));
+        windows[1].scrollTop = 0;
+        focus(1);
+      };
+    });
+    tabs.forEach((button, i) => (button.onclick = () => focus(i, top !== i || !!windows[i].hidden)));
+    windows.forEach((win, i) => {
+      win.onpointerdown = () => focus(i);
+      win.addEventListener("focusin", () => focus(i));
+      win.querySelector<HTMLButtonElement>("[data-min]")!.onclick = () => {
+        focus(i, false);
+        tabs[i].focus();
+      };
+      const max = win.querySelector<HTMLButtonElement>("[data-max]")!;
+      max.onclick = () => {
+        max.setAttribute("aria-pressed", String(win.classList.toggle("large")));
+      };
+      const grab = win.querySelector<HTMLElement>("header")!;
+      let dx = 0,
+        dy = 0;
+      grab.onpointerdown = (e) => {
+        if ((e.target as Element).closest("button") || win.classList.contains("large") || phone.matches) return;
+        dx = e.clientX - win.offsetLeft;
+        dy = e.clientY - win.offsetTop;
+        grab.setPointerCapture(e.pointerId);
+      };
+      grab.onpointermove = (e) => {
+        if (!grab.hasPointerCapture(e.pointerId)) return;
+        win.style.left = Math.max(0, Math.min(e.clientX - dx, desktop.clientWidth - win.offsetWidth)) + "px";
+        win.style.top = Math.max(0, Math.min(e.clientY - dy, desktop.clientHeight - win.offsetHeight - 64)) + "px";
+      };
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !document.querySelector("dialog[open]") && !windows[top].hidden) {
+        const i = top;
+        focus(i, false);
+        tabs[i].focus();
+      }
+    });
+    const clock = () =>
+      (desktop.querySelector("time")!.textContent =
+        "KST " +
+        new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Seoul", hour: "2-digit", minute: "2-digit" }).format(
+          new Date(),
+        ));
+    clock();
+    setInterval(clock, 15000);
+  }
+</script>
+<style>
+  @font-face {
+    font-family: Bits;
+    src: url("@fontsource/silkscreen/files/silkscreen-latin-400-normal.woff2");
+    font-display: swap;
+  }
+  :global(.edition-2) {
+    --bar: 52px;
+    color: #201831;
+    background: #efedd9;
+    font-family: var(--mono);
+    --edge: 2%;
+  }
+  :global(.edition-2 .bar) {
+    border-bottom: 3px solid;
+    padding-inline: 20px;
+    font-size: 0.9rem;
+  }
+  :global(.edition-2 .brand) {
+    font:
+      1.16rem Bits,
+      monospace;
+  }
+  :global(.edition-2 .brand img) {
+    border-radius: 0;
+    width: 28px;
+    height: 28px;
+  }
+  .desktop {
+    position: relative;
+    height: max(640px, calc(100svh - var(--bar)));
+    overflow: hidden;
+    isolation: isolate;
+    background: #674677;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .wallpaper,
+  .icons,
+  .window,
+  footer {
+    position: absolute;
+  }
+  .wallpaper,
+  footer,
+  .window {
+    background: #fff6dd;
+    border: 3px solid #211832;
+    box-shadow: 5px 5px #211832;
+  }
+  .wallpaper {
+    right: 26px;
+    top: 23px;
+    display: flex;
+  }
+  button,
+  .profile a,
+  article a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+  }
+  button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .wallpaper button[aria-pressed="true"],
+  footer [aria-pressed="true"] {
+    background: #ffb773;
+    box-shadow: inset 2px 2px #45234b;
+  }
+  .icons {
+    left: 12px;
+    top: 14px;
+    bottom: 74px;
+    display: grid;
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+    justify-items: center;
+    max-height: 633px;
+    width: 148px;
+  }
+  .icons a {
+    color: white;
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    align-self: center;
+    cursor: pointer;
+  }
+  .icons img {
+    box-shadow: 3px 3px #28194d;
+    image-rendering: pixelated;
+  }
+  .icons span {
+    background: #201831;
+    padding: 3px 6px;
+    font-size: 13px;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .icons a:is([aria-pressed="true"], :hover) span {
+    background: #fff1ce;
+    color: #241833;
+  }
+  .icons a:hover img {
+    transform: translateY(-4px);
+  }
+  .window {
+    left: max(174px, calc(45% - 316px));
+    top: clamp(88px, 18%, 220px);
+    width: min(632px, 100% - 200px);
+    max-height: calc(100% - 162px);
+    overflow: auto;
+    box-shadow: 8px 8px #241938;
+    animation: enter 0.24s steps(5);
+  }
+  @keyframes enter {
+    from {
+      transform: translateY(12px) scale(0.93);
+      opacity: 0;
+    }
+  }
+  header {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    background: #66e8cd;
+    border-bottom: 3px solid;
+    cursor: move;
+    user-select: none;
+    touch-action: none;
+  }
+  header span {
+    height: 16px;
+    flex: 1;
+    background: repeating-linear-gradient(#241938 0 2px, transparent 2px 5px);
+  }
+  header button {
+    min-width: 31px;
+    min-height: 30px;
+    border: 2px solid;
+    background: #fff6dd;
+  }
+  button:hover,
+  header button:hover {
+    background: #fac1e3;
+  }
+  .profile {
+    display: grid;
+    grid-template-columns: 36% 1fr;
+    align-items: center;
+    padding: 38px 30px;
+    gap: 26px;
+  }
+  .profile img {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(1px 2px #251c31);
+  }
+  h1 {
+    font:
+      400 2.32rem/1 Bits,
+      var(--mono);
+  }
+  h1:lang(ko) {
+    font-family: Space, sans-serif;
+    font-weight: 800;
+  }
+  p {
+    margin: 16px 0;
+    line-height: 1.6;
+  }
+  .profile a,
+  article a {
+    border: 2px solid;
+    box-shadow: 3px 3px #201831;
+    padding: 10px 16px;
+    background: #ffbc6b;
+    font-weight: bold;
+  }
+  .profile a:hover,
+  article a:hover {
+    background: #65e4cd;
+  }
+  .browser {
+    left: max(180px, calc(64% - 280px));
+    top: 15%;
+    width: min(560px, 100% - 210px);
+  }
+  .browser header {
+    background: #f6a5ce;
+  }
+  article {
+    padding: 22px;
+  }
+  article p {
+    margin: 6px 0 12px;
+  }
+  article img {
+    width: 100%;
+    height: auto;
+    max-height: 32vh;
+    object-fit: contain;
+    object-position: left;
+  }
+  figcaption {
+    font-size: 12px;
+    margin: 6px 0 12px;
+  }
+  .window.large {
+    left: calc(50% - min(510px, 50% - 18px)) !important;
+    top: 12px !important;
+    width: min(1020px, 100% - 36px);
+    max-height: calc(100% - 94px);
+  }
+  .large article img {
+    max-height: 48vh;
+  }
+  footer {
+    inset: auto 0 0;
+    display: flex;
+    border-width: 3px 0 0;
+    gap: 8px;
+    padding: 7px 12px;
+    align-items: center;
+    background: #edead9;
+    z-index: 4;
+  }
+  footer button {
+    border: 2px solid;
+    padding-inline: 14px;
+    font-size: 14px;
+    min-width: 124px;
+  }
+  time {
+    margin-left: auto;
+    border: 2px inset #cec6be;
+    padding: 8px 14px;
+    font-size: 14px;
+  }
+  @media (max-width: 940px) {
+    h1 {
+      font-size: 1.85rem;
+    }
+    .profile {
+      gap: 12px;
+    }
+  }
+  @media (max-width: 760px) {
+    :global(.edition-2 .bar) {
+      padding-inline: 10px;
+    }
+    :global(.edition-2 .brand) {
+      font-size: 0.94rem;
+    }
+    .desktop {
+      height: max(690px, calc(100svh - 52px));
+    }
+    .icons {
+      display: flex;
+      left: 1%;
+      top: auto;
+      width: 98%;
+      justify-content: space-between;
+      bottom: 70px;
+      align-items: start;
+    }
+    .icons a {
+      width: 20%;
+      align-self: start;
+    }
+    .icons img {
+      width: 40px;
+      height: 40px;
+    }
+    .icons span {
+      font-size: 10px;
+      padding: 2px;
+      overflow-wrap: anywhere;
+    }
+    .wallpaper {
+      top: 13px;
+      right: 15px;
+      box-shadow: 3px 3px #211832;
+    }
+    .window,
+    .browser {
+      width: min(94%, 530px);
+      left: max(3%, 50% - 265px);
+      top: 12%;
+      max-height: calc(88% - 166px);
+      box-shadow: 4px 4px #241938;
+    }
+    .window.large {
+      width: 96%;
+      left: 2% !important;
+      max-height: calc(100% - 166px);
+    }
+    .profile {
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+      padding: 19px 16px 25px;
+    }
+    .profile img {
+      width: 110px;
+    }
+    h1 {
+      font-size: 1.75rem;
+    }
+    p {
+      font-size: 0.9rem;
+      margin: 12px auto;
+      max-width: 330px;
+    }
+    article {
+      padding: 13px;
+    }
+    article img {
+      max-height: 170px;
+    }
+    article p {
+      font-size: 0.87rem;
+    }
+    footer {
+      padding-inline: 6px;
+      gap: 5px;
+    }
+    footer button {
+      padding-inline: 7px;
+      min-width: 0;
+      font-size: 13px;
+    }
+    time {
+      font-size: 12px;
+      padding: 8px 4px;
+    }
+  }
+</style>
