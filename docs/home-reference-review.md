@@ -2,7 +2,13 @@
 
 Reviewed December 9, 2026. Opened 39 original sites from the [November/December Codrops selection](https://tympanus.net/codrops/webzibition/), [creator case studies](https://tympanus.net/codrops/tag/portfolio/), [Arche's developer selection](https://arche.directory/personal-portfolios/developers), and [personal-homepage examples](https://shepherdux.com/journal/personal-website-examples/). These are discovery sources, not evidence that a design is suitable. "Reviewed" below means the relevant surface was visibly rendered in Chromium; it does not mean a full audit or a claimed launch date. The study compares a 1365px first view and, for selected examples, the work below it or after entry. Eleven opening states did not provide enough evidence to review the main experience; two attempts did not yield a capture. Neither group is counted in the 26 reviewed sites.
 
-## What Shipped And What Is A Preview
+## December 15 revision
+
+The name and About link lead. The four print editions change the cover, not the page layout. We kept the direct work links used by [Paco Coursey](https://paco.me/) and the immediate response to input in [Rauno Freiberg's work](https://rauno.me/) as design references, not templates. The cover requires neither a game nor an introduction to the controls.
+
+The gallery now opens on a populated Arxiv Discovery shortlist. PaperFlow and Studio show a plan and a candidate respectively. Real captures have an original-size link and a demo disclosure. The project index uses the setup record and the site's actual publishing path instead of illustrating repository pages with collages.
+
+## December 9 preview
 
 The navigation correction alone went to production: Research is present in the shared header, drawer, and footer. Projects, Blog, and About were preserved; there is still no Research panel or Research CTA in the home body. The portfolio design remains in [draft PR #56](https://github.com/Gnaroshi/gnaroshi.github.io/pull/56), not live.
 
@@ -55,4 +61,4 @@ The navigation correction alone went to production: Research is present in the s
 
 Opening/loading only: [niceunderground](https://niceunderground.xyz/), [Romain Avalle](https://romainavalle.dev/), [Dominik Fojcik](https://fojcikdominik.com/), [Made by Igor](https://www.madebyigor.com/), [Yehor Herasymenko](https://herasymenkox.com/), [Orchestrated](https://orchestrated.nl/), [Effepinna](https://effepinnastudio.com/), [Houmahani Kane](https://houmahani.com/), [6G Studio](https://6g-studio.com/), [neundex](https://www.neundex.com/), and [Brice Deguigne](https://www.bricelab.dev/). Several served valid HTML, but their work was not visually confirmed after the intro in the timed capture. [Alaa Alnuaimi](https://alaa.works/) and [Adam Perlis](https://adamperlis.com/) timed out during capture. The articles for [Kane](https://tympanus.net/codrops/2026/11/26/houmahani-kane-portfolio/), [6G](https://tympanus.net/codrops/2026/12/04/6g-studio-portfolio/), and [Deguigne](https://tympanus.net/codrops/2026/11/25/brice-deguigne-3d-portfolio/) can explain their interaction choices but are not substitutes for a passing live check.
 
-No reference design, code, image, audio or font was copied. The screenshots shown in the proposed homepage are the existing, approved Studio, PaperFlow and VLA captures.
+No reference design, code, image, audio or font was copied. The December 9 preview used Studio, PaperFlow and VLA captures.

@@ -62,10 +62,10 @@ const originalLanguage = locale === "ko" ? "영어 원문" : "Korean original";
 </BaseLayout>
 
 <style>
-  .writing-index { display: grid; }
+  .writing-index { display: grid; gap: var(--space-4); }
   .writing-index--empty .app-empty-state { padding:var(--space-5); background:var(--color-surface-muted); box-shadow:inset 4px 0 0 var(--color-identity-teal); }
   .writing-index > ol { padding: 0; margin: 0; list-style: none; }
-  .writing-index > ol > li { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: var(--space-3) var(--space-6); padding: var(--space-6) 0; border-block-start: 1px solid var(--color-border-strong); }
+  .writing-index > ol > li { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: var(--space-3) var(--space-6); padding: var(--space-5) 0; border-block-start: 1px solid var(--color-border-strong); }
   .writing-index__meta { grid-row: span 3; display: grid; align-content: start; gap: var(--space-2); color: var(--color-text-muted); font-size: var(--text-sm); }
   .writing-index > ol h2 { font-size:1.625rem; line-height:1.36; text-wrap:balance; }
   .writing-index > ol h2:lang(ko) a, .writing-index p:lang(ko) { word-break:keep-all; overflow-wrap:anywhere; }

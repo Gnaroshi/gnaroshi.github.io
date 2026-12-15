@@ -165,7 +165,7 @@ video {
 .site-main {
   width: var(--width-prose);
   margin: 0 auto;
-  padding: 40px 0 var(--space-9);
+  padding: var(--space-5) 0 var(--space-6);
 }
 
 .site-main--wide {
@@ -185,7 +185,7 @@ video {
 }
 
 .site-footer {
-  margin-top: auto;
+  margin-top: 0;
   border-top: 1px solid var(--color-border);
 }
 
@@ -196,7 +196,7 @@ video {
   justify-content: space-between;
   width: var(--chrome-width, var(--width-wide));
   margin: 0 auto;
-  padding: var(--space-6) 0;
+  padding: var(--space-5) 0;
 }
 
 .site-footer__title {
@@ -214,8 +214,8 @@ video {
 .page-header {
   display: grid;
   gap: var(--space-3);
-  margin-bottom: var(--space-flow);
-  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-5);
+  padding-bottom: 0;
 }
 
 body[data-mode="editorial"] .page-header h1 {
@@ -479,12 +479,12 @@ p {
 }
 
 @media (min-width: 768px) {
-  .site-main { padding-top: 48px; }
+  .site-main { padding-top: var(--space-6); }
   .site-main--flush { padding-top: 0; }
 }
 
 @media (min-width: 1024px) {
-  .site-main { padding-top: 48px; }
+  .site-main { padding-top: var(--space-6); }
   .site-main--flush { padding-top: 0; }
 }
 
