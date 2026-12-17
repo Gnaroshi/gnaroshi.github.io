@@ -7,7 +7,6 @@ const fixtureLocale = process.env.TRANSLATION_FIXTURE_LOCALE ?? (hasPhiZero ? "k
 const fixture = fixtureLocale === "ko"
   ? {
       route: process.env.TRANSLATION_FIXTURE_LOCALE ? "/ko/blog/korean-only/" : "/ko/blog/phizero-physical-language/",
-      menu: "메뉴",
       current: "한국어",
       alternateLanguage: "en",
       alternateTarget: "/blog/",
@@ -15,7 +14,6 @@ const fixture = fixtureLocale === "ko"
     }
   : {
       route: "/blog/english-only/",
-      menu: "Menu",
       current: "EN",
       alternateLanguage: "ko",
       alternateTarget: "/ko/blog/",
@@ -34,14 +32,7 @@ test.describe("unpaired translation navigation", () => {
       await page.setViewportSize(viewport);
       await page.goto(`${fixture.route}?from=detail#missing-section`);
 
-      const utilitySwitcher = page.locator(".utility-nav .language-switcher");
-      let switcher = utilitySwitcher;
-      if (viewport.name === "mobile") {
-        await expect(utilitySwitcher).toBeHidden();
-        await page.getByRole("button", { name: fixture.menu }).click();
-        switcher = page.locator(".mobile-nav__panel .language-switcher");
-      }
-
+      const switcher = page.locator(".utility-nav .language-switcher");
       await expect(switcher).toBeVisible();
       const disclosure = switcher.locator("details");
       const trigger = disclosure.locator("summary");
@@ -65,14 +56,9 @@ test.describe("unpaired translation navigation", () => {
       await page.keyboard.press("Escape");
       await expect(options).toBeHidden();
       await expect(trigger).toBeFocused();
-      if (viewport.name === "mobile") await expect(page.locator("[data-mobile-nav-panel]")).toBeVisible();
       await trigger.click();
-      if (viewport.name === "mobile") {
-        const panel = (await page.locator("[data-mobile-nav-panel]").boundingBox())!;
-        await page.mouse.click(viewport.width - 8, Math.min(viewport.height - 8, panel.y + panel.height + 16));
-      } else await page.locator("h1").click();
+      await page.mouse.click(4, viewport.height - 40);
       await expect(options).toBeHidden();
-      if (viewport.name === "mobile") await page.getByRole("button", { name: fixture.menu }).click();
       await trigger.click();
       await options.getByRole("link").click();
       await expect(page).toHaveURL(new RegExp(`${fixture.alternateTarget}$`));

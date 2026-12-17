@@ -50,19 +50,18 @@ test("404 variants are noindex and root 404 localizes the preserved path", async
   await expect(page.locator('[data-not-found-locale="ko"]:not([hidden]) [data-not-found-path]')).toHaveText("/ko/missing-hardening-route");
 });
 
-test("theme toggle updates color, label, icon state, and follows system without an override", async ({ page }) => {
+test("theme toggle updates color, label, icon state, and shares the dark-first workbench preference", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
   await page.goto("/about/");
   const toggle = page.locator(".utility-nav .theme-toggle");
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#f4f5f2");
-  await expect(toggle).toHaveAttribute("aria-label", /dark/i);
-  await toggle.click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#0f1311");
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#14191c");
   await expect(toggle).toHaveAttribute("aria-label", /light/i);
   await expect(toggle.locator(".theme-toggle__icon--sun")).toHaveCSS("opacity", "1");
-
-  await page.evaluate(() => localStorage.removeItem("theme"));
+  await toggle.click();
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#f9f9f3");
+  await expect(toggle).toHaveAttribute("aria-label", /dark/i);
+  await page.goto("/");
+  await expect(page.locator("[data-lamp]")).toHaveAttribute("aria-checked", "false");
   await page.emulateMedia({ colorScheme: "dark" });
   await page.emulateMedia({ colorScheme: "light" });
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");

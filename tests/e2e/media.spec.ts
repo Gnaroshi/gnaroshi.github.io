@@ -94,7 +94,11 @@ test.describe("approved public media", () => {
   test("empty evidence-gated routes do not gain decorative media", async ({ page }) => {
     for (const route of ["/blog/", "/growth/", "/queue/", "/reviews/", "/implementations/", "/graph/", "/week/"]) {
       await gotoPublicRoute(page, route);
-      await expect(page.locator("main picture, main img"), route).toHaveCount(0);
+      const populatedBlog = route === "/blog/" && await page.locator(".writing-index li").count() > 0;
+      if (populatedBlog) {
+        await expect(page.locator('.chapter-object[href="/#blog"] img[alt=""]')).toHaveCount(1);
+      }
+      await expect(page.locator("main picture, main img"), route).toHaveCount(populatedBlog ? 1 : 0);
     }
   });
 

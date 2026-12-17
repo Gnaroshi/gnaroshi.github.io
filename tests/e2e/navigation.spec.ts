@@ -24,23 +24,21 @@ test("desktop navigation stays concise", async ({ page }) => {
   await expect(page.locator('.utility-nav [data-nav-href="/growth/"]')).toHaveCount(utilityNavigation.some((item) => item.href === "/growth/") ? 1 : 0);
 });
 
-test("mobile menu traps focus, locks scroll, and returns focus on Escape", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test("the mobile section row stays keyboard accessible and leads back to its index", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/about/");
-  const trigger = page.getByRole("button", { name: /menu/i });
-  const panel = page.locator("[data-mobile-nav-panel]");
-
-  await trigger.click();
-  await expect(trigger).toHaveAttribute("aria-expanded", "true");
-  await expect(panel).toBeVisible();
-  await expect(page.locator("body")).toHaveClass(/mobile-nav-open/);
-  await expect(panel.getByRole("link").first()).toBeFocused();
-
-  await page.keyboard.press("Escape");
-  await expect(panel).toBeHidden();
-  await expect(trigger).toHaveAttribute("aria-expanded", "false");
-  await expect(page.locator("body")).not.toHaveClass(/mobile-nav-open/);
-  await expect(trigger).toBeFocused();
+  const nav = page.locator(".paths");
+  await expect(nav.locator('[aria-current="page"]')).toHaveText("About");
+  await expect(nav.locator('a[href="/about/"]')).toHaveCount(0);
+  await nav.getByRole("link", { name:"Projects" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/projects\/$/);
+  await page.locator('.selected-list h3 a').first().click();
+  const parent = nav.getByRole("link", { name:"Projects" });
+  await expect(parent).toHaveAttribute("aria-current","location");
+  await parent.click();
+  await expect(page).toHaveURL(/\/projects\/$/);
+  await expect(nav.locator('[aria-current]')).toHaveCount(1);
 });
 
 test("Reading local navigation exposes only available destinations without expandable menus", async ({ page }) => {
@@ -84,3 +82,30 @@ test("evidence-gated Reading routes show parent context without advertising unav
     await expect(navigation).not.toContainText(/Reviews|Formula|Graph|복습|수식|연결/);
   }
 });
+
+for (const root of ["/", "/ko/"]) {
+  test(`chapter headings lead to matching standalone palettes from ${root}`, async ({ page }) => {
+    await page.setViewportSize({width: 320, height: 760});
+    await page.emulateMedia({colorScheme:"light", reducedMotion:"reduce"});
+    await page.goto(root);
+    for (const link of await page.locator(".paths [data-chapter]").all()) {
+      const url = (await link.getAttribute("href"))!;
+      await link.click();
+      const chapter = page.locator("#chapter a");
+      await expect(chapter).toHaveAttribute("href", url);
+      const palette = () => page.locator("body").evaluate(el => {
+        const css = getComputedStyle(el);
+        return ["--stock","--signal","--ink","--serif"].map(key => css.getPropertyValue(key));
+      });
+      const colors = await palette();
+      expect(colors.every(Boolean)).toBe(true);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+      await chapter.click();
+      await expect(page.locator(".paths [aria-current=page]")).toHaveAttribute("data-nav-href", url);
+      await expect(page.locator(".folio-band")).toHaveCount(1);
+      expect(await palette()).toEqual(colors);
+      await page.goBack();
+      await expect(page.locator(".paths [aria-current=location]")).toHaveAttribute("href", url);
+    }
+  });
+}

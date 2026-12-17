@@ -35,15 +35,13 @@ for (const viewport of [
     await page.setViewportSize(viewport);
     await page.goto("/research/?view=current");
     await page.locator('.research-overview a[href$="#efficient-model-execution"]').click();
-    if (viewport.name === "mobile") await page.getByRole("button", { name: "Menu" }).click();
-    const switcher = viewport.name === "mobile" ? page.locator(".mobile-nav__panel .language-switcher") : page.locator(".utility-nav .language-switcher");
+    const switcher = page.locator(".utility-nav .language-switcher");
     await expect(switcher.getByRole("link", { name: "한국어" })).toHaveAttribute("href", "/ko/research/?view=current#efficient-model-execution");
     await switcher.getByRole("link", { name: "한국어" }).click();
     await expect(page).toHaveURL(/\/ko\/research\/\?view=current#efficient-model-execution$/);
     await expect(page.locator("#efficient-model-execution")).toBeFocused();
 
-    if (viewport.name === "mobile") await page.getByRole("button", { name: "메뉴" }).click();
-    const koreanSwitcher = viewport.name === "mobile" ? page.locator(".mobile-nav__panel .language-switcher") : page.locator(".utility-nav .language-switcher");
+    const koreanSwitcher = page.locator(".utility-nav .language-switcher");
     await koreanSwitcher.getByRole("link", { name: "EN" }).click();
     await expect(page).toHaveURL(/\/research\/\?view=current#efficient-model-execution$/);
     await expect(page.locator("#efficient-model-execution")).toBeFocused();

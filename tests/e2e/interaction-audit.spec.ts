@@ -154,17 +154,11 @@ test("theme, locale, and mobile-menu controls preserve observable state", async 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator(".paths a:visible")).toHaveCount(await page.locator(".paths a").count());
   await gotoPublicRoute(page, "/ko/about/");
-  const trigger = page.getByRole("button", { name: "메뉴" });
-  await trigger.click();
-  const panel = page.locator("[data-mobile-nav-panel]");
-  await expect(panel).toBeVisible();
-  const panelBounds = await panel.boundingBox();
-  expect(panelBounds).not.toBeNull();
-  const outsideY = panelBounds!.y + panelBounds!.height + 16;
-  expect(outsideY).toBeLessThan(page.viewportSize()!.height);
-  await page.mouse.click(4, outsideY);
-  await expect(panel).toBeHidden();
-  await expect(trigger).toBeFocused();
+  await expect(page.locator(".utility-nav .language-switcher")).toBeVisible();
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme", beforeTheme ?? "");
+  await page.locator('.paths a[href="/ko/research/"]').click();
+  await expect(page.locator('.paths [aria-current]')).toHaveText("Research");
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme", beforeTheme ?? "");
 });
 
 test("project kind and product status are visible while Studio integration stays secondary", async ({ page }) => {
@@ -344,20 +338,12 @@ test("signature motion is perceptible and remains optional", async ({ page }) =>
   expect(await heroTitle.boundingBox()).toEqual(titleBounds);
 
   await gotoPublicRoute(page, "/research/");
-  const pageHeader = page.locator(".page-header");
-  await expect(pageHeader).toHaveCSS("animation-name", "site-page-rail-enter");
-  const railSizes = await pageHeader.evaluate((element) => {
-    const [animation] = element.getAnimations();
-    if (!animation) return null;
-    animation.pause();
-    animation.currentTime = 0;
-    const start = getComputedStyle(element).backgroundSize;
-    animation.currentTime = animation.effect?.getTiming().duration as number;
-    const end = getComputedStyle(element).backgroundSize;
-    return { start, end };
-  });
-  expect(railSizes).not.toBeNull();
-  expect(railSizes!.start).not.toBe(railSizes!.end);
+  const number = page.locator(".chapter-title .number");
+  await expect(number).toHaveCSS("animation-name", "chapter-key");
+  await expect(number).toHaveCSS("transform", "none");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(number).toHaveCSS("animation-name", "none");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
 
   await gotoPublicRoute(page, "/projects/");
   const evidence = page.locator(".walkthrough__screens").first();

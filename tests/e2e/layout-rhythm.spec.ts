@@ -83,6 +83,7 @@ test("workflow motion traces the selected public path without moving content", a
   await page.goto("/projects/gnaroshi-dev/");
   const diagram = page.locator("[data-system-explorer]");
   const control = diagram.locator('.system-diagram__svg--desktop [data-explorer-control="studio"]');
+  await page.addStyleTag({content: ".system-diagram__edge { animation-play-state:paused !important; }"});
   await control.click();
   const downstream = diagram.locator('.system-diagram__svg--desktop .system-diagram__edge[data-relation="downstream"]').first();
   await expect(downstream).toHaveCSS("animation-name", "system-flow-trace");

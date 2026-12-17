@@ -40,11 +40,11 @@ for (const viewport of qaViewports) {
   });
 }
 
-for (const [locale, route, navName, menuName] of [
-  ["en", "/", "Primary navigation", "Menu"],
-  ["ko", "/ko/", "Primary navigation", "메뉴"]
+for (const [locale, route, navName] of [
+  ["en", "/", "Primary navigation"],
+  ["ko", "/ko/", "Primary navigation"]
 ] as const) {
-  test(`${locale} navigation, theme, language, and mobile drawer controls remain stable`, async ({ page }) => {
+  test(`${locale} navigation, theme, language, and mobile navigation controls remain stable`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await gotoPublicRoute(page, route);
     const nav = page.getByRole("navigation", { name: navName });
@@ -68,17 +68,12 @@ for (const [locale, route, navName, menuName] of [
     await page.setViewportSize({ width: 360, height: 800 });
     await page.reload();
     await expect(nav).toBeVisible();
-    await gotoPublicRoute(page, route+"about/");
-    const menu = page.getByRole("button", { name: menuName });
-    const headerMobileBefore = await page.locator(".site-header").boundingBox();
-    await menu.click();
-    await expect(menu).toHaveAttribute("aria-expanded", "true");
-    await expect(page.locator("[data-mobile-nav-panel]")).toBeVisible();
-    const headerMobileAfter = await page.locator(".site-header").boundingBox();
-    expect(headerMobileAfter?.height).toBe(headerMobileBefore?.height);
-    await page.keyboard.press("Escape");
-    await expect(page.locator("[data-mobile-nav-panel]")).toBeHidden();
-    await expect(menu).toBeFocused();
+    const before = await page.locator(".site-header").boundingBox();
+    await page.locator('.byline a[href$="/about/"]').click();
+    await expect(nav.locator('[aria-current="page"]')).toHaveText("About");
+    await expect(page.locator(".utility-nav .language-switcher")).toBeVisible();
+    await expect(page.locator("[data-theme-toggle]")).toBeVisible();
+    expect((await page.locator(".site-header").boundingBox())?.height).toEqual(before?.height);
   });
 }
 

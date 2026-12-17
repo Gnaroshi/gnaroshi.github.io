@@ -152,8 +152,10 @@ test("header switches before navigation can wrap", async ({ page }) => {
     await gotoPublicRoute(page, "/");
     await expect(page.locator(".paths")).toBeVisible();
     await gotoPublicRoute(page, "/about/");
-    await expect(page.locator(".desktop-nav")).toBeHidden();
-    await expect(page.locator("[data-mobile-nav-trigger]")).toBeVisible();
+    await expect(page.locator(".paths")).toBeVisible();
+    const rows = await page.locator(".paths > *").evaluateAll(items => items.map(item => item.getBoundingClientRect().top));
+    expect(new Set(rows).size).toBe(1);
+    expect((await page.locator(".site-header").boundingBox())!.height).toBe(101);
   }
 });
 

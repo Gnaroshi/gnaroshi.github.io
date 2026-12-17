@@ -21,15 +21,15 @@ for (const viewport of viewports) {
   });
 }
 
-test("Korean mobile navigation fits in the menu", async ({ page }) => {
+test("Korean mobile navigation fits on the second row", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await gotoPublicRoute(page, "/ko/");
   await expect(page.locator(".paths a:visible")).toHaveCount(await page.locator(".paths a").count());
   await gotoPublicRoute(page, "/ko/research/");
-  const trigger = page.getByRole("button", { name: "메뉴" });
-  await trigger.click();
-  const panel = page.locator("[data-mobile-nav-panel]");
+  const panel = page.locator(".paths");
   await expect(panel).toBeVisible();
+  await expect(panel.locator('[aria-current]')).toHaveText("Research");
+  expect(await panel.evaluate(nav => nav.scrollWidth <= nav.clientWidth)).toBe(true);
   await expect(page.locator(".utility-nav .language-switcher")).toHaveAttribute("aria-label", "언어");
   const box = await panel.boundingBox();
   expect(box?.width ?? 9999).toBeLessThanOrEqual(390);
