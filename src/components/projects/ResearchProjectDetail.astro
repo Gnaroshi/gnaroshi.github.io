@@ -4,7 +4,6 @@ import { getProjectUi } from "../../data/projectUi";
 import type { ProjectStory } from "../../data/projectStories";
 import type { Locale } from "../../i18n/types";
 import ProjectAtAGlance from "./ProjectAtAGlance.astro";
-import ProjectDetailHeader from "./ProjectDetailHeader.astro";
 import ProjectScenario from "./ProjectScenario.astro";
 import ProjectStoryFacts from "./ProjectStoryFacts.astro";
 interface Props { project: ResearchProjectFacts; story: ProjectStory; locale: Locale }
@@ -17,7 +16,6 @@ const currentEvidence = story.detail.currentEvidence as string;
 const unknowns = story.detail.unknowns as readonly string[];
 ---
 <div data-project-template="research">
-  <ProjectDetailHeader project={project} story={story} locale={locale}/>
   <section class="run-comparison" id="project-evidence">
     <h2 id="research-question">{question}</h2>
     <dl>

@@ -6,7 +6,6 @@ import type { Locale } from "../../i18n/types";
 import ManagedApplicationsWorkflow from "../system/ManagedApplicationsWorkflow.astro";
 import SystemWorkflow from "../system/SystemWorkflow.astro";
 import ProjectAtAGlance from "./ProjectAtAGlance.astro";
-import ProjectDetailHeader from "./ProjectDetailHeader.astro";
 import ProjectScenario from "./ProjectScenario.astro";
 import ProjectSectionNavigation from "./ProjectSectionNavigation.astro";
 import ProjectStoryFacts from "./ProjectStoryFacts.astro";
@@ -18,7 +17,6 @@ const boundaries = story.detail.repositoryBoundaries as readonly string[];
 const verification = story.detail.deploymentVerification as readonly string[];
 ---
 <div data-project-template="infrastructure">
-  <ProjectDetailHeader project={project} story={story} locale={locale}/>
   <ProjectSectionNavigation locale={locale}/>
   <div id="project-evidence"><SystemWorkflow locale={locale} variant="full" showBuildDetails/></div>
   <ProjectScenario scenario={story.scenario}/>

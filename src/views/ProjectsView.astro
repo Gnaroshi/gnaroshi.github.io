@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import PageHeader from "../components/layout/PageHeader.astro";
+import SectionTitle from "../skylight/components/SectionTitle.astro";
 import PageShell from "../components/layout/PageShell.astro";
 import FeaturedApplicationCard from "../components/projects/FeaturedApplicationCard.astro";
 import ProjectCardHeader from "../components/projects/ProjectCardHeader.astro";
@@ -33,8 +33,8 @@ const labels = locale === "ko" ? {
 
 <BaseLayout locale={locale} title={translate(locale, "nav.projects")} description={translate(locale, "projects.intro")} width="wide" pageProgress>
   <PageShell class="projects-page">
-    <div class="projects-intro">
-      <PageHeader title={translate(locale, "projects.title")} />
+    <div class="projects-intro folio-band">
+      <SectionTitle chapter="Projects" locale={locale} title={translate(locale, "projects.title")} mark="terminal" />
       <ProjectFilters locale={locale}/>
     </div>
 
@@ -68,7 +68,6 @@ const labels = locale === "ko" ? {
 </BaseLayout>
 <style>
   .projects-intro { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between; gap:var(--space-3); }
-  .projects-page { gap:var(--space-4); }
   .projects-intro :global(.page-header) { margin-bottom:0; }
   .projects-page :global(.projects-overview) { border-block-end:1px solid var(--color-border-strong); }
   .projects-page :global(.projects-overview a[aria-current="location"]) { background:transparent; }

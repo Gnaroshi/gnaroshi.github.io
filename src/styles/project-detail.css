@@ -34,3 +34,17 @@
 .project-detail .system-workflow,.project-detail .managed-applications{padding-top:0;border-top:0}
 @media(min-width:768px){.split-section{grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-7)}}
 @media(max-width:520px){.project-hero h1{font-size:var(--text-2xl)}.at-a-glance dl,.technical-facts dl{grid-template-columns:1fr}.at-a-glance dl>div:nth-child(odd),.technical-facts dl>div:nth-child(odd){padding-right:0}.project-hero__identity{align-items:flex-start}}
+.project-banner { display:grid; gap:var(--space-4); }
+.project-hero h1 { max-width:none; font-weight:640; }
+.status-row { font:.88rem/1.5 var(--mono); }
+.status-row strong { display:flex; align-items:center; gap:8px; }
+.status-row strong::before { content:""; width:9px; height:9px; border-radius:2px; background:var(--signal); }
+.project-detail h2 { font-size:1.65rem; font-weight:600; }
+.project-detail :is(dt,summary) { color:var(--red); }
+@media(min-width: 1100px) { .project-hero h1 { font-size:3.4rem; } }
+@media(max-width: 600px) {
+  .project-hero__identity { align-items:center; gap:.65rem; }
+  .project-hero h1 { font-size:1.7rem; }
+  .project-detail h2 { font-size:1.4rem; }
+  .status-row { font-size:.8rem; }
+}

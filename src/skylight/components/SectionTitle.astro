@@ -1,0 +1,19 @@
+---
+import { sections } from "../routes";
+import DeskMark from "./DeskMark.astro";
+import type { Locale } from "../../i18n/types";
+import { getLocalePath } from "../../i18n/utils";
+interface Props {
+  chapter: (typeof sections)[number];
+  title: string;
+  locale: Locale;
+  mark?: "terminal" | "typewriter";
+}
+const { chapter, title, locale, mark } = Astro.props;
+const href = getLocalePath(locale, "/") + "#" + chapter.toLowerCase();
+---
+<header class="page-header chapter-title">
+  <span class="number" aria-hidden="true">0{sections.indexOf(chapter) + 1}</span>
+  <h1>{title}</h1>
+  {mark && <a class="chapter-object" href={href} aria-label={locale === "ko" ? "홈의 " + chapter : chapter + " on the homepage"}><DeskMark kind={mark} /></a>}
+</header>

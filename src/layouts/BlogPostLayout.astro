@@ -74,18 +74,20 @@ const blogPosting = {
 >
   <FeatureStyles slot="head" styles={hasMath ? ["katex"] : []} />
   <article class="blog-post">
-    <Breadcrumbs showCurrent={false} label={locale === "ko" ? "현재 위치" : "Breadcrumb"} items={[
-      { name: "Home", href: locale === "ko" ? "/ko/" : "/", lang: "en" },
-      { name: "Blog", href: locale === "ko" ? "/ko/blog/" : "/blog/", lang: "en" },
-      { name: post.data.title, href: canonicalPath }
-    ]} />
-    <StructuredData data={blogPosting} />
-    <header class="blog-post__header">
-      <h1>{post.data.title}</h1>
-      <p class="lede">{post.data.description}</p>
-      <BlogMeta post={post} locale={locale} />
-      <TagList tags={post.data.tags} locale={locale} />
-    </header>
+    <div class="folio-band article-banner">
+      <Breadcrumbs showCurrent={false} label={locale === "ko" ? "현재 위치" : "Breadcrumb"} items={[
+        { name: "Home", href: locale === "ko" ? "/ko/" : "/", lang: "en" },
+        { name: "Blog", href: locale === "ko" ? "/ko/blog/" : "/blog/", lang: "en" },
+        { name: post.data.title, href: canonicalPath }
+      ]} />
+      <StructuredData data={blogPosting} />
+      <header class="blog-post__header">
+        <h1>{post.data.title}</h1>
+        <p class="lede">{post.data.description}</p>
+        <BlogMeta post={post} locale={locale} />
+        <TagList tags={post.data.tags} locale={locale} />
+      </header>
+    </div>
 
     <SeriesNav posts={seriesPosts} currentId={post.id} locale={locale} />
     <div class="blog-post__body">

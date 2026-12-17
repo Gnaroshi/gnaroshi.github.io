@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
+import ProjectDetailHeader from "../components/projects/ProjectDetailHeader.astro";
 import StructuredData from "../components/StructuredData.astro";
 import ExternalLink from "../components/common/ExternalLink.astro";
 import HeadingPermalinks from "../components/projects/HeadingPermalinks.astro";
@@ -34,7 +35,10 @@ const repositoryUrl = project.links.find((link) => link.id === "repository")?.hr
 
 <BaseLayout locale={locale} title={story.title} description={story.heroSummary} canonical={canonicalPath} type="article" width="wide" modifiedTime={project.updatedAt} articleTags={[...project.tags]} pageProgress>
   <article class:list={["project-detail", `project-detail--${project.kind}`]} data-project-kind={project.kind}>
-    <Breadcrumbs label={locale === "ko" ? "현재 위치" : "Breadcrumb"} items={[{name:"Home",href:getLocalePath(locale,"/"),lang:"en"},{name:"Projects",href:getLocalePath(locale,"/projects/"),lang:"en"},{name:story.title,href:canonicalPath}]}/>
+    <div class="folio-band project-banner">
+      <Breadcrumbs showCurrent={false} label={locale === "ko" ? "현재 위치" : "Breadcrumb"} items={[{name:"Home",href:getLocalePath(locale,"/"),lang:"en"},{name:"Projects",href:getLocalePath(locale,"/projects/"),lang:"en"},{name:story.title,href:canonicalPath}]}/>
+      <ProjectDetailHeader project={project} story={story} locale={locale} />
+    </div>
     <StructuredData data={{
       "@context":"https://schema.org","@type":repositoryUrl ? "SoftwareSourceCode" : "CreativeWork",name:story.title,description:story.heroSummary,
       url:new URL(canonicalPath,profile.domain).toString(),dateModified:project.updatedAt,author:{"@type":"Person",name:profile.publicAlias,url:profile.domain},keywords:project.tags,

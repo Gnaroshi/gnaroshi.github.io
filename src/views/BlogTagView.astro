@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import BlogCard from "../components/blog/BlogCard.astro";
-import SectionHeader from "../components/common/SectionHeader.astro";
+import SectionTitle from "../skylight/components/SectionTitle.astro";
 import { getLocalizedTagLabel } from "../i18n/tags";
 import type { Locale } from "../i18n/types";
 import { translate } from "../i18n/utils";
@@ -25,13 +25,8 @@ const alternateUrls = {
 ---
 
 <BaseLayout locale={locale} title={`${translate(locale, "writing.tags")}: ${label}`} description={`${label} · ${translate(locale, "common.items", { count: posts.length })}`} width="wide" alternateUrls={alternateUrls}>
-  <header class="page-header">
-    <p class="eyebrow">{translate(locale, "writing.tags")}</p>
-    <h1>{label}</h1>
-    <p class="lede" data-content-role="count">{translate(locale, "common.items", { count: posts.length })}</p>
-  </header>
-  <section class="section" aria-labelledby="tag-posts-heading">
-    <SectionHeader id="tag-posts-heading" title={translate(locale, "writing.all")} description={translate(locale, "writing.findDescription")} />
+  <div class="folio-band"><SectionTitle chapter="Blog" title={"#" + label} locale={locale} /></div>
+  <section class="section blog-catalog" aria-label={translate(locale, "writing.all")}>
     <div class="card-list">{posts.map((post) => <BlogCard post={post} locale={locale} allPosts={allPosts} />)}</div>
   </section>
 </BaseLayout>

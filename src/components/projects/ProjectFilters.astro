@@ -57,11 +57,12 @@ const choices=locale==="ko"?[["all","전체",LayoutGrid],["experiments","실험"
   .project-filters { display:flex; flex-wrap:wrap; gap:var(--space-2); }
   .project-filters[hidden] { visibility:hidden; }
   @media (scripting:none) { .project-filters[hidden] { display:none; } }
-  button { display:flex; align-items:center; gap:var(--space-2); min-height:44px; padding:var(--space-2) var(--space-3); border:0; color:var(--color-text-secondary); background:transparent; cursor:pointer; font:inherit; font-size:var(--text-sm); }
-  button[aria-pressed="true"] { background:var(--color-accent-soft); color:var(--color-accent); border-color:var(--color-accent); box-shadow:inset 0 -2px var(--color-accent); }
+  button { display:flex; align-items:center; gap:var(--space-2); min-height:44px; padding:var(--space-2) var(--space-3); border:1px solid var(--key); border-radius:6px; box-shadow:0 2px var(--relief); color:var(--color-text-secondary); background:var(--stock); cursor:pointer; font:inherit; font-size:var(--text-sm); }
+  button[aria-pressed="true"] { background:var(--color-accent-soft); color:var(--color-accent); border-color:var(--color-accent); box-shadow:inset 0 2px var(--line); }
+  button:hover { border-color:var(--red); }
   @media(max-width:599px) {
     .project-filters { gap:var(--space-1); width:100%; justify-content:space-between; }
-    button { font-size:var(--text-sm); min-width:44px; justify-content:center; padding-inline:var(--space-2); }
+    button { font-size:var(--text-sm); min-width:44px; justify-content:center; padding-inline:var(--space-1); flex:auto; }
     button :global(svg) { display:none; }
   }
 </style>

@@ -5,7 +5,6 @@ import type { ProjectStory } from "../../data/projectStories";
 import { formatLocalizedDate } from "../../i18n/date";
 import type { Locale } from "../../i18n/types";
 import ProjectAtAGlance from "./ProjectAtAGlance.astro";
-import ProjectDetailHeader from "./ProjectDetailHeader.astro";
 import WalkthroughMedia from "./WalkthroughMedia.astro";
 import ProjectStoryFacts from "./ProjectStoryFacts.astro";
 interface Props { project: ApplicationProjectFacts; story: ProjectStory; locale: Locale; hasPublicRepository: boolean }
@@ -13,7 +12,6 @@ const { project, story, locale, hasPublicRepository } = Astro.props;
 const labels = getProjectUi(locale);
 ---
 <div data-project-template="application">
-  <ProjectDetailHeader project={project} story={story} locale={locale}/>
   <section id="project-evidence" class="scenario" aria-labelledby="scenario-heading">
     <h2 id="scenario-heading">{story.scenario.title}</h2>
     {project.id === "contentdeck" ? <details class="playback-demo">

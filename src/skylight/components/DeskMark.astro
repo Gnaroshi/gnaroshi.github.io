@@ -1,0 +1,26 @@
+---
+import type { objects } from "../routes";
+interface Props { kind: (typeof objects)[number] }
+const { kind } = Astro.props;
+---
+<span class="desk-mark" aria-hidden="true">
+  <img src={"/sky/" + kind + ".webp"} alt="" width="1024" height="1024" draggable="false" />
+</span>
+<style>
+  .desk-mark {
+    display: block;
+    position: relative;
+    width: var(--mark-size, 52px);
+    flex: none;
+    aspect-ratio: 1;
+    overflow: clip;
+    pointer-events: none;
+  }
+  img { position: absolute; inset: 0 auto auto 0; width: 400%; height: auto; max-width: none; }
+  /* One turn across the same four rows of frames used on the workbench. */
+  @keyframes frame-column { to { transform: translateX(-100%); } }
+  @keyframes frame-row { to { translate: 0 -100%; } }
+  @media (prefers-reduced-motion:no-preference) {
+    :global(a:is(:hover,:focus-visible)) .desk-mark img { animation: frame-column 200ms steps(4) 4, frame-row 800ms steps(4); }
+  }
+</style>

@@ -3,7 +3,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import StructuredData from "../components/StructuredData.astro";
 import BlogSearch from "../components/blog/BlogSearch";
 import BlogLanguages from "../components/blog/BlogLanguages.astro";
-import PageHeader from "../components/layout/PageHeader.astro";
+import SectionTitle from "../skylight/components/SectionTitle.astro";
 import PageShell from "../components/layout/PageShell.astro";
 import { evidenceGates } from "../config/evidenceGates";
 import { formatLocalizedDate } from "../i18n/date";
@@ -43,9 +43,10 @@ const originalLanguage = locale === "ko" ? "영어 원문" : "Korean original";
     author: { "@type": "Person", name: profile.publicAlias, url: profile.domain }
   }} />
   <PageShell class="writing-page">
-  <PageHeader title={translate(locale, "writing.title")}>
+  <div class="folio-band blog-intro">
+    <SectionTitle chapter="Blog" locale={locale} title={translate(locale, "writing.title")} mark={posts.length ? "typewriter" : undefined} />
     {showArchive && <a href={getLocalePath(locale, "/blog/archive/")}>{translate(locale, "writing.archive")}</a>}
-  </PageHeader>
+  </div>
   <section class:list={["writing-index", posts.length === 0 && "writing-index--empty"]} aria-label={translate(locale, "writing.all")}>
     {posts.length === 0 ? <div class="app-empty-state"><p>{translate(locale, "writing.noPosts")}</p><a class="button button--primary" href={getLocalePath(locale, "/research/")}>{translate(locale, "writing.emptyAction")}</a></div> : showDiscovery ? <BlogSearch client:visible posts={posts.map((post) => toBlogPostPreview(post, allPosts))} tags={tags} locale={locale} messages={searchMessages} tagLabels={tagLabels} /> : <ol>{posts.map((post) => <li>
       <div class="writing-index__meta">
@@ -62,14 +63,16 @@ const originalLanguage = locale === "ko" ? "영어 원문" : "Korean original";
 </BaseLayout>
 
 <style>
+  .blog-intro { display:flex; align-items:center; justify-content:space-between; gap:12px; }
   .writing-index { display: grid; gap: var(--space-4); }
   .writing-index--empty .app-empty-state { padding:var(--space-5); background:var(--color-surface-muted); box-shadow:inset 4px 0 0 var(--color-identity-teal); }
   .writing-index > ol { padding: 0; margin: 0; list-style: none; }
-  .writing-index > ol > li { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: var(--space-3) var(--space-6); padding: var(--space-5) 0; border-block-start: 1px solid var(--color-border-strong); }
+  .writing-index > ol > li { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: var(--space-3) var(--space-6); padding: var(--space-5) 0;  }
+  .writing-index > ol > li + li { border-top:1px solid var(--line); }
   .writing-index__meta { grid-row: span 3; display: grid; align-content: start; gap: var(--space-2); color: var(--color-text-muted); font-size: var(--text-sm); }
-  .writing-index > ol h2 { font-size:1.625rem; line-height:1.36; text-wrap:balance; }
+  .writing-index > ol h2 { font-size:1.95rem; line-height:1.36; text-wrap:balance; }
   .writing-index > ol h2:lang(ko) a, .writing-index p:lang(ko) { word-break:keep-all; overflow-wrap:anywhere; }
-  .writing-index time { line-height:2; font-variant-numeric:tabular-nums; }
+  .writing-index time { font: .85rem/2 var(--mono); color:var(--red); }
   .writing-index h2 a { color: var(--color-text); text-decoration: none; }
   .writing-index h2 a:hover { color:var(--color-accent); text-decoration:underline; }
   .writing-index p { max-width: 66ch; color: var(--color-text-secondary); }
