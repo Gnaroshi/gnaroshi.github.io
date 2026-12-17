@@ -3,10 +3,12 @@ import { AxeBuilder } from "@axe-core/playwright";
 import sharp from "sharp";
 import assert from "node:assert/strict";
 import { serve } from "./preview.mjs";
-import { sections, sectionUrl, root } from "./routes.ts";
+import { sections, sectionUrl, root, objects } from "./routes.ts";
 
 const server = await serve();
-const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
+const browser = await chromium.launch({
+  args: ["--enable-unsafe-swiftshader"],
+});
 const errors = [];
 try {
   const context = await browser.newContext();
@@ -26,7 +28,9 @@ try {
     for (const width of [1440, 1024, 768, 390, 320]) {
       await page.setViewportSize({ width, height: width >= 1024 ? 940 : 850 });
       const reduced = width === 390;
-      await page.emulateMedia({ reducedMotion: reduced ? "reduce" : "no-preference" });
+      await page.emulateMedia({
+        reducedMotion: reduced ? "reduce" : "no-preference",
+      });
       const routes = [
         "",
         "1/",
@@ -118,15 +122,24 @@ try {
           };
           await verify(index);
           const canvas = page.locator("[data-machine] canvas");
+          const rig = page.locator("[data-machine]");
+          if (width === 1440 || width === 390) {
+            // A tall-page capture can deliver two opposite intersection changes together.
+            await page.screenshot({ fullPage: true });
+            await page.waitForTimeout(150);
+            const before = await rig.getAttribute("data-frames");
+            await page.waitForTimeout(120);
+            assert.equal(await rig.getAttribute("data-frames"), before, "no idle rendering");
+          }
           const pixels = await canvas.screenshot();
-          assert.ok((await sharp(pixels).stats()).channels[0].stdev > 10);
+          assert.ok((await sharp(pixels).stats()).channels[0].stdev > 24, "workbench is visible");
           if (index === 0) {
             // Project the center of the second label in the front row at the initial view.
             const rect = await canvas.boundingBox();
             const scale = Math.min(rect.width / 8.64, rect.height / 7.36);
             await page.mouse.click(
-              rect.x + rect.width / 2 - 1.17 * scale,
-              rect.y + rect.height / 2 + 1.87 * scale,
+              rect.x + rect.width / 2 - 1.31 * scale,
+              rect.y + rect.height / 2 + 1.75 * scale,
             );
             await verify(1);
             assert.notDeepEqual(pixels, await canvas.screenshot());
@@ -155,6 +168,31 @@ try {
             await page.keyboard.press("Escape");
             assert.equal(await page.locator("dialog[open]").count(), 0);
           }
+          const models = page.locator("[data-model]:visible");
+          assert.equal(await models.count(), [4, 3, 1, 1][index]);
+          if (width === 390 || (width === 1440 && !lang)) {
+            for (const model of await models.all()) {
+              assert.ok(objects.includes(await model.getAttribute("data-model")));
+              await model.scrollIntoViewIfNeeded();
+              await model.locator("img").evaluate((img) => img.decode());
+              const rect = await model.boundingBox();
+              assert.ok(Math.abs(rect.width - rect.height) < 1, "one frame per model");
+              const start = await model.screenshot();
+              await model.press("Enter");
+              await page.locator("[data-pose='4']:visible").waitFor();
+              assert.notDeepEqual(start, await model.screenshot());
+              await model.press("Home");
+              assert.equal(await model.getAttribute("data-pose"), "0");
+              const x = rect.x + rect.width / 2,
+                y = rect.y + rect.height / 2;
+              await page.mouse.move(x, y);
+              await page.mouse.down();
+              await page.mouse.move(x + 32, y, { steps: 4 });
+              await page.mouse.up();
+              assert.equal(await model.getAttribute("data-pose"), "13");
+              await model.press("Home");
+            }
+          }
         }
         assert.ok(
           await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
@@ -168,6 +206,13 @@ try {
   for (const i of sections.keys()) {
     await flat.goto(server.url + sectionUrl(i, false).slice(root.length));
     await flat.locator("[data-machine] img").evaluate((img) => img.decode());
+    await flat
+      .locator("[data-model]:visible img")
+      .first()
+      .evaluate((img) => {
+        img.loading = "eager";
+        return img.decode();
+      });
     assert.equal(await flat.locator(".chapter:visible").getAttribute("aria-label"), sections[i]);
   }
   if (errors.length) {

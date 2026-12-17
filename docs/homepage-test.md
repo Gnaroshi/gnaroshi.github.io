@@ -11,7 +11,7 @@ The common constraint here is keeping identity, direct project access and About 
 | Offset | Print cover, colored ink screens and project spreads | Stack artwork and copy, keep page turn controls |
 | Afterimage | Particle portrait morphs into an app icon; pointer displaces points | Tap the filmstrip; poster fallback |
 | Keyset | Physical shortcut pad with an embedded display, project keys and stage selector | Full-width rubber controls, no hardware keyboard needed |
-| Skylight | Four chapter parcels above an editorial spread | Permanent four-link strip, followed by the workbench and current chapter |
+| Skylight | Four chapter parcels on a drawing grid, with a camera, signal mast and selection monitor | Four direct links, compact workbench and rotating chapter objects |
 
 References checked Dec 15: [Bruno Simon](https://bruno-simon.com/) for spatial navigation without requiring a game; [Codrops](https://tympanus.net/codrops/category/tutorials/) for the 2026 procedural shader, canvas and pointer studies; [Josh Comeau](https://www.joshwcomeau.com/) and [Maggie Appleton](https://maggieappleton.com/) for legible direct destinations. These were document/implementation references, not device benchmarks. Poolsuite returned a JS placeholder; no interaction was verified there. No third-party art or research evidence was copied. Local Fontsource Latin subsets ship with their licenses.
 
@@ -25,7 +25,9 @@ The study build uses `WEBSITE_COMMIT`, `CONTENT_FEED_COMMIT`, and `BUILD_TIMESTA
 
 Study 6 opens on About. Append `research/`, `projects/` or `blog/` for the other chapters. All four are static destinations; the enhanced navigation updates the active spread, history and model together without reloading the scene. Its blog uses the website's public collection and translation rules. Article and individual project links retain their production destinations. The pre-study production source is preserved on `backup/homepage-2026-12-17`.
 
-Skylight uses an original text-to-image sky, generated without reference files. Neither the supplied wallpapers nor rejected drafts are distributed. The 1672 × 941 raster was sampled onto a 960 × 540 pixel grid and exported in integer steps up to 7680 × 4320, not generated natively at 8K. A responsive picture selects just one WebP. During packaging the actual Three.js arm is rendered to four transparent posters for first paint and no-WebGL browsers.
+Skylight uses a drawing grid and a bearing indicator tied to camera rotation. The earlier pixel sky is retained outside the build in `experiments/skies`. The arm uses one live Three.js renderer; the four fallback posters come from that same scene. Canvas resizing happens on the next visible frame, including after a browser restores the viewport.
+
+The nine chapter objects are build-time Three.js models, not research evidence. In the isolated packaging browser, `experiments/models.mjs` captures 16 views of each object with the workbench lighting. The page selects a frame from one lazy WebP per object. Drag or press the arrow keys to rotate, activate to turn a quarter, or press Home to reset. With reduced motion, turns are immediate. The static first frame and chapter links work without scripts.
 
 Use the normal deployment lock, clean input checkouts and host protections from [deployment](deployment.md). Instead of replacing the root, stage **only** `artifacts/homepage_test/` from the verified study revision at `homepage_test/` in the isolated deployment checkout. Do not publish the staging tree or other artifacts. Verify no unrelated diff, the original root build-info, sitemap, both homepages and all twenty preview pages. To retire only this overlay, revert its artifact commit in a fresh Pages checkout and verify the path-limited diff.
 
