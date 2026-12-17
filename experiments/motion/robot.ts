@@ -2,9 +2,11 @@ import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
-export async function robot(host: HTMLElement) {
-  const urls: string[] = JSON.parse(host.dataset.icons!);
-  const textures = await Promise.all(urls.map((url) => new T.TextureLoader().loadAsync(url)));
+export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
+  const urls: string[] = JSON.parse(host.dataset.icons || "[]");
+  const textures = plates
+    ? plates.map((plate) => new T.CanvasTexture(plate))
+    : await Promise.all(urls.map((url) => new T.TextureLoader().loadAsync(url)));
   const renderer = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.shadowMap.enabled = true;
@@ -81,7 +83,14 @@ export async function robot(host: HTMLElement) {
     }
     for (const [mat, parts] of batches) mesh(g, mergeGeometries(parts), mat);
   }
-  const floor = mesh(scene, new T.PlaneGeometry(36, 36), new T.ShadowMaterial({ opacity: 0.19 }), 0, -0.32, 0);
+  const floor = mesh(
+    scene,
+    new T.PlaneGeometry(36, 36),
+    new T.ShadowMaterial({ opacity: plates ? 0.095 : 0.19 }),
+    0,
+    -0.32,
+    0,
+  );
   floor.rotation.x = -Math.PI / 2;
   floor.castShadow = false;
   const stand = group(scene);
@@ -97,7 +106,8 @@ export async function robot(host: HTMLElement) {
     box(stand, orange, 6.35, 0.04, 0.12, 0, 0.302, z);
   }
   for (let i = 0; i < 12; i++) box(stand, gray, 0.08, 0.06, 0.06, -3 + i * 0.18, 0.01, 1.975, 0);
-  for (let i = 0; i < 4; i++) box(stand, i === 0 ? mint : black, 0.15, 0.07, 0.04, 2.4 + i * 0.2, 0.01, 1.98, 0);
+  for (let i = 0; i < 4; i++)
+    box(stand, i === 0 ? mint : black, 0.15, 0.07, 0.04, 2.4 + i * 0.2, 0.01, 1.98, 0);
   for (let i = 0; i < 6; i++) box(stand, gray, 0.12, 0.025, 1.12, -2.9 + i * 0.22, 0.178, -0.9, 0);
   const base = new T.Vector3(1.84, 1.16, -0.95);
   for (const [r, h, y, mat] of [
@@ -110,15 +120,17 @@ export async function robot(host: HTMLElement) {
     cylinder(stand, mat, r, h, base.x, y, base.z);
   }
   batch(stand);
+  const cases = [orange, mint, amber, plates ? paint(0xa69af6) : pale];
   const blocks = textures.map((texture, i) => {
     texture.colorSpace = T.SRGBColorSpace;
     texture.magFilter = T.NearestFilter;
     const g = group(scene, -2.34 + i * 1.55, 0.83, 1.02);
-    const mat = [orange, mint, amber, pale][i];
+    const mat = cases[i];
     box(g, mat, 1.06, 1.06, 1.06, 0, 0, 0, 0.105);
     box(g, black, 0.91, 0.91, 0.035, 0, 0, 0.519, 0.03);
     const sticker = new T.MeshBasicMaterial({ map: texture });
-    mesh(g, new T.PlaneGeometry(0.81, 0.81), sticker, 0, 0, 0.54);
+    const size = plates ? 0.89 : 0.81;
+    mesh(g, new T.PlaneGeometry(size, size), sticker, 0, 0, 0.54);
     box(g, black, 0.4, 0.03, 0.08, 0, 0.52, 0.26);
     batch(g);
     return g;
@@ -147,7 +159,8 @@ export async function robot(host: HTMLElement) {
     box(g, orange, length - 0.08, w, 0.49, length / 2, 0, 0, 0.14);
     box(g, i ? pale : orange, length * 0.54, w * 0.8, 0.54, length * 0.52, 0, 0, 0.085);
     box(g, black, length * 0.39, 0.135, 0.56, length * 0.52, 0, 0, 0.04);
-    for (let n = 0; n < 4; n++) box(g, i ? orange : amber, 0.09, 0.11, 0.575, length * 0.43 + 0.15 * n, 0, 0, 0);
+    for (let n = 0; n < 4; n++)
+      box(g, i ? orange : amber, 0.09, 0.11, 0.575, length * 0.43 + 0.15 * n, 0, 0, 0);
     const tube = new T.CatmullRomCurve3([
       new T.Vector3(0, 0.3, -0.12),
       new T.Vector3(0.5, w * 0.79, -0.11),
@@ -179,26 +192,37 @@ export async function robot(host: HTMLElement) {
   );
   lighting.rotation.x = -Math.PI / 2;
   lighting.castShadow = false;
-  let choice = 0,
-    held = 0,
+  const views = plates ? [0.27, 0.17, -0.1, -0.27] : [0.35, 0.2, -0.14, -0.56];
+  let choice = Number(host.dataset.start ?? 0),
+    held = choice,
     lifted = true,
-    azimuth = 0.35,
-    angle = 0.35,
+    azimuth = views[choice],
+    angle = azimuth,
     frame = 0,
     previous = 0;
-  let wristX = blocks[0].position.x,
-    height = reduced.matches ? 1.55 : 0.08;
+  let wristX = blocks[choice].position.x,
+    departure = wristX,
+    height = reduced.matches || plates ? 1.55 : 0.08;
   let visible = true,
     dirty = true,
     wasMoving = true;
   function draw(t: number) {
     frame = 0;
     if (!visible || document.hidden) return;
-    const rate = reduced.matches ? 1 : 1 - Math.exp(-Math.min(135, Math.max(0, t - previous)) / 84);
+    const rate = reduced.matches
+      ? 1
+      : 1 - Math.exp(-Math.min(135, Math.max(0, t - previous)) / (plates ? 54 : 84));
     previous = t;
     const target = blocks[choice].position.x;
+    if (reduced.matches) {
+      held = choice;
+      wristX = target;
+    }
     const putDown = held !== choice && height > 0.008;
-    if (!putDown) held = choice;
+    if (!putDown && held !== choice) {
+      departure = wristX;
+      held = choice;
+    }
     const traveling = Math.abs(target - wristX) > 0.025;
     if (!putDown) wristX += (target - wristX) * rate;
     height += ((putDown || traveling ? 0 : lifted ? 1.55 : 0) - height) * rate;
@@ -208,7 +232,12 @@ export async function robot(host: HTMLElement) {
     lighting.position.x = target;
     const span = Math.hypot(wristX - base.x, 1.02 - base.z);
     arm.rotation.y = Math.atan2(base.z - 1.02, wristX - base.x);
-    const rise = 0.83 + height + 1.4 - base.y;
+    // Clear adjacent parcels when the empty gripper is moving between topics.
+    const clearance =
+      plates && !putDown
+        ? Math.min(0.66, Math.abs(target - wristX) * 2, Math.abs(wristX - departure) * 2)
+        : 0;
+    const rise = 0.83 + height + 1.4 - base.y + clearance;
     const alpha = Math.atan2(rise, span),
       beta = Math.acos(Math.min(1, Math.hypot(span, rise) / (2 * length)));
     first.rotation.z = alpha + beta;
@@ -219,12 +248,13 @@ export async function robot(host: HTMLElement) {
     coupling.rotation.y = arm.rotation.y;
     angle += (azimuth - angle) * rate;
     camera.position.set(Math.sin(angle) * 14, 8, Math.cos(angle) * 14);
-    camera.lookAt(0, 2.1, 0);
+    camera.lookAt(0, plates ? 2.32 : 2.1, 0);
     const movingArm = putDown || traveling || Math.abs(height - (lifted ? 1.55 : 0)) > 0.003;
     // A camera drag does not move the light or any shadow caster.
     renderer.shadowMap.needsUpdate = movingArm || wasMoving;
     wasMoving = movingArm;
     renderer.render(scene, camera);
+    if (plates && !movingArm && Math.abs(azimuth - angle) <= 0.001) host.dataset.selected = String(choice);
     host.dataset.frames = String(Number(host.dataset.frames || 0) + 1);
     dirty = Math.abs(azimuth - angle) > 0.001 || movingArm;
     if (dirty) frame = requestAnimationFrame(draw);
@@ -240,7 +270,7 @@ export async function robot(host: HTMLElement) {
   const resize = new ResizeObserver(() => {
     const { clientWidth: w, clientHeight: h } = host;
     if (!w || !h) return;
-    const r = Math.max(3.38, (4.69 * h) / w);
+    const r = plates ? Math.max(3.68, (4.32 * h) / w) : Math.max(3.38, (4.69 * h) / w);
     camera.top = r;
     camera.bottom = -r;
     camera.left = (-r * w) / h;
@@ -270,7 +300,7 @@ export async function robot(host: HTMLElement) {
     update();
   };
   controls.querySelector<HTMLButtonElement>("[data-turn]")!.onclick = () => {
-    azimuth = 0.35;
+    azimuth = plates ? views[choice] : views[0];
     update();
   };
   let drag = 0,
@@ -281,15 +311,7 @@ export async function robot(host: HTMLElement) {
     drag = e.clientX;
     distance = 0;
   };
-  host.onpointermove = (e) => {
-    if (!host.hasPointerCapture(e.pointerId)) return;
-    distance += Math.abs(e.clientX - drag);
-    azimuth -= (e.clientX - drag) * 0.012;
-    drag = e.clientX;
-    update();
-  };
-  host.onpointerup = (e) => {
-    if (distance > 5 || !host.hasPointerCapture(e.pointerId)) return;
+  function hitBlock(e: PointerEvent) {
     const bounds = host.getBoundingClientRect();
     ray.setFromCamera(
       new T.Vector2(
@@ -299,8 +321,22 @@ export async function robot(host: HTMLElement) {
       camera,
     );
     const hit = ray.intersectObjects(blocks, true)[0];
-    if (!hit) return;
-    const selected = blocks.findIndex((b) => hit.object.parent === b);
+    return hit ? blocks.findIndex((b) => hit.object.parent === b) : -1;
+  }
+  host.onpointermove = (e) => {
+    if (!host.hasPointerCapture(e.pointerId)) {
+      if (plates && e.pointerType === "mouse") host.style.cursor = hitBlock(e) >= 0 ? "pointer" : "";
+      return;
+    }
+    distance += Math.abs(e.clientX - drag);
+    azimuth -= (e.clientX - drag) * 0.012;
+    if (plates) azimuth = T.MathUtils.clamp(azimuth, -0.92, 0.92);
+    drag = e.clientX;
+    update();
+  };
+  host.onpointerup = (e) => {
+    if (distance > 5 || !host.hasPointerCapture(e.pointerId)) return;
+    const selected = hitBlock(e);
     if (selected < 0) return;
     if (selected === choice) controls.querySelector<HTMLButtonElement>("[data-lift]")!.click();
     else host.dispatchEvent(new CustomEvent("pick-block", { detail: selected }));
@@ -312,12 +348,15 @@ export async function robot(host: HTMLElement) {
     visible = false;
     resize.disconnect();
     observer.disconnect();
+    host.onpointerup = host.onpointermove = host.onpointerdown = null;
+    host.style.cursor = "auto";
   });
   return {
     pick(i: number) {
+      delete host.dataset.selected;
       choice = i;
       lifted = true;
-      azimuth = [0.35, 0.2, -0.14, -0.56][i];
+      azimuth = views[i];
       label();
       update();
     },
