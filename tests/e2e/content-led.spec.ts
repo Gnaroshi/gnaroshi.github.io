@@ -101,12 +101,18 @@ for(const width of [1440,1024,768,430,390,360])for(const locale of ["en","ko"] a
     const directory=`artifacts/content-led-2026-10-15/matrix/${width}-${locale}-${theme}`;await mkdir(directory,{recursive:true});
     for(const route of routes){
       await page.goto(locale==="ko"?`/ko${route}`:route);
+      if (route === "/") {
+        const machine = page.locator("main [data-machine]");
+        await expect(machine).toHaveAttribute("data-ready", "3d");
+        await expect(machine).toHaveAttribute("data-frames", /^[1-9]\d*$/);
+        await expect(machine.locator("canvas")).toBeVisible();
+      }
+      await expect(page.locator("main canvas")).toHaveCount(route === "/" ? 1 : 0);
       // Paint each lazy region in its real viewport before a full-page capture.
       for(const image of await page.locator('main img').all())if(await image.isVisible()&&!await image.evaluate(img=>Boolean(img.closest('[inert],[aria-hidden="true"]')))){await image.scrollIntoViewIfNeeded();await image.evaluate((img:HTMLImageElement)=>img.decode());}
       await page.evaluate(()=>scrollTo({top:0,behavior:"instant"}));
       await page.screenshot({path:`${directory}/${route.replaceAll("/","")||"home"}.png`,fullPage:true});
       expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
-      await expect(page.locator("main canvas")).toHaveCount(0);
     }
   });
 }
