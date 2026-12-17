@@ -22,6 +22,14 @@ const title =
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {sky && (
+      <script is:inline>
+        try {
+          if (localStorage.getItem("skylight.theme") === "light")
+            document.documentElement.dataset.skylight = "light";
+        } catch {}
+      </script>
+    )}
     <meta name="robots" content="noindex,nofollow,noarchive" />
     <meta name="website-commit" content={revision} />
     <meta name="content-feed-commit" content={process.env.CONTENT_FEED_COMMIT} />

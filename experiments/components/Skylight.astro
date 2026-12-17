@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   ArrowDownToLine,
   ArrowUpFromLine,
+  Power,
   RotateCcw,
   X,
 } from "lucide-react";
@@ -24,6 +25,7 @@ const { p, section } = Astro.props;
 const { ko, copy, name } = p;
 const pages = [SkyProfile, SkyResearch, SkyProjects, SkyBlog];
 const reset = ko ? "로봇 시점 초기화" : "Reset viewpoint";
+const lamp = ko ? "작업등 · 다크 모드" : "Workbench lamp · dark mode";
 ---
 
 <div class="skylight" data-section={section}>
@@ -53,8 +55,32 @@ const reset = ko ? "로봇 시점 초기화" : "Reset viewpoint";
         <div class="registration" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <div class="bearing" aria-hidden="true"><div data-angle></div></div>
         <div data-machine data-start={section} aria-hidden="true">
-          <img src={root + "sky/workbench-" + section + ".webp"} width="960" height="720" alt="" />
+          <script is:inline define:vars={{ root, section }}>
+            const theme = document.documentElement.dataset.skylight === "light" ? "light" : "dark";
+            const poster = new Image(960, 720);
+            poster.alt = "";
+            poster.src = root + "sky/workbench-" + theme + "-" + section + ".webp";
+            document.currentScript.before(poster);
+          </script>
+          <noscript>
+            <img src={root + "sky/workbench-dark-" + section + ".webp"} width="960" height="720" alt="" />
+          </noscript>
         </div>
+        <button
+          class="pendant"
+          data-lamp
+          role="switch"
+          aria-checked="true"
+          aria-label={lamp}
+          title={lamp}
+          disabled
+        >
+          <span class="shade">
+            <img src={root + "sky/pendant-off.webp"} alt="" width="256" height="256" />
+            <img src={root + "sky/pendant-on.webp"} alt="" width="256" height="256" />
+          </span>
+          <span class="pull"><Power size={15} aria-hidden="true" /></span>
+        </button>
         <div hidden class="manipulate">
           <button data-turn aria-label={reset} title={reset}>
             <RotateCcw size={18} />

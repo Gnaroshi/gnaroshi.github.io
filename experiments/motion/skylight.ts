@@ -134,6 +134,29 @@ function bindSpecimens(page: HTMLElement, reduced: MediaQueryList) {
   }
 }
 
+function revealRows(page: HTMLElement, reduced: MediaQueryList) {
+  if (reduced.matches || !("IntersectionObserver" in window)) return;
+  const observer = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      observer.unobserve(target);
+      if (!reduced.matches && !target.matches(":focus-within"))
+        target.animate(
+          [
+            { opacity: 0.6, translate: "0 14px" },
+            { opacity: 1, translate: "0 0" },
+          ],
+          { duration: 440, easing: "cubic-bezier(.2,.8,.25,1)" },
+        );
+    }
+  });
+  page
+    .querySelectorAll(".profile-lead, .column, .topic + .topic, .journal article + article, footer")
+    .forEach((row) => {
+      observer.observe(row);
+    });
+}
+
 export function mountSkylight(page: HTMLElement) {
   const ko = document.documentElement.lang === "ko";
   const nav = [...document.querySelectorAll<HTMLAnchorElement>(".paths a")];
@@ -141,9 +164,61 @@ export function mountSkylight(page: HTMLElement) {
   const sheets = page.querySelectorAll<HTMLElement>(".chapter");
   const chapter = page.querySelector<HTMLElement>("#chapter")!;
   const stage = page.querySelector<HTMLElement>("[data-machine]")!;
-  const arm = import("./robot").then(({ robot }) => robot(stage, sections.map(sign))).catch(() => null);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let active = Number(page.dataset.section);
+  const lamp = page.querySelector<HTMLButtonElement>("[data-lamp]")!;
+  const poster = stage.querySelector("img")!;
+  let dark = document.documentElement.dataset.skylight !== "light";
+  function syncWorkbench() {
+    lamp.setAttribute("aria-checked", String(dark));
+    lamp.title = ko
+      ? dark
+        ? "라이트 모드로 전환"
+        : "다크 모드로 전환"
+      : dark
+        ? "Switch to light mode"
+        : "Switch to dark mode";
+    const src = root + "sky/workbench-" + (dark ? "dark-" : "light-") + active + ".webp";
+    if (!poster.hidden && poster.getAttribute("src") !== src) poster.src = src;
+  }
+  syncWorkbench();
+  const arm = import("./robot").then(({ robot }) => robot(stage, sections.map(sign))).catch(() => null);
+  lamp.disabled = false;
+  function switchLight() {
+    document.documentElement.dataset.skylight = dark ? "dark" : "light";
+    syncWorkbench();
+    arm.then((model) => model?.setLamp(dark));
+    if (!reduced.matches) {
+      lamp.getAnimations().forEach((a) => a.cancel());
+      lamp.animate(
+        ["none", "translateY(5px) rotate(-5deg)", "rotate(3deg)", "rotate(-1deg)", "none"].map(
+          (transform) => ({ transform, easing: "ease-in-out" }),
+        ),
+        { duration: 620 },
+      );
+    }
+  }
+  lamp.onclick = () => {
+    dark = !dark;
+    // Wipe between two legible palettes instead of interpolating text through grey.
+    if (!reduced.matches && document.startViewTransition) {
+      const bulb = lamp.getBoundingClientRect();
+      const x = bulb.left + bulb.width * 0.38,
+        y = bulb.top + bulb.height * 0.73;
+      const radius = Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)));
+      const style = document.documentElement.style;
+      style.setProperty("--source", x + "px " + y + "px");
+      style.setProperty("--reach", radius + "px");
+      document.startViewTransition(switchLight);
+    } else {
+      switchLight();
+    }
+    try {
+      localStorage.setItem("skylight.theme", dark ? "dark" : "light");
+    } catch {
+      // Switching still works when the browser blocks storage.
+    }
+  };
   const go = (index: number, push: boolean) => {
     if (index < 0 || index === active) return;
     active = index;
@@ -164,17 +239,32 @@ export function mountSkylight(page: HTMLElement) {
       link.setAttribute("aria-label", link.title);
     });
     page.dataset.section = String(index);
-    const poster = stage.querySelector("img")!;
-    if (!poster.hidden) poster.src = root + "sky/workbench-" + index + ".webp";
+    if (!poster.hidden) syncWorkbench();
     chapter.querySelector(".number")!.textContent = "0" + (index + 1);
     chapter.querySelector(".chapter-name")!.textContent = sections[index];
     sheets.forEach((sheet, j) => (sheet.hidden = j !== index));
     if (!reduced.matches) {
       sheets[index].getAnimations().forEach((a) => a.cancel());
-      sheets[index].animate([{ transform: "translateY(10px)" }, { transform: "none" }], {
-        duration: 245,
-        easing: "ease-out",
-      });
+      chapter.animate(
+        [
+          { translate: "0 6px", opacity: 0.55 },
+          { translate: "0 0", opacity: 1 },
+        ],
+        {
+          duration: 260,
+          easing: "ease-out",
+        },
+      );
+      sheets[index].animate(
+        [
+          { translate: "0 14px", opacity: 0.55 },
+          { translate: "0 0", opacity: 1 },
+        ],
+        {
+          duration: 380,
+          easing: "cubic-bezier(.2,.8,.25,1)",
+        },
+      );
     }
     arm.then((model) => model?.pick(index));
     if (push && chapter.getBoundingClientRect().top < 100) {
@@ -190,13 +280,7 @@ export function mountSkylight(page: HTMLElement) {
     }
   };
   stage.addEventListener("pick-block", (event) => go((event as CustomEvent<number>).detail, true));
-  stage.addEventListener(
-    "webglcontextlost",
-    () => {
-      stage.querySelector("img")!.src = root + "sky/workbench-" + active + ".webp";
-    },
-    true,
-  );
+  stage.addEventListener("webglcontextlost", () => queueMicrotask(syncWorkbench), true);
   document.addEventListener("click", (event) => {
     const a = (event.target as Element).closest("a");
     if (
@@ -226,4 +310,5 @@ export function mountSkylight(page: HTMLElement) {
   );
   bindGallery(page);
   bindSpecimens(page, reduced);
+  revealRows(page, reduced);
 }
