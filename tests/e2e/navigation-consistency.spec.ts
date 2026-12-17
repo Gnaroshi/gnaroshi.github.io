@@ -22,6 +22,13 @@ test("primary and utility navigation capability snapshots are stable across ever
       const normalized = [...desktop, ...utility].map((href) => String(href).replace(/^\/ko(?=\/|$)/, "").replace(/\/$/, "") || "/");
       expect(normalized, `${locale} ${route}`).toEqual(expected);
 
+      // The home workbench keeps its links visible on a second row instead of a drawer.
+      if (await page.locator(".workbench").count()) {
+        await page.setViewportSize({width: 360, height: 800});
+        await expect(page.locator(".paths a:visible")).toHaveCount(desktop.length);
+        await page.setViewportSize({width: 1280, height: 800});
+        continue;
+      }
       const mobile = await page.locator("[data-mobile-nav-panel] [data-nav-href]").evaluateAll((items) => items.map((item) => item.getAttribute("data-nav-href")));
       expect(mobile.map((href) => String(href).replace(/^\/ko(?=\/|$)/, "").replace(/\/$/, "") || "/"), `${locale} ${route} mobile`).toEqual(expected);
     }

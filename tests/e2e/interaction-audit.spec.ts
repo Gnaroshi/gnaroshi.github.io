@@ -108,10 +108,12 @@ test("every visible button has an observable action", async ({ page }) => {
   const actionable = 'button:visible:not([disabled]):not([data-heading-link]):not([role="tab"][aria-selected="true"]):not([inert] button):not([aria-hidden="true"] button)';
   for (const route of qaRoutes) {
     await gotoPublicRoute(page, route);
+    if (await page.locator(".workbench").count()) await page.waitForFunction(() => !!document.querySelector("[data-machine][data-ready]"));
     const buttons = page.locator(actionable);
     const count = await buttons.count();
     for (let index = 0; index < count; index += 1) {
       await gotoPublicRoute(page, route);
+      if (await page.locator(".workbench").count()) await page.waitForFunction(() => !!document.querySelector("[data-machine][data-ready]"));
       // A walkthrough arrow can disable itself, changing the actionable indices.
       const position = await buttons.nth(index).evaluate(el => Array.from(document.querySelectorAll("button")).indexOf(el as HTMLButtonElement));
       const button = page.locator("button").nth(position);
@@ -136,7 +138,7 @@ test("every visible button has an observable action", async ({ page }) => {
 
 test("theme, locale, and mobile-menu controls preserve observable state", async ({ page }) => {
   await gotoPublicRoute(page, "/");
-  const theme = page.locator(".utility-nav [data-theme-toggle]");
+  const theme = page.locator("[data-lamp]");
   const beforeTheme = await page.locator("html").getAttribute("data-theme");
   const beforeMeta = await page.locator('meta[name="theme-color"]').getAttribute("content");
   await theme.click();
@@ -150,7 +152,8 @@ test("theme, locale, and mobile-menu controls preserve observable state", async 
   await expect(page.locator("html")).toHaveAttribute("lang", "ko");
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.reload();
+  await expect(page.locator(".paths a:visible")).toHaveCount(await page.locator(".paths a").count());
+  await gotoPublicRoute(page, "/ko/about/");
   const trigger = page.getByRole("button", { name: "메뉴" });
   await trigger.click();
   const panel = page.locator("[data-mobile-nav-panel]");
@@ -329,15 +332,15 @@ test("signature motion is perceptible and remains optional", async ({ page }) =>
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await gotoPublicRoute(page, "/");
 
-  const heroTitle = page.locator(".identity-hero h1");
-  await expect(heroTitle).toHaveCSS("animation-name", "none");
+  const heroTitle = page.locator(".byline h1");
+  await expect(heroTitle).toHaveCSS("animation-name", "skylight-lift");
+  await page.evaluate(() => document.fonts.ready);
   await expect(heroTitle).toHaveCSS("transform", "none");
   await expect(page.locator(".site-main")).toHaveCSS("clip-path","none");
-  const print = page.locator(".identity-hero__art img");
+  await heroTitle.evaluate((el) => Promise.all(el.getAnimations().map(a=>a.finished)));
   const titleBounds = await heroTitle.boundingBox();
-  await page.locator('[data-print-edition="1"]').click();
-  await expect(page.locator(".identity-hero")).toHaveAttribute("data-edition", "1");
-  await expect.poll(() => print.evaluate(element => getComputedStyle(element).filter)).toContain("hue-rotate");
+  await page.locator('[data-lamp]').click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   expect(await heroTitle.boundingBox()).toEqual(titleBounds);
 
   await gotoPublicRoute(page, "/research/");
@@ -371,9 +374,10 @@ test("signature motion is perceptible and remains optional", async ({ page }) =>
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await gotoPublicRoute(page, "/");
-  await expect(page.locator(".identity-hero h1")).toHaveCSS("animation-name", "none");
-  await page.locator('[data-print-edition="1"]').click();
-  await expect(page.locator(".identity-hero__art img")).toHaveCSS("transform", "none");
+  await expect(page.locator(".byline h1")).toHaveCSS("animation-name", "none");
+  await page.locator("[data-chapter=research]").click();
+  await expect(page.locator("#research")).toBeVisible();
+  expect(await page.locator("#research").evaluate(el => el.getAnimations().length)).toBe(0);
   await gotoPublicRoute(page, "/projects/");
   const reducedEvidence = page.locator(".walkthrough__screens").first();
   await reducedEvidence.scrollIntoViewIfNeeded();
@@ -471,6 +475,7 @@ async function controlState(page: Page, button: ReturnType<Page["locator"]>) {
     disabled: await button.isDisabled(),
     screen: await button.evaluate(el => el.closest("[data-walkthrough]")?.querySelector('[data-active="true"] img')?.getAttribute("src")),
     theme: await page.locator("html").getAttribute("data-theme"),
+    openDialog: await page.locator("dialog[open]").evaluateAll(items => items.map(el => el.id)),
     bodyClass: await page.locator("body").getAttribute("class"),
     liveText: await page.locator('[aria-live]:visible').allInnerTexts()
   };

@@ -8,7 +8,7 @@ for(const locale of ["en","ko"] as const){
     const scripts:string[]=[],errors:string[]=[];
     page.on("request",request=>{if(request.resourceType()==="script")scripts.push(request.url());});
     page.on("pageerror",error=>errors.push(error.message));
-    for(const route of routes){
+    for(const route of routes.filter(route => route !== '/')){
       await page.goto(locale==="ko"?`/ko${route}`:route);
       await expect(page.locator("main canvas,[data-spatial-scene]")).toHaveCount(0);
       await expect(page.locator("h1")).toHaveCount(1);

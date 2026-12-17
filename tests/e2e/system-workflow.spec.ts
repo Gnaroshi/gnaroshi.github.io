@@ -22,7 +22,8 @@ test.describe("public system workflow", () => {
       await expect(workflow).toHaveCount(0);
       await expect(page.locator(".home-research, .identity-hero__bio")).toHaveCount(0);
       await expect(page.locator(".home-loop, #research-loop-heading")).toHaveCount(0);
-      await expect(page.locator("[data-selected-work]")).toBeVisible();
+      await expect(page.locator("#about .profile-lead")).toBeVisible();
+      await expect(page.locator("#projects")).toBeHidden();
     });
   }
 

@@ -52,7 +52,7 @@ test("404 variants are noindex and root 404 localizes the preserved path", async
 
 test("theme toggle updates color, label, icon state, and follows system without an override", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto("/about/");
   const toggle = page.locator(".utility-nav .theme-toggle");
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#f4f5f2");
   await expect(toggle).toHaveAttribute("aria-label", /dark/i);

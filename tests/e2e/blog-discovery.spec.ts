@@ -35,12 +35,13 @@ for (const locale of ["en", "ko"] as const) {
     const tagLink = page.locator(".archive-list .blog-tag-list a").first();
     const tagHref = await tagLink.count() ? await tagLink.getAttribute("href") : null;
     await page.goto(`${prefix}/`);
-    const recent = posts.filter((post) => post.stage === "substantive" && post.category !== "build-note").slice(0, 3);
-    const writingGroup = page.getByRole("region", { name: "Blog", exact: true }).filter({ has: page.locator(`a[href="${prefix}/blog/"]`) });
-    await expect(writingGroup).toHaveCount(recent.length > 0 ? 1 : 0);
-    await expect(writingGroup.locator(".editorial-record-list a")).toHaveCount(recent.length);
-    for (const href of await writingGroup.locator(".editorial-record-list a").evaluateAll((links) => links.map((link) => link.getAttribute("href")))) {
-      expect(posts.some((post) => post.stage === "substantive" && post.category !== "build-note" && post.href === href)).toBeTruthy();
+    if (posts.length) await page.locator('[data-chapter="blog"]').click();
+    const writingGroup = page.getByRole("region", { name: "Blog", exact: true });
+    await expect(writingGroup).toHaveCount(posts.length > 0 ? 1 : 0);
+    const links = writingGroup.locator("article h3 a");
+    await expect(links).toHaveCount(posts.length);
+    for (const post of posts) {
+      await expect(writingGroup.locator(`article h3 a[href="${post.href}"]`)).toHaveAttribute("hreflang", post.locale);
     }
 
     const rss = await (await request.get(`${prefix}/rss.xml`)).text();

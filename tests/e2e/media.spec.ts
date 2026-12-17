@@ -39,11 +39,12 @@ test.describe("approved public media", () => {
   for (const route of ["/", "/ko/"]) {
     test(`${route} renders a compact introduction and real project evidence`, async ({ page }) => {
       await gotoPublicRoute(page, route);
-      await expect(page.locator('main canvas')).toHaveCount(0);
-      await expect(page.locator(".identity-hero__art img")).toHaveAttribute("src", /gnaroshi-print/);
-      await expect(page.locator("[data-work-panel]:visible img")).toHaveCount(1);
-      await expect(page.locator("[data-work-panel]:visible [data-work-caption]")).toContainText(/Demo data|데모 데이터/);
-      const images = page.locator("main picture img");
+      await expect(page.locator("[data-machine] :is(canvas, img):visible").first()).toBeVisible();
+      await page.locator("[data-chapter=projects]").click();
+      await expect(page.locator(".gallery figure:visible figcaption")).toContainText(/Demo data|데모 데이터/);
+      const images = page.locator(".gallery figure:visible img");
+      await images.first().scrollIntoViewIfNeeded();
+      await images.first().evaluate((image: HTMLImageElement) => image.decode());
       await expect(images).toHaveCount(1);
       for (let index = 0; index < await images.count(); index += 1) {
         const image = images.nth(index);

@@ -109,7 +109,7 @@ test("theme SVG is optically centered in both themes", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   for (const theme of ["light", "dark"] as const) {
     await page.addInitScript((selectedTheme) => localStorage.setItem("theme", selectedTheme), theme);
-    await gotoPublicRoute(page, "/");
+    await gotoPublicRoute(page, "/about/");
     const button = page.locator(".theme-toggle");
     const icon = button.locator(theme === "light" ? ".theme-toggle__icon--moon svg" : ".theme-toggle__icon--sun svg");
     const [buttonBox, iconBox] = await Promise.all([button.boundingBox(), icon.boundingBox()]);
@@ -145,11 +145,13 @@ test("header switches before navigation can wrap", async ({ page }) => {
     await expect(nav).toBeVisible();
     const linkTops = await nav.locator("a").evaluateAll((links) => [...new Set(links.map((link) => Math.round(link.getBoundingClientRect().top)))]);
     expect(linkTops).toHaveLength(1);
-    expect(Math.round((await page.locator(".site-header").boundingBox())!.height)).toBe(width >= 1024 ? 68 : 64);
+    expect(Math.round((await page.locator(".site-header").boundingBox())!.height)).toBe(74);
   }
   for (const width of [768, 480, 360]) {
     await page.setViewportSize({ width, height: 800 });
     await gotoPublicRoute(page, "/");
+    await expect(page.locator(".paths")).toBeVisible();
+    await gotoPublicRoute(page, "/about/");
     await expect(page.locator(".desktop-nav")).toBeHidden();
     await expect(page.locator("[data-mobile-nav-trigger]")).toBeVisible();
   }
@@ -160,15 +162,18 @@ test("compact Hero and approved evidence media stay measurable", async ({ page }
     for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844 }]) {
       await page.setViewportSize(viewport);
       await gotoPublicRoute(page, locale);
-      const copy = await page.locator(".identity-hero h1").boundingBox();
+      const copy = await page.locator(".byline h1").boundingBox();
       expect(copy).not.toBeNull();
-      await expect(page.locator('main canvas')).toHaveCount(0);
-      const next=await page.locator('[data-selected-work]').boundingBox();
+      await expect(page.locator('[data-machine]')).toBeVisible();
+      const next=await page.locator('#chapter').boundingBox();
       expect(next!.y).toBeLessThan(viewport.height);
       expect(copy!.x + copy!.width).toBeLessThanOrEqual(viewport.width);
-      await expect(page.locator(".identity-hero__actions .button")).toHaveCount(1);
-      await expect(page.locator('.identity-hero__actions a[href$="/about/"]')).toHaveCount(1);
-      const images = page.locator("main picture img");
+      await expect(page.locator(".byline .outlinks")).toHaveCount(1);
+      await expect(page.locator('.byline a[href$="/about/"]')).toHaveCount(1);
+      await page.locator("[data-chapter=projects]").click();
+      const images = page.locator(".gallery figure:visible img");
+      await images.first().scrollIntoViewIfNeeded();
+      await images.first().evaluate((img: HTMLImageElement) => img.decode());
       for (let index = 0; index < await images.count(); index += 1) {
         const image = images.nth(index);
         const hidden = await image.evaluate(element=>Boolean(element.closest('[aria-hidden="true"]')));

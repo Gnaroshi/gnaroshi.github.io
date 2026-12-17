@@ -26,7 +26,7 @@ test("desktop navigation stays concise", async ({ page }) => {
 
 test("mobile menu traps focus, locks scroll, and returns focus on Escape", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/about/");
   const trigger = page.getByRole("button", { name: /menu/i });
   const panel = page.locator("[data-mobile-nav-panel]");
 

@@ -6,11 +6,11 @@ for (const [prefix, name] of [["", "Mingyu Jung"], ["/ko", "정민규"]] as cons
       await page.setViewportSize(viewport);
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(`${prefix}/`);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
-      const hero = page.locator(".identity-hero");
-      await expect(hero.locator(".identity-hero__art img")).toBeVisible();
-      await expect(page.locator('main a[href$="/research/"], main a[href*="/research/#"], main img[src*="flowvla"]')).toHaveCount(0);
-      const action = hero.locator(".identity-hero__actions a");
+      await expect(page.getByRole("heading", { level: 1 })).toContainText(name);
+      const hero = page.locator(".horizon");
+      await expect(hero.locator("[data-machine]")).toBeVisible();
+      await expect(page.locator('main #about a[href$="/research/"], main img[src*="flowvla"]')).toHaveCount(0);
+      const action = hero.locator(".byline a[href$='/about/']");
       await action.focus();
       await page.keyboard.press("Enter");
       await expect(page).toHaveURL(new RegExp(`${prefix}/about/$`));
