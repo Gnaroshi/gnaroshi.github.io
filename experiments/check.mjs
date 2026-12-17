@@ -3,6 +3,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import sharp from "sharp";
 import assert from "node:assert/strict";
 import { serve } from "./preview.mjs";
+import { sections, sectionUrl, root } from "./routes.ts";
 
 const server = await serve();
 const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
@@ -26,8 +27,17 @@ try {
       await page.setViewportSize({ width, height: width >= 1024 ? 940 : 850 });
       const reduced = width === 390;
       await page.emulateMedia({ reducedMotion: reduced ? "reduce" : "no-preference" });
-      for (let n = 0; n <= 5; n++) {
-        const id = lang + (n ? n + "/" : "");
+      const routes = [
+        "",
+        "1/",
+        "2/",
+        "3/",
+        "4/",
+        "5/",
+        ...sections.map((_, i) => sectionUrl(i, false).slice(root.length)),
+      ];
+      for (const [n, route] of routes.entries()) {
+        const id = lang + route;
         await page.goto(server.url + id);
         await page.evaluate(() => document.fonts.ready);
         assert.equal(
@@ -97,11 +107,69 @@ try {
           await page.locator("input").press("Home");
           assert.equal(await page.locator("output:visible").innerText(), "01/03");
         }
-        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), id + width);
+        if (n >= 6) {
+          const index = n - 6;
+          const verify = async (i) => {
+            assert.equal(new URL(page.url()).pathname, sectionUrl(i, !!lang));
+            assert.equal(await page.locator(".paths [aria-current]").innerText(), sections[i]);
+            assert.equal(await page.locator(".chapter:visible").getAttribute("aria-label"), sections[i]);
+            assert.equal(await page.locator(".language").getAttribute("href"), sectionUrl(i, !lang));
+            await page.locator('[data-machine][data-selected="' + i + '"]').waitFor();
+          };
+          await verify(index);
+          const canvas = page.locator("[data-machine] canvas");
+          const pixels = await canvas.screenshot();
+          assert.ok((await sharp(pixels).stats()).channels[0].stdev > 10);
+          if (index === 0) {
+            // Project the center of the second label in the front row at the initial view.
+            const rect = await canvas.boundingBox();
+            const scale = Math.min(rect.width / 8.64, rect.height / 7.36);
+            await page.mouse.click(
+              rect.x + rect.width / 2 - 1.17 * scale,
+              rect.y + rect.height / 2 + 1.87 * scale,
+            );
+            await verify(1);
+            assert.notDeepEqual(pixels, await canvas.screenshot());
+            await page.goBack();
+            await verify(0);
+            await page.goForward();
+            await verify(1);
+            await page.locator(".paths a").last().press("Enter");
+            await verify(3);
+            await page.locator("[data-step='1']").click();
+            await verify(0);
+          }
+          if (index === 1) {
+            await page.locator(".topic summary").first().click();
+            await page.locator(".topic details[open]").waitFor();
+          }
+          if (index === 2) {
+            await page.locator("[data-app-index]").last().click();
+            await page.locator("[data-frame='0']:visible").click();
+            assert.equal(await page.locator(".gallery h3:visible").innerText(), "ContentDeck");
+            assert.equal(await page.locator(".gallery figure:visible").count(), 1);
+          }
+          if (index === 1 || index === 2) {
+            await page.locator("[data-zoom]:visible").first().click();
+            await page.locator(".lightbox[open] img").evaluate((img) => img.decode());
+            await page.keyboard.press("Escape");
+            assert.equal(await page.locator("dialog[open]").count(), 0);
+          }
+        }
+        assert.ok(
+          await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+          id + width,
+        );
       }
-      console.log(lang || "en", width, "six routes");
+      console.log(lang || "en", width, routes.length, "routes");
     }
   console.log(checked.size, "local destinations");
+  const flat = await browser.newPage({ javaScriptEnabled: false });
+  for (const i of sections.keys()) {
+    await flat.goto(server.url + sectionUrl(i, false).slice(root.length));
+    await flat.locator("[data-machine] img").evaluate((img) => img.decode());
+    assert.equal(await flat.locator(".chapter:visible").getAttribute("aria-label"), sections[i]);
+  }
   if (errors.length) {
     console.error(JSON.stringify(errors.slice(0, 8)));
     process.exitCode = 1;
