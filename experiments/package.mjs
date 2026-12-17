@@ -3,7 +3,8 @@ import sharp from "sharp";
 import { serve } from "./preview.mjs";
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
-import { sections, sectionUrl, root, editions } from "./routes.ts";
+import { sections, sectionUrl, root, editions, objects } from "./routes.ts";
+import { resolve } from "node:path";
 
 const out = "artifacts/homepage_test/";
 const sha = (cwd) => execFileSync("git", ["rev-parse", "HEAD"], { cwd, encoding: "utf8" }).trim();
@@ -38,12 +39,54 @@ writeFileSync(
 );
 
 const server = await serve();
-const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
+const browser = await chromium.launch({
+  args: ["--enable-unsafe-swiftshader"],
+});
 try {
   mkdirSync(out + "covers", { recursive: true });
-  const page = await browser.newPage({ viewport: { width: 1440, height: 980 }, reducedMotion: "reduce" });
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 980 },
+    reducedMotion: "reduce",
+  });
+  const studio = await browser.newPage();
+  // Load the build-only scene and its pinned Three modules without exposing the source tree.
+  const modules = {
+    "three.module.js": "node_modules/three/build/three.module.js",
+    "three.core.js": "node_modules/three/build/three.core.js",
+    "rounded.js": "node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js",
+    "models.mjs": "experiments/models.mjs",
+  };
+  for (const [name, path] of Object.entries(modules)) {
+    await studio.route("**/" + name, (r) =>
+      r.fulfill({ path: resolve(path), contentType: "text/javascript" }),
+    );
+  }
+  await studio.route("**/studio", (r) =>
+    r.fulfill({
+      contentType: "text/html",
+      body: '<script type="importmap">{"imports":{"three":"./three.module.js","three/addons/geometries/RoundedBoxGeometry.js":"./rounded.js"}}</script>',
+    }),
+  );
+  await studio.goto(server.url + "studio");
+  const photos = await studio.evaluate(
+    async (names) => (await import("./models.mjs")).photograph(names),
+    objects,
+  );
+  mkdirSync(out + "sky", { recursive: true });
+  for (const name of objects) {
+    const image = Buffer.from(photos[name], "base64");
+    if ((await sharp(image).metadata()).format !== "webp") throw Error(name);
+    writeFileSync(out + "sky/" + name + ".webp", image);
+    await page.route("**/sky/" + name + ".webp", (route) =>
+      route.fulfill({ body: image, contentType: "image/webp" }),
+    );
+  }
+  await studio.close();
   // Render a transparent, selection-specific poster from the actual rig for no-WebGL and first paint.
-  const rig = await browser.newPage({ viewport: { width: 1440, height: 980 }, reducedMotion: "reduce" });
+  const rig = await browser.newPage({
+    viewport: { width: 1440, height: 980 },
+    reducedMotion: "reduce",
+  });
   await rig.route("**/sky/workbench-*.webp", (route) => route.fulfill({ status: 204 }));
   for (const index of sections.keys()) {
     await rig.goto(server.url + sectionUrl(index, false).slice(root.length));

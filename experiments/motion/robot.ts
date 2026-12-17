@@ -7,7 +7,11 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
   const textures = plates
     ? plates.map((plate) => new T.CanvasTexture(plate))
     : await Promise.all(urls.map((url) => new T.TextureLoader().loadAsync(url)));
-  const renderer = new T.WebGLRenderer({ alpha: true, antialias: true, powerPreference: "low-power" });
+  const renderer = new T.WebGLRenderer({
+    alpha: true,
+    antialias: true,
+    powerPreference: "low-power",
+  });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFShadowMap;
@@ -15,24 +19,31 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
     camera = new T.OrthographicCamera(-5, 5, 4, -4, 0.1, 90);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const sun = new T.DirectionalLight(0xfff7df, 3.1);
-  sun.position.set(3, 10, 6);
+  sun.position.set(plates ? -4 : 3, 10, 6);
   sun.castShadow = true;
   sun.shadow.mapSize.set(768, 768);
   renderer.shadowMap.autoUpdate = false;
-  Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 0.1, far: 25 });
+  Object.assign(sun.shadow.camera, {
+    left: -6,
+    right: 6,
+    top: 6,
+    bottom: -6,
+    near: 0.1,
+    far: 25,
+  });
   sun.shadow.normalBias = 0.018;
   const rim = new T.DirectionalLight(0xb6e2ff, 2.15);
-  rim.position.set(-4, 4, -4);
+  rim.position.set(plates ? 4 : -4, 4, -4);
   scene.add(new T.HemisphereLight(0xffffff, 0xb3ad9b, 1.7), sun, rim);
   const paint = (color: number, metalness = 0.15, roughness = 0.55) =>
     new T.MeshStandardMaterial({ color, metalness, roughness });
-  const orange = paint(0xf65007),
+  const orange = paint(plates ? 0xed531c : 0xf65007),
     amber = paint(0xff912e),
     black = paint(0x20252a, 0.43),
     gray = paint(0x525c63, 0.45),
-    pale = paint(0xe0e3de),
+    pale = paint(plates ? 0xe6decb : 0xe0e3de),
     metal = paint(0xc6d1d4, 0.55),
-    mint = paint(0x28cab4);
+    mint = paint(plates ? 0x269f95 : 0x28cab4);
   const group = (parent: T.Object3D, x = 0, y = 0, z = 0) => {
     const g = new T.Group();
     parent.add(g);
@@ -86,7 +97,7 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
   const floor = mesh(
     scene,
     new T.PlaneGeometry(36, 36),
-    new T.ShadowMaterial({ opacity: plates ? 0.095 : 0.19 }),
+    new T.ShadowMaterial({ opacity: plates ? 0.16 : 0.19 }),
     0,
     -0.32,
     0,
@@ -119,8 +130,104 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
   ] as const) {
     cylinder(stand, mat, r, h, base.x, y, base.z);
   }
+  const cases = [orange, mint, amber, plates ? paint(0x8584d6) : pale];
+  let selectSign: ((index: number) => void) | undefined;
+  if (plates) {
+    // A soft contact print anchors the feet even with a very low sun angle.
+    const print = document.createElement("canvas");
+    print.width = 384;
+    print.height = 256;
+    const brush = print.getContext("2d")!;
+    brush.fillStyle = "#30281c";
+    brush.shadowColor = "#30281c";
+    brush.shadowBlur = 17;
+    brush.beginPath();
+    brush.roundRect(35, 38, 314, 180, 14);
+    brush.fill();
+    const shade = mesh(
+      scene,
+      new T.PlaneGeometry(8.2, 5.55),
+      new T.MeshBasicMaterial({
+        map: new T.CanvasTexture(print),
+        transparent: true,
+        opacity: 0.42,
+        depthWrite: false,
+      }),
+      0,
+      -0.315,
+      0,
+    );
+    shade.castShadow = shade.receiveShadow = false;
+    shade.rotation.x = -Math.PI / 2;
+    const cable = (points: number[][]) => {
+      const path = new T.CatmullRomCurve3(points.map(([x, y, z]) => new T.Vector3(x, y, z)));
+      mesh(stand, new T.TubeGeometry(path, 36, 0.042, 6, false), black);
+    };
+    // Instrument rack behind the conveyor, outside the gripper's sweep.
+    box(stand, black, 2.94, 0.23, 1.17, -1.52, 0.29, -1.01);
+    box(stand, pale, 2.87, 0.82, 1.12, -1.52, 0.77, -1.01, 0.12);
+    box(stand, black, 2.64, 0.58, 0.08, -1.52, 0.78, -0.437);
+    for (let i = 0; i < 4; i++) {
+      cylinder(stand, i === 3 ? orange : metal, 0.124, 0.132, -1.54 + 0.35 * i, 0.78, -0.338).rotation.x =
+        Math.PI / 2;
+      box(stand, black, 0.033, 0.091, 0.02, -1.54 + 0.35 * i, 0.82, -0.27, 0);
+    }
+    for (let i = 0; i < 5; i++)
+      box(stand, i === 0 ? mint : gray, 0.108, 0.19, 0.07, -2.65 + i * 0.16, 0.77, -0.37, 0.012);
+    box(stand, gray, 1.73, 0.12, 0.87, -1.8, 1.22, -1.07);
+    box(stand, pale, 1.91, 1.32, 1.14, -1.8, 1.88, -1.07, 0.18);
+    box(stand, black, 1.66, 1.03, 0.15, -1.8, 1.88, -0.516, 0.07);
+    for (let k = 0; k < 8; k++) box(stand, gray, 0.69, 0.015, 0.035, -1.81, 2.54, -1.44 + 0.093 * k, 0);
+    // The screen repeats the selected parcel's pictogram, never a simulated metric.
+    const signs = textures.map((map) => {
+      map.colorSpace = T.SRGBColorSpace;
+      const logo = map.clone();
+      logo.repeat.set(0.91, 0.65);
+      logo.offset.set(0.045, 0.35);
+      logo.needsUpdate = true;
+      return new T.MeshBasicMaterial({ map: logo });
+    });
+    const display = mesh(scene, new T.PlaneGeometry(1.24, 0.85), signs[0], -1.8, 1.88, -0.435);
+    display.castShadow = display.receiveShadow = false;
+    selectSign = (index) => {
+      display.material = signs[index];
+    };
+    cable([
+      [-2.7, 1.7, -1.2],
+      [-3.17, 1.5, -1.4],
+      [-3.13, 0.38, -1.55],
+      [-2, 0.23, -1.78],
+      [0.69, 0.22, -1.7],
+      [1.32, 0.44, -1.4],
+    ]);
+    cable([
+      [-0.81, 1.71, -1.06],
+      [-0.34, 1.61, -1.05],
+      [-0.21, 1.24, -0.87],
+      [-0.04, 0.41, -0.76],
+      [0.2, 0.23, -0.49],
+      [1.29, 0.24, -0.39],
+    ]);
+    // Stereo camera and a three-position signal mast.
+    cylinder(stand, black, 0.28, 0.18, 0.26, 0.26, -1.43);
+    cylinder(stand, metal, 0.067, 1.45, 0.26, 1.03, -1.43);
+    box(stand, black, 1.08, 0.37, 0.42, 0.26, 1.78, -1.43, 0.1);
+    for (const x of [-0.04, 0.56]) {
+      cylinder(stand, gray, 0.137, 0.13, x, 1.78, -1.2).rotation.x = Math.PI / 2;
+      cylinder(stand, mint, 0.08, 0.14, x, 1.78, -1.19).rotation.x = Math.PI / 2;
+    }
+    cylinder(stand, black, 0.22, 0.12, 3, 0.24, -1.54);
+    cylinder(stand, gray, 0.059, 2.19, 3, 1.32, -1.54);
+    [black, mint, black, amber, black, orange, black].forEach((mat, i) => {
+      cylinder(stand, mat, 0.154, i % 2 ? 0.24 : 0.055, 3, 2.38 + i * 0.145, -1.54);
+    });
+    for (const side of [-1, 1])
+      for (const z of [-1.7, 1.7]) {
+        cylinder(stand, black, 0.15, 0.08, 3.19 * side, 0.19, z);
+        cylinder(stand, metal, 0.087, 0.09, 3.19 * side, 0.2, z);
+      }
+  }
   batch(stand);
-  const cases = [orange, mint, amber, plates ? paint(0xa69af6) : pale];
   const blocks = textures.map((texture, i) => {
     texture.colorSpace = T.SRGBColorSpace;
     texture.magFilter = T.NearestFilter;
@@ -192,7 +299,8 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
   );
   lighting.rotation.x = -Math.PI / 2;
   lighting.castShadow = false;
-  const views = plates ? [0.27, 0.17, -0.1, -0.27] : [0.35, 0.2, -0.14, -0.56];
+  const views = plates ? [0.39, -0.24, -0.11, -0.27] : [0.35, 0.2, -0.14, -0.56];
+  const gauge = host.parentElement?.querySelector<HTMLElement>("[data-angle]");
   let choice = Number(host.dataset.start ?? 0),
     held = choice,
     lifted = true,
@@ -204,11 +312,31 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
     departure = wristX,
     height = reduced.matches || plates ? 1.55 : 0.08;
   let visible = true,
-    dirty = true,
     wasMoving = true;
+  let width = 0,
+    heightPx = 0,
+    resized = true;
   function draw(t: number) {
     frame = 0;
     if (!visible || document.hidden) return;
+    // Resizing clears the framebuffer. Never clear a parked rig between draws.
+    if (resized) {
+      const w = host.clientWidth,
+        h = host.clientHeight;
+      if (!w || !h) return;
+      if (w !== width || h !== heightPx) {
+        width = w;
+        heightPx = h;
+        const r = plates ? Math.max(3.68, (4.32 * h) / w) : Math.max(3.38, (4.69 * h) / w);
+        camera.top = r;
+        camera.bottom = -r;
+        camera.left = (-r * w) / h;
+        camera.right = -camera.left;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+      resized = false;
+    }
     const rate = reduced.matches
       ? 1
       : 1 - Math.exp(-Math.min(135, Math.max(0, t - previous)) / (plates ? 54 : 84));
@@ -230,6 +358,7 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
       block.position.y = 0.83 + (index === held ? height : 0);
     });
     lighting.position.x = target;
+    selectSign?.(choice);
     const span = Math.hypot(wristX - base.x, 1.02 - base.z);
     arm.rotation.y = Math.atan2(base.z - 1.02, wristX - base.x);
     // Clear adjacent parcels when the empty gripper is moving between topics.
@@ -247,6 +376,7 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
     grip.rotation.y = -arm.rotation.y;
     coupling.rotation.y = arm.rotation.y;
     angle += (azimuth - angle) * rate;
+    if (gauge) gauge.style.transform = "rotate(" + angle + "rad)";
     camera.position.set(Math.sin(angle) * 14, 8, Math.cos(angle) * 14);
     camera.lookAt(0, plates ? 2.32 : 2.1, 0);
     const movingArm = putDown || traveling || Math.abs(height - (lifted ? 1.55 : 0)) > 0.003;
@@ -254,13 +384,12 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
     renderer.shadowMap.needsUpdate = movingArm || wasMoving;
     wasMoving = movingArm;
     renderer.render(scene, camera);
+    if (!host.dataset.frames) host.querySelector("img")!.hidden = true;
     if (plates && !movingArm && Math.abs(azimuth - angle) <= 0.001) host.dataset.selected = String(choice);
     host.dataset.frames = String(Number(host.dataset.frames || 0) + 1);
-    dirty = Math.abs(azimuth - angle) > 0.001 || movingArm;
-    if (dirty) frame = requestAnimationFrame(draw);
+    if (Math.abs(azimuth - angle) > 0.001 || movingArm) frame = requestAnimationFrame(draw);
   }
   function update() {
-    dirty = true;
     if (reduced.matches) wasMoving = true;
     if (!frame && visible && !document.hidden) {
       previous = performance.now() - 16;
@@ -268,28 +397,19 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
     }
   }
   const resize = new ResizeObserver(() => {
-    const { clientWidth: w, clientHeight: h } = host;
-    if (!w || !h) return;
-    const r = plates ? Math.max(3.68, (4.32 * h) / w) : Math.max(3.38, (4.69 * h) / w);
-    camera.top = r;
-    camera.bottom = -r;
-    camera.left = (-r * w) / h;
-    camera.right = -camera.left;
-    camera.updateProjectionMatrix();
-    renderer.setSize(w, h, false);
+    resized = true;
     update();
   });
   resize.observe(host);
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    if (visible && dirty) update();
+  const observer = new IntersectionObserver((entries) => {
+    visible = entries[entries.length - 1].isIntersecting;
+    if (visible) update();
   });
   observer.observe(host);
   document.addEventListener("visibilitychange", () => {
     if (!document.hidden) update();
   });
   host.append(renderer.domElement);
-  host.querySelector("img")!.hidden = true;
   const controls = host.parentElement!.querySelector<HTMLElement>(".manipulate")!;
   controls.hidden = false;
   const label = () =>
