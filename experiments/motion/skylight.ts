@@ -22,7 +22,11 @@ function sign(name: string, index: number) {
   ctx.textAlign = "center";
   ctx.fillStyle = "#fffdf3";
   ctx.font = "bold 54px Arial";
-  ctx.fillText(name, 128, 222, 242);
+  // WebKit can drop the entire label if fillText needs to condense a long word.
+  const scale = Math.min(1, 242 / ctx.measureText(name).width);
+  ctx.translate(128, 222);
+  ctx.scale(scale, 1);
+  ctx.fillText(name, 0, 0);
   return c;
 }
 
