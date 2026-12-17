@@ -1,0 +1,84 @@
+---
+import { ArrowUpRight, Expand } from "lucide-react";
+import { projectFacts } from "../../src/data/facts/projects";
+import { getProjectStory, productStatusLabels } from "../../src/data/projectStories";
+import type { Portfolio } from "../data";
+interface Props {
+  p: Portfolio;
+}
+const {
+  p: { ko, apps, site, demo, detail },
+} = Astro.props;
+const lang = ko ? "ko" : "en";
+const order = [apps[1], apps[2], apps[0], ...apps.slice(3)];
+const status = (id: string) =>
+  productStatusLabels[lang][projectFacts.find((f) => f.id === id)!.productStatus];
+---
+
+<div class="software">
+  <div class="shelf" role="group" aria-label={ko ? "앱 선택" : "Select application"}>
+    {order.map((app, i) => (
+      <a href={app.href} data-app-index={i}>
+        <img src={app.icon} alt="" width="28" height="28" loading="lazy" />
+        {app.title}
+      </a>
+    ))}
+  </div>
+  <div class="gallery" aria-live="polite">
+    {order.map((app, i) => {
+      const start = app.screens.indexOf(app.primary);
+      return (
+        <article hidden={i !== 0}>
+          <div class="app-heading">
+            <div>
+              <small>{status(app.id)}</small>
+              <h3>{app.title}</h3>
+            </div>
+            <a class="go" href={app.href}>
+              {detail} <ArrowUpRight size={18} />
+            </a>
+          </div>
+          <p>{app.summary}</p>
+          {app.screens.map((shot, j) => (
+            <figure hidden={j !== start}>
+              <button data-zoom={shot.src} aria-label={(ko ? "화면 확대: " : "Enlarge: ") + shot.title}>
+                <img src={shot.src} width="960" height="600" alt={shot.alt} loading="lazy" />
+                <Expand size={18} />
+              </button>
+              <figcaption>
+                {shot.title} · {demo}
+              </figcaption>
+            </figure>
+          ))}
+          <div class="frames" role="group" aria-label={ko ? "앱 화면" : "App screens"}>
+            {app.screens.map((shot, j) => (
+              <button aria-pressed={j === start} data-frame={j}>
+                {shot.title}
+              </button>
+            ))}
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</div>
+{projectFacts
+  .filter((f) => f.kind !== "application")
+  .map((f) => {
+    const story = getProjectStory(lang, f.id);
+    return (
+      <div class="column">
+        <h3>{story.title}</h3>
+        <article>
+          <small>{status(f.id)}</small>
+          <h4>{story.heroSummary}</h4>
+          <p>{story.overview}</p>
+          <div class="outlinks">
+            <a href={site + "projects/" + f.slug + "/"}>
+              {detail} <ArrowUpRight size={18} />
+            </a>
+          </div>
+        </article>
+      </div>
+    );
+  })}

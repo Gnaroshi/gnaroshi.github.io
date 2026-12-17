@@ -1,0 +1,130 @@
+---
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  ArrowDownToLine,
+  ArrowUpFromLine,
+  RotateCcw,
+  X,
+} from "lucide-react";
+import { root, sections, sectionUrl, type Portfolio } from "../data";
+import { academicProfile } from "../../src/data/facts/academicProfile";
+import SkyProfile from "./SkyProfile.astro";
+import SkyResearch from "./SkyResearch.astro";
+import SkyProjects from "./SkyProjects.astro";
+import SkyBlog from "./SkyBlog.astro";
+import "../styles/sky.css";
+
+interface Props {
+  p: Portfolio;
+  section: number;
+}
+const { p, section } = Astro.props;
+const { ko, copy, name } = p;
+const pages = [SkyProfile, SkyResearch, SkyProjects, SkyBlog];
+const reset = ko ? "로봇 시점 초기화" : "Reset viewpoint";
+---
+
+<div class="skylight" data-section={section}>
+  <div class="horizon">
+    <picture>
+      <source
+        media="(min-width: 1921px), (min-width: 1200px) and (min-resolution: 2dppx)"
+        srcset={root + "sky/dawn-7680.webp"}
+      />
+      <source media="(min-width: 720px)" srcset={root + "sky/dawn-1920.webp"} />
+      <img src={root + "sky/dawn-960.webp"} alt="" width="960" height="540" fetchpriority="high" />
+    </picture>
+    <div class="cover">
+      <div class="byline">
+        <div class="affiliation">
+          <i></i>
+          {copy.institution} / {copy.lab}
+        </div>
+        <h1>
+          {ko ? copy.name : name.split(" ")[0]}
+          <em lang="en">{ko ? name : name.split(" ")[1]}</em>
+        </h1>
+        <p>{copy.home}</p>
+        <div class="outlinks">
+          <a href={p.github}>
+            GitHub <ArrowUpRight size={16} />
+          </a>
+          <a href={academicProfile.labUrl}>
+            {copy.lab} <ArrowUpRight size={16} />
+          </a>
+        </div>
+      </div>
+      <div class="arm">
+        <div data-machine data-start={section} aria-hidden="true">
+          <img src={root + "sky/workbench-" + section + ".webp"} width="960" height="720" alt="" />
+        </div>
+        <div hidden class="manipulate">
+          <button data-turn aria-label={reset} title={reset}>
+            <RotateCcw size={18} />
+          </button>
+          <button data-lift>
+            <span>
+              <ArrowDownToLine size={16} />
+              {ko ? "내리기" : "Place"}
+            </span>
+            <span hidden>
+              <ArrowUpFromLine size={16} />
+              {ko ? "들기" : "Lift"}
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="paper">
+    <div class="folio">
+      <h2 id="chapter" tabindex="-1" aria-live="polite">
+        <span class="number">0{section + 1}</span>
+        <span class="chapter-name">{sections[section]}</span>
+      </h2>
+      <div class="turns">
+        {[-1, 1].map((step) => {
+          const index = (section + step + sections.length) % sections.length;
+          const label =
+            (ko ? (step < 0 ? "이전: " : "다음: ") : step < 0 ? "Previous: " : "Next: ") + sections[index];
+          return (
+            <a href={sectionUrl(index, ko)} data-step={step} title={label} aria-label={label}>
+              {step < 0 ? <ArrowLeft size={23} /> : <ArrowRight size={23} />}
+            </a>
+          );
+        })}
+      </div>
+    </div>
+    {pages.map((Panel, i) => (
+      <section class="chapter" aria-label={sections[i]} hidden={i !== section}>
+        <Panel p={p} />
+      </section>
+    ))}
+    <footer>
+      <a href={root + (ko ? "ko/" : "")}>
+        {ko ? "전체 시안" : "All designs"} <ArrowUpRight size={16} />
+      </a>
+      <a href={p.site}>
+        {p.brand}.dev <ArrowUpRight size={16} />
+      </a>
+    </footer>
+  </div>
+  <dialog class="lightbox" aria-label={ko ? "확대 보기" : "Enlargement"}>
+    <form method="dialog">
+      <button aria-label={ko ? "닫기" : "Close"}>
+        <X size={24} />
+      </button>
+    </form>
+    <figure>
+      <img alt="" />
+      <figcaption></figcaption>
+    </figure>
+  </dialog>
+</div>
+<script>
+  import { mountSkylight } from "../motion/skylight";
+  const page = document.querySelector<HTMLElement>(".skylight");
+  if (page) mountSkylight(page);
+</script>

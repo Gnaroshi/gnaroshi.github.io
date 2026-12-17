@@ -1,0 +1,54 @@
+---
+import { ArrowUpRight, Rss } from "lucide-react";
+import {
+  getDiscoverableBlogPosts,
+  getBlogPostHref,
+  getBlogPostLanguages,
+  getPublishedBlogPostsAcrossLocales,
+} from "../../src/utils/content";
+import { formatLocalizedDate } from "../../src/i18n/date";
+import { getLocalizedTagLabel } from "../../src/i18n/tags";
+import type { Portfolio } from "../data";
+interface Props {
+  p: Portfolio;
+}
+const {
+  p: { ko },
+} = Astro.props;
+const locale = ko ? "ko" : "en";
+const posts = await getDiscoverableBlogPosts(locale);
+const translations = await getPublishedBlogPostsAcrossLocales();
+---
+
+<div class="journal">
+  {posts.map((post) => (
+    <article class="column">
+      <div>
+        <time datetime={post.data.pubDate.toISOString()}>
+          {formatLocalizedDate(post.data.pubDate, locale)}
+        </time>
+        {post.data.locale !== locale && <p>{ko ? "영어 원문" : "Korean original"}</p>}
+      </div>
+      <div>
+        <h3 lang={post.data.locale}>
+          <a href={getBlogPostHref(post)} hreflang={post.data.locale}>
+            {post.data.title} <ArrowUpRight size={25} />
+          </a>
+        </h3>
+        <p lang={post.data.locale}>{post.data.description}</p>
+        <small>{post.data.tags.map((tag) => getLocalizedTagLabel(tag, locale)).join("  /  ")}</small>
+        {getBlogPostLanguages(translations, post)
+          .filter((lang) => lang.locale !== post.data.locale)
+          .map((lang) => (
+            <a class="go" href={lang.href} hreflang={lang.locale}>
+              {lang.locale === "en" ? "English" : "한국어"} <ArrowUpRight size={17} />
+            </a>
+          ))}
+      </div>
+    </article>
+  ))}
+  {!posts.length && <p>{ko ? "아직 공개된 글이 없습니다." : "No posts published yet."}</p>}
+  <a class="go" href="/rss.xml">
+    <Rss size={16} /> RSS
+  </a>
+</div>

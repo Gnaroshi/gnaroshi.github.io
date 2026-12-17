@@ -4,13 +4,9 @@ import { projectFacts } from "../src/data/facts/projects";
 import { getProjectStory } from "../src/data/projectStories";
 import { getApprovedProjectShowcase } from "../src/data/approvedProjectShowcases";
 
-export const root = "/homepage_test/";
+export * from "./routes";
 export const mark = "/media/identity/gnaroshi-print.webp";
-export const editions = ["Pick & Place", "Dusk OS", "Offset", "Afterimage", "Keyset"];
-export function editionUrl(number: number, ko: boolean) {
-  return root + (ko ? "ko/" : "") + (number ? number + "/" : "");
-}
-export function portfolio(ko: boolean) {
+export function portfolio(ko: boolean, full = false) {
   const locale = ko ? "ko" : "en";
   const copy = academicCopy[locale];
   const site = ko ? "/ko/" : "/";
@@ -22,6 +18,7 @@ export function portfolio(ko: boolean) {
     "tr-gpu-monitor",
     "codex-unlock-stale",
   ];
+  if (full) choices.push("contentdeck");
   const apps = choices.map((id) => {
     const facts = projectFacts.find((item) => item.id === id);
     if (!facts || facts.kind !== "application") throw Error("Missing public project: " + id);

@@ -1,15 +1,20 @@
 ---
 import { LayoutGrid, ChevronLeft, ChevronRight, X, Menu, Check } from "lucide-react";
-import { editionUrl, editions, type Portfolio } from "../data";
+import { editionUrl, editions, sectionUrl, sections, type Portfolio } from "../data";
 import "../styles/base.css";
 interface Props {
   p: Portfolio;
   id: number;
+  section?: number;
 }
-const { p, id } = Astro.props;
+const { p, id, section = 0 } = Astro.props;
 const { ko } = p;
+const sky = id === 6;
+const menu = sky ? sections.map((label, i) => ({ label, href: sectionUrl(i, ko) })) : p.nav;
+const path = (lang: boolean) => (sky ? sectionUrl(section, lang) : editionUrl(id, lang));
 const revision = process.env.WEBSITE_COMMIT;
-const title = (id ? editions[id - 1] : ko ? "홈페이지 시안" : "Home studies") + " / " + p.brand;
+const title =
+  (sky ? sections[section] : id ? editions[id - 1] : ko ? "홈페이지 시안" : "Home studies") + " / " + p.brand;
 ---
 
 <!doctype html>
@@ -22,7 +27,7 @@ const title = (id ? editions[id - 1] : ko ? "홈페이지 시안" : "Home studie
     <meta name="content-feed-commit" content={process.env.CONTENT_FEED_COMMIT} />
     <title>{title}</title>
     <link rel="icon" href="/favicon-32.png" />
-    <link rel="canonical" href={new URL(editionUrl(id, ko), Astro.site)} />
+    <link rel="canonical" href={new URL(path(ko), Astro.site)} />
     <meta name="description" content={p.copy.home} />
   </head>
   <body class={"edition-" + id}>
@@ -30,18 +35,20 @@ const title = (id ? editions[id - 1] : ko ? "홈페이지 시안" : "Home studie
       {ko ? "본문으로" : "Skip to content"}
     </a>
     <header class="bar">
-      <a class="brand" href={p.site}>
+      <a class="brand" href={sky ? sectionUrl(0, ko) : p.site}>
         <img src="/media/identity/gnaroshi-site-mark-64.png" width="32" height="32" alt="" />
         {p.brand}
       </a>
       <nav class="paths" aria-label={ko ? "주 메뉴" : "Main"}>
-        {p.nav.map((item) => (
-          <a href={item.href}>{item.label}</a>
+        {menu.map((item, i) => (
+          <a href={item.href} aria-current={sky && i === section ? "page" : undefined}>
+            {item.label}
+          </a>
         ))}
       </nav>
       <div class="actions">
         <slot name="controls" />
-        <a href={editionUrl(id, !ko)} class="language" lang={ko ? "en" : "ko"}>
+        <a href={path(!ko)} class="language" lang={ko ? "en" : "ko"}>
           {ko ? "EN" : "한국어"}
         </a>
         {id > 0 && (
@@ -78,18 +85,20 @@ const title = (id ? editions[id - 1] : ko ? "홈페이지 시안" : "Home studie
           {id === i + 1 && <Check size={19} />}
         </a>
       ))}
-      <nav>
-        {p.nav.map((item) => (
-          <a href={item.href}>{item.label}</a>
-        ))}
-      </nav>
+      {!sky && (
+        <nav>
+          {p.nav.map((item) => (
+            <a href={item.href}>{item.label}</a>
+          ))}
+        </nav>
+      )}
       {id > 0 && (
         <div>
-          <a href={editionUrl(id === 1 ? 5 : id - 1, ko)}>
+          <a href={editionUrl(id === 1 ? editions.length : id - 1, ko)}>
             <ChevronLeft size={17} />
             {ko ? "이전" : "Previous"}
           </a>
-          <a href={editionUrl((id % 5) + 1, ko)}>
+          <a href={editionUrl((id % editions.length) + 1, ko)}>
             {ko ? "다음" : "Next"}
             <ChevronRight size={17} />
           </a>
