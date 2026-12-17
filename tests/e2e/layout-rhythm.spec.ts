@@ -107,14 +107,19 @@ test("workflow motion traces the selected public path without moving content", a
   expect(after!.height).toBeCloseTo(before!.height, 0);
 });
 
-test("the project index exposes every destination without sideways scrolling", async ({page}) => {
+test("project navigation exposes every destination without sideways scrolling", async ({page}) => {
   for (const prefix of ["", "/ko"]) {
-    await page.goto(`${prefix}/projects/`);
-    const links = page.locator(".projects-overview ol");
-    await expect(links.getByRole("link")).toHaveCount(3);
-    for (const width of [320, 360, 390, 420, 421]) {
-      await page.setViewportSize({width,height:844});
-      expect(await links.evaluate(list => list.scrollWidth - list.clientWidth)).toBeLessThanOrEqual(1);
+    for (const [path, selector, count] of [
+      ["/projects/", ".projects-overview ol", 3],
+      ["/projects/gnaroshi-dev/", ".project-section-nav ol", 4]
+    ] as const) {
+      await page.goto(prefix + path);
+      const links = page.locator(selector);
+      await expect(links.getByRole("link")).toHaveCount(count);
+      for (const width of [320, 360, 390, 420, 421, 521]) {
+        await page.setViewportSize({width,height:844});
+        expect(await links.evaluate(list => list.scrollWidth - list.clientWidth)).toBeLessThanOrEqual(1);
+      }
     }
   }
 });

@@ -48,3 +48,8 @@
   .project-detail h2 { font-size:1.4rem; }
   .status-row { font-size:.8rem; }
 }
+@media (max-width: 520px) {
+  .project-section-nav ol { gap: 0; justify-content:space-between; }
+  .project-section-nav li a { min-width:44px; padding-inline:4px; justify-content:center; font-size:.8rem; }
+  .project-section-nav li a::after { inset-inline:4px; }
+}
