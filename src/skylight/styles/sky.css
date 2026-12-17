@@ -1035,9 +1035,6 @@ html:has(.workbench) {
   }
 }
 @media (max-width: 345px) {
-  .skylight .byline p {
-    min-height: 3lh;
-  }
   .skylight h2 {
     font-size: 1.7rem;
   }
@@ -1212,7 +1209,7 @@ html:has(.workbench) {
 }
 @media (max-height: 610px) and (max-width: 389px) {
   .skylight .arm {
-    height: 214px;
+    height: 202px;
   }
   .skylight .byline {
     padding-top: 14px;
