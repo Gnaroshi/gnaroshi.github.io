@@ -161,6 +161,12 @@ try {
               assert.equal(await lamp.evaluate((el) => el.getAnimations({ subtree: true }).length), 0);
             await lamp.press("Space");
             await lighting(true);
+            if (!reduced) {
+              await lamp.evaluate((button) => {
+                for (let i = 0; i < 6; i++) button.click();
+              });
+              await lighting(true);
+            }
             await page.mouse.move(0, 0);
           }
           if (width === 1440 || width === 390) {

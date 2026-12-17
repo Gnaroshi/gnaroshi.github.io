@@ -198,10 +198,14 @@ export function mountSkylight(page: HTMLElement) {
       );
     }
   }
+  let wipe: ViewTransition | undefined;
   lamp.onclick = () => {
     dark = !dark;
     // Wipe between two legible palettes instead of interpolating text through grey.
-    if (!reduced.matches && document.startViewTransition) {
+    if (wipe) {
+      wipe.skipTransition();
+      switchLight();
+    } else if (!reduced.matches && document.startViewTransition) {
       const bulb = lamp.getBoundingClientRect();
       const x = bulb.left + bulb.width * 0.38,
         y = bulb.top + bulb.height * 0.73;
@@ -209,7 +213,14 @@ export function mountSkylight(page: HTMLElement) {
       const style = document.documentElement.style;
       style.setProperty("--source", x + "px " + y + "px");
       style.setProperty("--reach", radius + "px");
-      document.startViewTransition(switchLight);
+      wipe = document.startViewTransition(switchLight);
+      // Skipping an in-flight wipe rejects ready, but still runs the DOM update.
+      void wipe.ready.catch((error) => {
+        if (error.name !== "AbortError") console.warn(error);
+      });
+      void wipe.finished.then(() => {
+        wipe = undefined;
+      });
     } else {
       switchLight();
     }
