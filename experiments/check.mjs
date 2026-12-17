@@ -163,6 +163,7 @@ try {
             await lighting(true);
             if (!reduced) {
               await lamp.evaluate((button) => {
+                if (!(button instanceof HTMLButtonElement)) throw Error("Lamp must be a button");
                 for (let i = 0; i < 6; i++) button.click();
               });
               await lighting(true);

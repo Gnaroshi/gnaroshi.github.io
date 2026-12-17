@@ -112,7 +112,7 @@ try {
         .toFile(out + filename);
       await page.route("**/" + filename, (route) => route.fulfill({ path: out + filename }));
       // Toggle back before the next route so each capture starts at the default.
-      await rig.locator("[data-lamp]").evaluate((button) => button.click());
+      await rig.locator("[data-lamp]").dispatchEvent("click");
     }
   }
   await rig.close();
