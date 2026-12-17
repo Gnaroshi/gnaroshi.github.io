@@ -13,7 +13,6 @@ const ivory = enamel(0xe9e2cf),
   mint = enamel(0x269f95),
   gold = enamel(0xffa434, 0.37),
   violet = enamel(0x8584d6),
-  white = enamel(0xffffff),
   glow = new T.MeshBasicMaterial({ color: 0x65fcd4 });
 const materials = [orange, mint, gold, violet];
 
