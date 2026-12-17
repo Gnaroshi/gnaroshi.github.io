@@ -34,7 +34,17 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
   sun.shadow.normalBias = 0.018;
   const rim = new T.DirectionalLight(0xb6e2ff, 2.15);
   rim.position.set(plates ? 4 : -4, 4, -4);
-  scene.add(new T.HemisphereLight(0xffffff, 0xb3ad9b, 1.7), sun, rim);
+  const fill = new T.HemisphereLight(0xffffff, 0xb3ad9b, 1.7);
+  scene.add(fill, sun, rim);
+  // Reuse the shadow-casting key. The local lamp adds falloff, not another shadow pass.
+  const pendant = plates ? new T.PointLight(0xffba65, 0, 12) : null;
+  if (pendant) scene.add(pendant);
+  const daylight = sun.color.clone(),
+    tungsten = new T.Color(0xffca82);
+  const sky = rim.color.clone(),
+    moon = new T.Color(0x73bdff);
+  let night = plates && document.documentElement.dataset.skylight !== "light" ? 1 : 0;
+  let power = night;
   const paint = (color: number, metalness = 0.15, roughness = 0.55) =>
     new T.MeshStandardMaterial({ color, metalness, roughness });
   const orange = paint(plates ? 0xed531c : 0xf65007),
@@ -341,6 +351,17 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
       ? 1
       : 1 - Math.exp(-Math.min(135, Math.max(0, t - previous)) / (plates ? 54 : 84));
     previous = t;
+    if (pendant) {
+      power += (night - power) * rate;
+      if (Math.abs(night - power) < 0.005) power = night;
+      pendant.intensity = power * 49;
+      sun.color.lerpColors(daylight, tungsten, power);
+      sun.intensity = 3.1 - power * 1.15;
+      rim.color.lerpColors(sky, moon, power);
+      rim.intensity = 2.15 + power * 1.55;
+      fill.intensity = 1.7 - power * 0.98;
+      if (power === night) host.dataset.lighting = night ? "dark" : "light";
+    }
     const target = blocks[choice].position.x;
     if (reduced.matches) {
       held = choice;
@@ -376,6 +397,11 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
     grip.rotation.y = -arm.rotation.y;
     coupling.rotation.y = arm.rotation.y;
     angle += (azimuth - angle) * rate;
+    pendant?.position.set(
+      -4 * Math.cos(angle) + 3 * Math.sin(angle),
+      6.8,
+      4 * Math.sin(angle) + 3 * Math.cos(angle),
+    );
     if (gauge) gauge.style.transform = "rotate(" + angle + "rad)";
     camera.position.set(Math.sin(angle) * 14, 8, Math.cos(angle) * 14);
     camera.lookAt(0, plates ? 2.32 : 2.1, 0);
@@ -387,7 +413,8 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
     if (!host.dataset.frames) host.querySelector("img")!.hidden = true;
     if (plates && !movingArm && Math.abs(azimuth - angle) <= 0.001) host.dataset.selected = String(choice);
     host.dataset.frames = String(Number(host.dataset.frames || 0) + 1);
-    if (Math.abs(azimuth - angle) > 0.001 || movingArm) frame = requestAnimationFrame(draw);
+    if (Math.abs(azimuth - angle) > 0.001 || movingArm || night !== power)
+      frame = requestAnimationFrame(draw);
   }
   function update() {
     if (reduced.matches) wasMoving = true;
@@ -472,6 +499,12 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
     host.style.cursor = "auto";
   });
   return {
+    setLamp(on: boolean) {
+      if (!pendant) return;
+      night = Number(on);
+      delete host.dataset.lighting;
+      update();
+    },
     pick(i: number) {
       delete host.dataset.selected;
       choice = i;

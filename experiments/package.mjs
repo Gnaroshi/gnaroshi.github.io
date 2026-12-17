@@ -70,10 +70,10 @@ try {
   await studio.goto(server.url + "studio");
   const photos = await studio.evaluate(
     async (names) => (await import("./models.mjs")).photograph(names),
-    objects,
+    [...objects, "pendant-on", "pendant-off"],
   );
   mkdirSync(out + "sky", { recursive: true });
-  for (const name of objects) {
+  for (const name of Object.keys(photos)) {
     const image = Buffer.from(photos[name], "base64");
     if ((await sharp(image).metadata()).format !== "webp") throw Error(name);
     writeFileSync(out + "sky/" + name + ".webp", image);
@@ -101,14 +101,19 @@ try {
     const stage = rig.locator("[data-machine] canvas");
     await stage.waitFor();
     await rig.waitForTimeout(200);
-    const pixels = await stage.screenshot({ omitBackground: true });
-    const stats = await sharp(pixels).stats();
-    if (stats.isOpaque || stats.channels[0].stdev < 10) throw Error("Invalid robot capture");
-    const filename = "sky/workbench-" + index + ".webp";
-    await sharp(pixels)
-      .webp({ quality: 94 })
-      .toFile(out + filename);
-    await page.route("**/" + filename, (route) => route.fulfill({ path: out + filename }));
+    for (const theme of ["dark", "light"]) {
+      await rig.locator("[data-machine][data-lighting=" + theme + "] canvas").waitFor();
+      const pixels = await stage.screenshot({ omitBackground: true });
+      const stats = await sharp(pixels).stats();
+      if (stats.isOpaque || stats.channels[0].stdev < 10) throw Error("Invalid robot capture");
+      const filename = "sky/workbench-" + theme + "-" + index + ".webp";
+      await sharp(pixels)
+        .webp({ quality: 94 })
+        .toFile(out + filename);
+      await page.route("**/" + filename, (route) => route.fulfill({ path: out + filename }));
+      // Toggle back before the next route so each capture starts at the default.
+      await rig.locator("[data-lamp]").evaluate((button) => button.click());
+    }
   }
   await rig.close();
   for (let i = 1; i <= editions.length; i++) {

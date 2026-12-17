@@ -160,6 +160,44 @@ function build(kind, mark) {
         for (let j = 0; j < 3; j++)
           box(i === 8 ? orange : ivory, (i - 4) * 0.27, -0.875, 1.54 + j * 0.28, 0.23, 0.18, 0.21);
       break;
+    case "pendant-on":
+    case "pendant-off": {
+      const lit = kind === "pendant-on";
+      const shell = new T.MeshStandardMaterial({
+        color: 0xf56520,
+        metalness: 0.19,
+        roughness: 0.32,
+      });
+      const reflector = lit ? new T.MeshBasicMaterial({ color: 0xffca61 }) : gray;
+      const glass = lit ? new T.MeshBasicMaterial({ color: 0xfff9cc }) : ivory;
+      // Spun enamel with a rolled lip, a brass socket and a frosted globe.
+      const profile = [
+        [1.72, -0.45],
+        [1.77, -0.42],
+        [1.77, -0.35],
+        [1.63, -0.29],
+        [1.14, 0.21],
+        [0.96, 0.53],
+        [0.78, 0.73],
+        [0.58, 0.81],
+        [0.4, 0.82],
+      ].map(([r, y]) => new T.Vector2(r, y));
+      part(new T.LatheGeometry(profile, 72), shell, 0, 0, 0);
+      disc(ink, 0, -0.465, 0, 1.74, 0.09);
+      disc(reflector, 0, -0.515, 0, 1.59, 0.06);
+      disc(glass, 0, -0.55, 0, 1.23, 0.035);
+      part(new T.SphereGeometry(0.63, 40, 24), glass, 0, -0.48, 0);
+      disc(ink, 0, 1.1, 0, 0.49, 0.62);
+      disc(gold, 0, 0.89, 0, 0.57, 0.12);
+      for (const y of [1.06, 1.21, 1.36]) disc(gray, 0, y, 0, 0.51, 0.054);
+      disc(steel, 0, 1.49, 0, 0.26, 0.18);
+      for (let i = -3; i <= 3; i++) {
+        const a = i * 0.28;
+        const vent = box(ink, 0.99 * Math.sin(a), 0.48, 0.99 * Math.cos(a), 0.098, 0.29, 0.074);
+        vent.rotation.set(-0.57, a, 0, "YXZ");
+      }
+      break;
+    }
     case "typewriter":
       box(ink, 0, 0, 0, 3, 0.32, 2.27, 0.18);
       box(violet, 0, 0.28, 0, 3, 0.49, 2.24, 0.16);
@@ -206,6 +244,17 @@ export async function photograph(kinds) {
   for (const kind of kinds) {
     const model = build(kind, mark);
     scene.add(model);
+    if (kind.startsWith("pendant-")) {
+      camera.position.set(0, -2.45, 10);
+      camera.lookAt(0, 0, 0);
+      camera.zoom = 1.08;
+      camera.updateProjectionMatrix();
+      renderer.render(scene, camera);
+      result[kind] = renderer.domElement.toDataURL("image/webp", 0.96).split(",")[1];
+      scene.remove(model);
+      model.traverse((m) => m.geometry?.dispose());
+      continue;
+    }
     ctx.clearRect(0, 0, sheet.width, sheet.height);
     // Fit every angle with one scale so turning a model doesn't change its size.
     function look(i) {
