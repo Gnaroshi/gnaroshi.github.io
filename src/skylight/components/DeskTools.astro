@@ -1,0 +1,51 @@
+---
+import { Copy, Download, X } from "lucide-react";
+import { academicProfile as facts } from "../../data/facts/academicProfile";
+import type { Portfolio } from "../data";
+
+interface Props { p: Portfolio }
+const { p: { ko, copy, site, github } } = Astro.props;
+const milestones = [
+  [facts.honorsYear, copy.awardEvent, copy.award],
+  [facts.undergraduateYear, copy.undergraduate, copy.institution],
+  [facts.graduateStart + " – " + copy.now, copy.graduate, copy.institution + " · " + copy.lab],
+];
+const tools = [
+  ["badge", copy.name],
+  ["papers", ko ? "논문 인용" : "Citations"],
+  ["timeline", ko ? "학력과 수상" : "Education & honors"],
+  ["typewriter", ko ? "글 검색" : "Search posts"],
+];
+---
+{tools.map(([key,title]) => (
+  <dialog class="desk-tool" id={"tool-"+key} aria-labelledby={"title-"+key}>
+    <header>
+      <h3 id={"title-"+key}>{title}</h3>
+      <form method="dialog"><button aria-label={ko ? "닫기" : "Close"}><X size={21}/></button></form>
+    </header>
+    {key === "badge" && <>
+      <p>{copy.role}</p><p>{copy.institution} · {copy.lab}</p>
+      <div class="outlinks">
+        <a href={github}>GitHub</a><a href={facts.labUrl}>{copy.lab}</a>
+        <a href={site+"profile.vcf"} download="Mingyu-Jung.vcf">
+          <Download size={16} />{ko ? "연락처 저장" : "Save contact"}
+        </a>
+      </div>
+    </>}
+    {key === "papers" && facts.publications.map((pub) => (
+      <article>
+        <p lang="en">{pub.authors.join(", ")} ({pub.year}). {pub.title}. <em>{pub.venue}</em>{"volume" in pub ? ", " + pub.volume + ", " + pub.article : ""}. {pub.paper}</p>
+        <button data-copy class="go"><Copy size={16}/>{ko ? "인용 복사" : "Copy citation"}</button>
+      </article>
+    ))}
+    {key === "papers" && <p role="status"></p>}
+    {key === "timeline" && <ol>{milestones.map(([date,label,detail]) =>
+      <li><small>{date}</small><strong>{label}</strong><p>{detail}</p></li>
+    )}</ol>}
+    {key === "typewriter" && <>
+      <input type="search" aria-label={title} placeholder={ko ? "제목 또는 태그" : "Title or tag"} />
+      <div data-results></div>
+      <p role="status" hidden>{ko ? "일치하는 글이 없습니다." : "No matching posts."}</p>
+    </>}
+  </dialog>
+))}

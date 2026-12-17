@@ -1,0 +1,68 @@
+---
+import { Expand } from "lucide-react";
+import { root } from "../routes";
+interface Props {
+  subject: "practical-vla-systems" | "efficient-model-execution" | "human-ai-research-tools";
+  ko: boolean;
+  title: string;
+}
+const { subject, ko, title } = Astro.props;
+const plate = {
+  "practical-vla-systems": {
+    kind: "adapters",
+    labels: ["Seer", "SimVLA"],
+    alt: ko ? ["같은 카메라에 연결된 주황색 Seer 어댑터", "같은 카메라에 연결된 보라색 SimVLA 어댑터"]
+      : ["Orange Seer adapter connected to the shared camera", "Violet SimVLA adapter connected to the same camera"],
+    captions: ko
+      ? ["Seer가 받는 입력과 내보내는 행동을 어댑터에서 변환합니다.", "SimVLA로 바꿔도 과제와 실행 설정은 그대로 둡니다."]
+      : ["The Seer adapter translates the observation and the action.", "Switch to SimVLA and keep the task and run settings fixed."],
+  },
+  "efficient-model-execution": {
+    kind: "contact",
+    labels: ko ? ["접근", "접촉", "들기"] : ["Approach", "Contact", "Lift"],
+    alt: ko ? ["블록과 그리퍼 사이의 작은 틈", "블록 양쪽에 닿은 그리퍼", "블록을 들어 올린 그리퍼"]
+      : ["A small gap between the jaws and the block", "Both jaws touching the block", "The gripper lifting the block"],
+    captions: ko
+      ? ["그리퍼가 닫히기 직전, 손끝과 블록 사이에 틈이 있습니다.", "틈이 사라진 순간에도 이전 상태를 써도 될까요?", "이전 상태를 쓸 때와 다시 계산할 때, 드는 시점이 같을까요?"]
+      : ["Just before closing, the fingers are still clear of the block.", "The gap is gone. Is the previous state still useful?", "Would reusing the state change when the lift starts?"],
+  },
+  "human-ai-research-tools": {
+    kind: "source",
+    labels: ko ? ["주장", "근거"] : ["Claim", "Evidence"],
+    alt: ko ? ["요약문 한 줄에 놓인 돋보기", "논문의 비교 그림으로 옮겨 간 돋보기"]
+      : ["A lens over one sentence of a summary", "The lens over the corresponding comparison in the paper"],
+    captions: ko
+      ? ["요약을 덮고, 저자가 무엇과 무엇을 비교했는지 떠올립니다.", "그림을 다시 봅니다. 두 조건에서 달라진 건 무엇일까요?"]
+      : ["With the summary closed, which two conditions did the authors compare?", "Back at the figure, what actually changed between the two conditions?"],
+  },
+}[subject];
+---
+<figure class="plate" data-plate={plate.kind}>
+  <div class="plate-art">
+    {plate.labels.map((label, i) =>
+      <button
+        hidden={i !== 0}
+        data-zoom={root + "sky/" + plate.kind + "-" + i + ".webp"}
+        aria-label={(ko ? "확대: " : "Enlarge: ") + title + " · " + label}>
+        <img src={root + "sky/" + plate.kind + "-" + i + ".webp"} width="1120" height="560"
+          loading="lazy" alt={plate.alt[i]} />
+        <Expand size={16} />
+      </button>
+    )}
+  </div>
+  <div class="plate-controls" role="group" aria-label={title} hidden>
+    {plate.labels.map((label,i) =>
+      <button aria-pressed={i===0 ? "true":"false"}>
+        {plate.kind === "adapters" && <i aria-hidden="true">{i===0 ? "I" : "II"}</i>}
+        {label}
+      </button>
+    )}
+  </div>
+  <figcaption aria-live="polite" aria-atomic="true">
+    {plate.captions.map((caption,i) => (
+      <span aria-hidden={i===0 ? "false" : "true"}>
+        <b>{ko ? "개념도" : "Schematic"}</b>{" · "}{caption}
+      </span>
+    ))}
+  </figcaption>
+</figure>

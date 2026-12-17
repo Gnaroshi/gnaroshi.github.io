@@ -1,26 +1,48 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
+import SEO from "../components/SEO.astro";
+import SiteFooter from "../components/SiteFooter.astro";
 import StructuredData from "../components/StructuredData.astro";
-import Hero from "../components/home/Hero.astro";
-import Section from "../components/layout/Section.astro";
-import SelectedWork from "../components/home/SelectedWork.astro";
-import { formatLocalizedDate } from "../i18n/date";
+import LanguageSwitcher from "../components/LanguageSwitcher.astro";
+import { profile } from "../data/profile";
+import { getPrimaryNavigation, getUtilityNavigation } from "../i18n/routes";
 import type { Locale } from "../i18n/types";
 import { getLocalePath, translate } from "../i18n/utils";
-import { getBlogPostHref, getDiscoverableBlogPosts } from "../utils/content";
-import { profile } from "../data/profile";
-import { academicCopy } from "../data/locales/academicProfile";
-import "../styles/home.css";
+import { getContentFeedBuildInfo, getWebsiteBuildInfo } from "../utils/contentFeed";
+import { portfolio, sections } from "../skylight/data";
+import "../skylight/styles/base.css";
+import Skylight from "../skylight/components/Skylight.astro";
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
-const academic = academicCopy[locale];
-const posts = await getDiscoverableBlogPosts(locale);
-const recentPosts = posts.filter((post) => post.data.contentStage === "substantive" && post.data.category !== "build-note").slice(0, 3);
+const p = portfolio(locale === "ko");
+const menu = getPrimaryNavigation(locale);
+const navigation = menu.map(({ href }) => href.split("/").at(-2)!);
+const count = navigation.filter((path) => sections.some((s) => s.toLowerCase() === path)).length;
 const description = locale === "ko" ? "정민규의 개인 홈페이지. 직접 만든 소프트웨어와 기술 블로그." : "Mingyu Jung’s personal site. Software projects and technical writing.";
 ---
-
-<BaseLayout locale={locale} title={`${academic.name} · Gnaroshi`} description={description} absoluteTitle canonical={getLocalePath(locale, "/")} width="full" flush>
+<!doctype html>
+<html lang={locale} data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#14191c" data-theme-color />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="content-feed-commit" content={getContentFeedBuildInfo().contentFeedCommit} />
+    <meta name="website-commit" content={getWebsiteBuildInfo().websiteCommit} />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="alternate" href={getLocalePath(locale, "/rss.xml")} type="application/rss+xml" title={translate(locale, "site.rssTitle")} />
+    <SEO locale={locale} title={`${p.copy.name} · Gnaroshi`} description={description} absoluteTitle canonical={p.site} />
+    <script is:inline>
+      try {
+        if ((localStorage.getItem("theme") ?? localStorage.getItem("skylight.theme")) === "light") {
+          document.documentElement.dataset.theme = "light";
+          document.querySelector("[data-theme-color]").content = "#f9f9f3";
+        }
+      } catch {}
+    </script>
   <StructuredData data={{
     "@context": "https://schema.org",
     "@graph": [
@@ -43,23 +65,37 @@ const description = locale === "ko" ? "정민규의 개인 홈페이지. 직접 
       },
       {
         "@type": "ProfilePage",
-        "@id": `${new URL(getLocalePath(locale, "/"), profile.domain)}#profile`,
-        url: new URL(getLocalePath(locale, "/"), profile.domain).toString(),
+        "@id": `${new URL(p.site, profile.domain)}#profile`,
+        url: new URL(p.site, profile.domain).toString(),
         mainEntity: { "@id": `${profile.domain}/#person` },
         isPartOf: { "@id": `${profile.domain}/#website` },
         inLanguage: locale === "ko" ? "ko-KR" : "en-US"
       }
     ]
   }} />
-  <div class="home-editorial">
-    <Hero locale={locale} />
-
-    <div class="home-editorial__content">
-      <SelectedWork locale={locale} />
-      {recentPosts.length > 0 && <Section class="home-notes" labelledby="latest-notes-heading" contentGroup>
-        <div class="home-list-heading"><h2 id="latest-notes-heading">{translate(locale, "nav.writing")}</h2><a href={getLocalePath(locale, "/blog/")}>{translate(locale, "home.allWriting")}</a></div>
-        <ol class="editorial-record-list">{recentPosts.map((post) => <li><a lang={post.data.locale} href={getBlogPostHref(post)}>{post.data.title}</a><time datetime={post.data.pubDate.toISOString()}>{formatLocalizedDate(post.data.pubDate, locale)}</time></li>)}</ol>
-      </Section>}
-    </div>
-  </div>
-</BaseLayout>
+  </head>
+  <body class="workbench">
+    <a href="#content" class="skip-link">{translate(locale, "a11y.skipToContent")}</a>
+    <header class="bar site-header" data-navigation-signature={navigation.join("|")}>
+      <a class="brand" href={p.site} aria-label={p.brand + " Home"}>
+        <img class="site-header__mark" src="/media/identity/gnaroshi-site-mark-64.png" width="32" height="32" alt="" />
+        {p.brand}
+      </a>
+      <nav class="paths desktop-nav" lang="en" aria-label={translate(locale, "a11y.primaryNavigation")}>
+        {menu.map((item, i) => (
+          <a href={item.href} data-nav-href={item.href} data-chapter={i < count ? navigation[i] : undefined}>
+            <i aria-hidden="true"></i>{item.label}
+          </a>
+        ))}
+      </nav>
+      <div class="utility-nav">
+        {getUtilityNavigation(locale).map((item) => <a href={item.href} data-nav-href={item.href}>{item.label}</a>)}
+        <LanguageSwitcher locale={locale} currentPath={p.site} />
+      </div>
+    </header>
+    <main id="content" class="site-main">
+      <Skylight p={p} count={count} />
+    </main>
+    <SiteFooter locale={locale} currentPath={p.site} />
+  </body>
+</html>

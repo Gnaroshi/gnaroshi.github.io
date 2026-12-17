@@ -5,6 +5,7 @@ import { getPublicCapabilities, type PublicCapabilities } from "../utils/publicC
 
 export function getPrimaryNavigation(locale: Locale, capabilities: PublicCapabilities = getPublicCapabilities()) {
   const navigation = [
+    { href: getLocalePath(locale, "/about/"), label: translate(locale, "nav.about") },
     { href: getLocalePath(locale, "/research/"), label: translate(locale, "nav.research") },
     { href: getLocalePath(locale, "/projects/"), label: translate(locale, "nav.projects") },
     ...(capabilities.hasWriting || publicFeatureFlags.writingOnboarding
@@ -13,7 +14,6 @@ export function getPrimaryNavigation(locale: Locale, capabilities: PublicCapabil
     ...(capabilities.hasPapers || publicFeatureFlags.paperLabOnboarding
       ? [{ href: getLocalePath(locale, "/papers/"), label: translate(locale, "nav.paperLab") }]
       : []),
-    { href: getLocalePath(locale, "/about/"), label: translate(locale, "nav.about") }
   ];
   return navigation;
 }

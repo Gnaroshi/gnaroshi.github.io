@@ -1,0 +1,38 @@
+---
+import { Contact, Quote, CalendarRange, StepForward, Search } from "lucide-react";
+import { root, type objects } from "../routes";
+interface Props {
+  kind: (typeof objects)[number];
+  ko: boolean;
+}
+const { kind, ko } = Astro.props;
+const actions = {
+  badge: [Contact, "Contact card", "연락처 카드"],
+  papers: [Quote, "Cite a paper", "논문 인용하기"],
+  cap: [CalendarRange, "Education timeline", "학력 연표"],
+  award: [CalendarRange, "Honors timeline", "수상 연표"],
+  camera: [StepForward, "Switch model", "모델 바꾸기"],
+  chip: [StepForward, "Next grasp phase", "다음 동작 보기"],
+  books: [StepForward, "Compare claim and evidence", "주장과 근거 비교"],
+  terminal: [StepForward, "Next application", "다음 앱 보기"],
+  typewriter: [Search, "Search posts", "글 검색"],
+} as const;
+const [Icon, en, kr] = actions[kind];
+const action = ko ? kr : en;
+const popup = ["badge", "papers", "cap", "award", "typewriter"].includes(kind);
+---
+
+<button class="specimen" type="button" data-model={kind} disabled aria-haspopup={popup ? "dialog" : undefined} aria-label={action}
+  title={action + (ko ? " · 드래그로 회전" : " · Drag to rotate")}>
+  <span
+    ><img
+      src={root + "sky/" + kind + ".webp"}
+      alt=""
+      width="1024"
+      height="1024"
+      loading="lazy"
+      draggable="false"
+    /></span
+  >
+  <Icon size={15} aria-hidden="true" />
+</button>

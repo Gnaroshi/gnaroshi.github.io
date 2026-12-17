@@ -1,0 +1,50 @@
+---
+import { ArrowUpRight, Plus } from "lucide-react";
+import { getLocalizedData } from "../../data/locales";
+import ResearchPlate from "./ResearchPlate.astro";
+import { sectionUrl, type Portfolio } from "../data";
+import Specimen from "./Specimen.astro";
+interface Props {
+  p: Portfolio;
+}
+const {
+  p: { ko },
+} = Astro.props;
+const lang = ko ? "ko" : "en";
+const areas = getLocalizedData(lang).researchAreas;
+const instruments = ["camera", "chip", "books"] as const;
+---
+
+<div class="research">
+  {
+    areas.map((area, i) => {
+      const link = area.related[0];
+      return (
+        <article class="topic" aria-labelledby={area.id}>
+          <div class="instrument">
+            <Specimen kind={instruments[i]} ko={ko} />
+            <div>
+              <small>{area.shortTitle}</small>
+              <h3 id={area.id}>{area.question}</h3>
+            </div>
+          </div>
+          <div class="field-notes">
+            <p>{area.motivation}</p>
+            <p>{area.hypothesis}</p>
+            <details>
+              <summary><Plus size={17} aria-hidden="true" />{ko ? "남은 질문" : "Open question"}</summary>
+              <p>{area.uncertainty}</p>
+            </details>
+            <div class="outlinks">
+              <a href={link.href.endsWith("/blog/") ? sectionUrl(3, ko) : link.href}>
+                {link.label}
+                <ArrowUpRight size={16} />
+              </a>
+            </div>
+          </div>
+          <ResearchPlate subject={area.id} title={area.shortTitle} ko={ko} />
+        </article>
+      );
+    })
+  }
+</div>

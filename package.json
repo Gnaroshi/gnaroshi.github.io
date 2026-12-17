@@ -62,6 +62,9 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.9",
     "@axe-core/playwright": "^4.12.1",
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@playwright/test": "^1.61.1",
     "@types/three": "^0.186.0",
     "linkedom": "^0.18.13",

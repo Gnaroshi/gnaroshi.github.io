@@ -127,7 +127,7 @@ for (const file of htmlFiles) {
 
   if (route === "/" || route === "/ko/") {
     const target = route === "/" ? "/about/" : "/ko/about/";
-    const actions = [...document.querySelectorAll(".identity-hero__actions a")];
+    const actions = [...document.querySelectorAll('.byline .outlinks a[href$="/about/"]')];
     if (actions.length !== 1 || actions[0]?.getAttribute("href") !== target) failures.push(`${route}: the hero must link directly to the matching public profile`);
   }
 

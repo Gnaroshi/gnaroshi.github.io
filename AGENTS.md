@@ -152,7 +152,7 @@ The public writing destination is named Blog, not Writing. When there are no pub
 - Keep application mode limited to public paper workflows and Activity views.
 - Use semantic landmarks and heading order.
 - Preserve visible focus states, keyboard navigation, contrast, and mobile overflow protection.
-- Native CSS remains preferred for ordinary motion. Three.js loads only after the third About identity click. Verify real input, painted output, reduced-motion/no-GPU fallbacks, and teardown. Measure development and production startup/input/idle work separately; renderer caps alone do not demonstrate optimization. Read `docs/interaction-motion.md` before changing their budgets.
+- Native CSS remains preferred for ordinary motion. Home dynamically imports the interactive workbench; standalone About loads Three.js only after the third identity click. Verify real input, painted output, reduced-motion/no-GPU fallbacks, and teardown. Measure development and production startup/input/idle work separately; renderer caps alone do not demonstrate optimization. Read `docs/interaction-motion.md` before changing their budgets.
 - Keep graph list fallback and heatmap labels accessible.
 - Do not expose developer or authoring instructions on public pages.
 - Apply the two-second semantic test to every large image: its broad subject must be clear before adjacent copy is read.
@@ -163,7 +163,7 @@ The public writing destination is named Blog, not Writing. When there are no pub
 - Publish only IDs recorded in `approvedMediaCandidateIds`; regenerate responsive production variants with `npm run media:publish`.
 - Write public copy in the modest, activity-based voice defined in `docs/public-voice.md`.
 - Keep the site brand Gnaroshi. Home and About may show the owner's name and explicitly supplied public academic facts. Store the selection in profile facts and locale copy, verify external citations, and do not commit the original CV, private contact details, or unpublished research from it. Do not infer other identity claims.
-- Use Home for the personal introduction, projects, and actual recent writing. Keep Research in the shared navigation on both homepages, without adding Research questions, a Research call to action, or laboratory or publication figures to the homepage body. Interactions should help visitors explore the existing identity or inspect the work. Do not add unrelated games, audio toys, or playgrounds unless explicitly requested. Preserve the approved mascot.
+- Home opens on About. The robot and the always-visible primary links select one chapter at a time. Research diagrams and approved project captures appear only in their own chapters. Keep links to the standalone pages usable without scripts. Preserve the approved mascot. Every object needs a useful action besides rotation; do not add unrelated games or audio toys.
 
 ## Prohibited Changes
 
