@@ -8,19 +8,27 @@ const {
   p: { ko },
 } = Astro.props;
 const descriptions = ko
-  ? ["로봇 팔과 컨베이어", "수원의 픽셀 데스크톱", "활자와 잉크", "입자로 그린 아이콘", "여섯 개의 앱 키"]
+  ? [
+      "로봇 팔과 컨베이어",
+      "수원의 픽셀 데스크톱",
+      "활자와 잉크",
+      "입자로 그린 아이콘",
+      "여섯 개의 앱 키",
+      "로봇과 연구 도구",
+    ]
   : [
       "Robot workbench",
       "A pixel desktop at dusk",
       "A software magazine",
       "Particle portraits",
       "A tactile control deck",
+      "A robot and its instruments",
     ];
 ---
 
 <div class="catalog">
   <h1>
-    {ko ? "홈페이지 시안" : "Home studies"} <sup>05</sup>
+    {ko ? "홈페이지 시안" : "Home studies"} <sup>{String(editions.length).padStart(2, "0")}</sup>
   </h1>
   <ol>
     {editions.map((label, i) => (
@@ -74,8 +82,17 @@ const descriptions = ko
   li {
     grid-column: span 2;
   }
-  li:nth-child(-n + 2) {
-    grid-column: span 3;
+  li:last-child {
+    order: -1;
+    grid-column: 1/-1;
+  }
+  li:last-child figure {
+    aspect-ratio: 2.45;
+  }
+  li:last-child img {
+    object-fit: cover;
+    height: 100%;
+    object-position: top;
   }
   figure {
     overflow: hidden;
@@ -113,6 +130,9 @@ const descriptions = ko
     color: #4a5657;
   }
   @media (max-width: 960px) {
+    li:last-child figure {
+      aspect-ratio: 1.65;
+    }
     li {
       grid-column: span 3;
     }

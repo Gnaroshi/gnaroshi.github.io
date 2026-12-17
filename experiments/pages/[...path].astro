@@ -6,20 +6,28 @@ import Dusk from "../components/Dusk.astro";
 import Offset from "../components/Offset.astro";
 import Dust from "../components/Dust.astro";
 import Keys from "../components/Keys.astro";
-import { portfolio, editions } from "../data";
+import Skylight from "../components/Skylight.astro";
+import { portfolio, editions, sections, sectionUrl, root } from "../data";
 export function getStaticPaths() {
   return [false, true].flatMap((ko) =>
-    Array.from({ length: editions.length + 1 }, (_, id) => ({
-      params: { path: [ko ? "ko" : "", id || ""].filter(Boolean).join("/") || undefined },
-      props: { ko, id },
-    })),
+    Array.from({ length: editions.length + 1 }, (_, id) =>
+      (id === 6 ? sections.map((_, i) => i) : [0]).map((section) => ({
+        params: {
+          path:
+            id === 6
+              ? sectionUrl(section, ko).slice(root.length, -1)
+              : [ko ? "ko" : "", id || ""].filter(Boolean).join("/") || undefined,
+        },
+        props: { ko, id, section },
+      })),
+    ).flat(),
   );
 }
-const { ko, id } = Astro.props;
-const p = portfolio(ko);
+const { ko, id, section } = Astro.props;
+const p = portfolio(ko, id === 6);
 const Page = [Index, Pick, Dusk, Offset, Dust, Keys][id];
 ---
 
-<Frame p={p} id={id}>
-  <Page p={p} />
+<Frame p={p} id={id} section={section}>
+  {id === 6 ? <Skylight p={p} section={section} /> : <Page p={p} />}
 </Frame>

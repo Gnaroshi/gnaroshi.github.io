@@ -1,5 +1,6 @@
 import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
+import mdx from "@astrojs/mdx";
 
 export default defineConfig({
   site: "https://gnaroshi.dev",
@@ -8,7 +9,7 @@ export default defineConfig({
   srcDir: "./experiments/",
   outDir: "./artifacts/homepage_test",
   publicDir: "./experiments/static",
-  integrations: [react()],
+  integrations: [mdx(), react()],
   devToolbar: { enabled: false },
   build: { assets: "bundles" },
 });
