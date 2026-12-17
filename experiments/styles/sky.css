@@ -42,7 +42,8 @@ html:has(.edition-6) {
   scrollbar-gutter: stable;
 }
 .edition-6 .bar {
-  background: var(--stock);
+  /* An opaque sticky layer can incorrectly cull the entire idle WebGL canvas beneath it. */
+  background: color-mix(in srgb, var(--stock) 98%, transparent);
   position: sticky;
   top: 0;
   border-bottom: 1px solid var(--line);

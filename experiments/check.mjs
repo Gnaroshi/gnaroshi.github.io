@@ -130,6 +130,17 @@ try {
             const before = await rig.getAttribute("data-frames");
             await page.waitForTimeout(120);
             assert.equal(await rig.getAttribute("data-frames"), before, "no idle rendering");
+            if (width === 1440) {
+              // Check the composited viewport, not a canvas locator that scrolls back into view.
+              await page.evaluate(() => window.scrollTo(0, 300));
+              await page.waitForTimeout(120);
+              const sample = await sharp(await page.screenshot())
+                .extract({ left: 790, top: 118, width: 375, height: 110 })
+                .png()
+                .toBuffer();
+              assert.ok((await sharp(sample).stats()).channels[0].stdev > 24, "visible under sticky header");
+              await page.evaluate(() => window.scrollTo(0, 0));
+            }
           }
           const pixels = await canvas.screenshot();
           assert.ok((await sharp(pixels).stats()).channels[0].stdev > 24, "workbench is visible");
