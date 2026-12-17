@@ -3,6 +3,27 @@ import AxeBuilder from "@axe-core/playwright";
 import sharp from "sharp";
 
 for (const prefix of ["", "/ko"]) {
+  test(`the terminal stays under the pointer through every application ${prefix || "en"}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(prefix + "/#projects");
+    const terminal = page.locator("[data-model=terminal]");
+    await expect(terminal).toBeEnabled();
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [320, 390, 430, 781, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const positions = await terminal.evaluate((button) =>
+        Array.from(document.querySelectorAll<HTMLElement>("[data-app-index]"), (item) => {
+          item.click();
+          const icon = button.getBoundingClientRect();
+          const link = document.querySelector(".app-heading:not([hidden]) a")!.getBoundingClientRect();
+          return [icon.x, icon.y + scrollY, link.x, link.y + scrollY];
+        }),
+      );
+      expect(positions.length).toBeGreaterThan(1);
+      for (const point of positions) expect(point, String(width)).toEqual(positions[0]);
+    }
+  });
+
   test(`terminal, keyboard, screenshots and details stay in sync ${prefix || "en"}`, async ({ page }) => {
     const assets: string[] = [];
     page.on("request", (r) => {

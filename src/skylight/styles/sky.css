@@ -578,6 +578,7 @@ html:has(.workbench) {
   width: 84px;
 }
 .skylight .app-title {
+  container: app-title / inline-size;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
@@ -590,6 +591,13 @@ html:has(.workbench) {
 }
 .skylight .app-heading h3 {
   overflow-wrap: anywhere;
+}
+/* Keep the terminal and detail link in place as application names change. */
+@container app-title (width < 31rem) {
+  .skylight .app-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
 }
 .skylight .gallery [aria-busy] {
   cursor: progress;
@@ -1108,10 +1116,6 @@ html:has(.workbench) {
   .skylight .shelf img {
     width: 23px;
     height: 23px;
-  }
-  .skylight .app-heading {
-    flex-wrap: wrap;
-    gap: 0 12px;
   }
   .skylight .app-heading .go {
     font-size: 0.86rem;
