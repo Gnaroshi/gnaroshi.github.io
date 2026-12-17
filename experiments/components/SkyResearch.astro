@@ -3,6 +3,7 @@ import { ArrowUpRight, Expand } from "lucide-react";
 import { getLocalizedData } from "../../src/data/locales";
 import { getResearchMedia } from "../../src/data/approvedMedia";
 import { sectionUrl, type Portfolio } from "../data";
+import Specimen from "./Specimen.astro";
 interface Props {
   p: Portfolio;
 }
@@ -11,55 +12,63 @@ const {
 } = Astro.props;
 const lang = ko ? "ko" : "en";
 const areas = getLocalizedData(lang).researchAreas;
+const instruments = ["camera", "chip", "books"] as const;
 ---
 
 <div class="research">
-  {areas.map((area, i) => {
-    const image = getResearchMedia(area.id, lang);
-    const caption =
-      i === 0
-        ? ko
-          ? "생성한 개념도 · 실험 결과 아님"
-          : "Generated illustration, not experimental evidence"
-        : ko
-          ? "기술 도식"
-          : "Technical diagram";
-    const link = area.related[0];
-    return (
-      <article class="topic">
-        <div>
-          <small>{area.shortTitle}</small>
-          <h3>{area.question}</h3>
-          <p>{area.motivation}</p>
-          <p>{area.hypothesis}</p>
-          <details>
-            <summary>{ko ? "남은 질문" : "Open question"}</summary>
-            <p>{area.uncertainty}</p>
-          </details>
-          <div class="outlinks">
-            <a href={link.href.endsWith("/blog/") ? sectionUrl(3, ko) : link.href}>
-              {link.label}
-              <ArrowUpRight size={16} />
-            </a>
+  {
+    areas.map((area, i) => {
+      const image = getResearchMedia(area.id, lang);
+      const caption =
+        i === 0
+          ? ko
+            ? "생성한 개념도 · 실험 결과 아님"
+            : "Generated illustration, not experimental evidence"
+          : ko
+            ? "기술 도식"
+            : "Technical diagram";
+      const link = area.related[0];
+      return (
+        <article class="topic">
+          <div>
+            <div class="instrument">
+              <Specimen kind={instruments[i]} ko={ko} />
+              <div>
+                <small>{area.shortTitle}</small>
+                <h3>{area.question}</h3>
+              </div>
+            </div>
+            <p>{area.motivation}</p>
+            <p>{area.hypothesis}</p>
+            <details>
+              <summary>{ko ? "남은 질문" : "Open question"}</summary>
+              <p>{area.uncertainty}</p>
+            </details>
+            <div class="outlinks">
+              <a href={link.href.endsWith("/blog/") ? sectionUrl(3, ko) : link.href}>
+                {link.label}
+                <ArrowUpRight size={16} />
+              </a>
+            </div>
           </div>
-        </div>
-        <figure>
-          <button
-            data-zoom={"/media/approved/" + image.id + "-1600.webp"}
-            aria-label={(ko ? "확대: " : "Enlarge: ") + area.shortTitle}
-          >
-            <img
-              src={"/media/approved/" + image.id + "-1200.webp"}
-              alt={image.alt[lang]}
-              width={image.width}
-              height={image.height}
-              loading="lazy"
-            />
-            <Expand size={18} />
-          </button>
-          <figcaption>{caption}</figcaption>
-        </figure>
-      </article>
-    );
-  })}
+          <figure>
+            <button
+              data-zoom={"/media/approved/" + image.id + "-1600.webp"}
+              aria-label={(ko ? "확대: " : "Enlarge: ") + area.shortTitle}
+            >
+              <img
+                src={"/media/approved/" + image.id + "-1200.webp"}
+                alt={image.alt[lang]}
+                width={image.width}
+                height={image.height}
+                loading="lazy"
+              />
+              <Expand size={18} />
+            </button>
+            <figcaption>{caption}</figcaption>
+          </figure>
+        </article>
+      );
+    })
+  }
 </div>

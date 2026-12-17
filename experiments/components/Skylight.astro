@@ -28,18 +28,10 @@ const reset = ko ? "로봇 시점 초기화" : "Reset viewpoint";
 
 <div class="skylight" data-section={section}>
   <div class="horizon">
-    <picture>
-      <source
-        media="(min-width: 1921px), (min-width: 1200px) and (min-resolution: 2dppx)"
-        srcset={root + "sky/dawn-7680.webp"}
-      />
-      <source media="(min-width: 720px)" srcset={root + "sky/dawn-1920.webp"} />
-      <img src={root + "sky/dawn-960.webp"} alt="" width="960" height="540" fetchpriority="high" />
-    </picture>
     <div class="cover">
       <div class="byline">
         <div class="affiliation">
-          <i></i>
+          <i aria-hidden="true"></i>
           {copy.institution} / {copy.lab}
         </div>
         <h1>
@@ -52,11 +44,14 @@ const reset = ko ? "로봇 시점 초기화" : "Reset viewpoint";
             GitHub <ArrowUpRight size={16} />
           </a>
           <a href={academicProfile.labUrl}>
-            {copy.lab} <ArrowUpRight size={16} />
+            {copy.lab}
+            <ArrowUpRight size={16} />
           </a>
         </div>
       </div>
       <div class="arm">
+        <div class="registration" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <div class="bearing" aria-hidden="true"><div data-angle></div></div>
         <div data-machine data-start={section} aria-hidden="true">
           <img src={root + "sky/workbench-" + section + ".webp"} width="960" height="720" alt="" />
         </div>
@@ -81,30 +76,35 @@ const reset = ko ? "로봇 시점 초기화" : "Reset viewpoint";
   <div class="paper">
     <div class="folio">
       <h2 id="chapter" tabindex="-1" aria-live="polite">
-        <span class="number">0{section + 1}</span>
+        <span class="number" aria-hidden="true">0{section + 1}</span>
         <span class="chapter-name">{sections[section]}</span>
       </h2>
       <div class="turns">
-        {[-1, 1].map((step) => {
-          const index = (section + step + sections.length) % sections.length;
-          const label =
-            (ko ? (step < 0 ? "이전: " : "다음: ") : step < 0 ? "Previous: " : "Next: ") + sections[index];
-          return (
-            <a href={sectionUrl(index, ko)} data-step={step} title={label} aria-label={label}>
-              {step < 0 ? <ArrowLeft size={23} /> : <ArrowRight size={23} />}
-            </a>
-          );
-        })}
+        {
+          [-1, 1].map((step) => {
+            const index = (section + step + sections.length) % sections.length;
+            const label =
+              (ko ? (step < 0 ? "이전: " : "다음: ") : step < 0 ? "Previous: " : "Next: ") + sections[index];
+            return (
+              <a href={sectionUrl(index, ko)} data-step={step} title={label} aria-label={label}>
+                {step < 0 ? <ArrowLeft size={23} /> : <ArrowRight size={23} />}
+              </a>
+            );
+          })
+        }
       </div>
     </div>
-    {pages.map((Panel, i) => (
-      <section class="chapter" aria-label={sections[i]} hidden={i !== section}>
-        <Panel p={p} />
-      </section>
-    ))}
+    {
+      pages.map((Panel, i) => (
+        <section class="chapter" aria-label={sections[i]} hidden={i !== section}>
+          <Panel p={p} />
+        </section>
+      ))
+    }
     <footer>
       <a href={root + (ko ? "ko/" : "")}>
-        {ko ? "전체 시안" : "All designs"} <ArrowUpRight size={16} />
+        {ko ? "전체 시안" : "All designs"}
+        <ArrowUpRight size={16} />
       </a>
       <a href={p.site}>
         {p.brand}.dev <ArrowUpRight size={16} />

@@ -42,6 +42,7 @@ const title =
       <nav class="paths" aria-label={ko ? "주 메뉴" : "Main"}>
         {menu.map((item, i) => (
           <a href={item.href} aria-current={sky && i === section ? "page" : undefined}>
+            {sky && <i aria-hidden="true"></i>}
             {item.label}
           </a>
         ))}

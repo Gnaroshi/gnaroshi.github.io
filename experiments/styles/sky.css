@@ -12,14 +12,30 @@
   font-display: swap;
 }
 .edition-6 {
-  --stock: #fffaf1;
-  --red: #b0350d;
-  --edge: max(6%, calc((100% - 1400px) / 2));
-  --bar: 66px;
+  --stock: #f9f9f3;
+  --red: #a33710;
+  --signal: #ec591e;
+  --ink: #1d2a2a;
+  --line: #bbc4bd;
+  --surface: #eef1e8;
+  --edge: max(7%, calc((100% - 1320px) / 2));
+  --bar: 74px;
   --serif: Skylight, Georgia, serif;
-  color: #1b1921;
+  color: var(--ink);
   background: var(--stock);
   scrollbar-gutter: stable;
+}
+.edition-6:has([data-section="1"]) {
+  --red: #006257;
+  --signal: #239d8b;
+}
+.edition-6:has([data-section="2"]) {
+  --red: #80500a;
+  --signal: #f5a329;
+}
+.edition-6:has([data-section="3"]) {
+  --red: #53469f;
+  --signal: #8584d6;
 }
 html:has(.edition-6) {
   scroll-padding-top: 105px;
@@ -29,7 +45,7 @@ html:has(.edition-6) {
   background: var(--stock);
   position: sticky;
   top: 0;
-  border-bottom: 1px solid;
+  border-bottom: 1px solid var(--line);
 }
 .edition-6 .brand {
   font: 700 italic 1.42rem var(--serif);
@@ -37,6 +53,25 @@ html:has(.edition-6) {
 .edition-6 .paths a {
   position: relative;
   font-size: 1rem;
+  gap: 9px;
+}
+.edition-6 .paths i,
+.skylight .affiliation i {
+  display: block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  background: #ee6025;
+  box-shadow: inset 0 -2px 0 #1d2a2a47;
+}
+.edition-6 .paths a:nth-child(2) i {
+  background: #239d8b;
+}
+.edition-6 .paths a:nth-child(3) i {
+  background: #f5a329;
+}
+.edition-6 .paths a:nth-child(4) i {
+  background: #8584d6;
 }
 .edition-6 .paths a[aria-current] {
   color: var(--red);
@@ -45,65 +80,61 @@ html:has(.edition-6) {
   content: "";
   position: absolute;
   inset: auto 0 0;
-  height: 3px;
-  background: currentColor;
+  height: 2px;
+  background: var(--signal);
 }
 .edition-6 .paths a:hover {
   text-decoration: none;
   color: var(--red);
 }
 .skylight .horizon {
-  background: #e0e5ff;
+  background-color: var(--surface);
+  background-image:
+    linear-gradient(#57725c13 1px, transparent 1px), linear-gradient(90deg, #57725c13 1px, transparent 1px);
+  background-size: 32px 32px;
+  background-position: center;
   position: relative;
   isolation: isolate;
   overflow: clip;
-  border-bottom: 2px solid;
+  border-bottom: 1px solid var(--line);
 }
-.skylight picture {
+.skylight .horizon::after {
+  content: "";
   position: absolute;
-  inset: -10px -14px;
-  z-index: -1;
-  transition: transform 0.65s ease-out;
-}
-.skylight picture img {
+  bottom: 0;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 52%;
-  image-rendering: pixelated;
+  height: 7px;
+  background: repeating-linear-gradient(90deg, #66776f70 0 1px, transparent 1px 8px);
+  pointer-events: none;
 }
 .skylight .cover {
   margin-inline: var(--edge);
   display: grid;
   grid-template-columns: 41% 59%;
   align-items: center;
-  min-height: clamp(466px, 57svh, 670px);
+  min-height: clamp(498px, 58svh, 630px);
 }
 .skylight .byline {
   z-index: 1;
-  padding: 38px 0;
+  padding: 44px 0;
 }
 .skylight .affiliation {
   display: flex;
   align-items: center;
   gap: 12px;
-  font: 500 0.9rem/1.4 var(--mono);
+  font: 500 0.82rem/1.4 var(--mono);
   text-transform: uppercase;
 }
 .skylight .affiliation i {
-  background: #e64c15;
-  box-shadow: 4px 4px #232139;
-  width: 10px;
-  height: 10px;
-  transform: translateY(-2px);
+  background: var(--signal);
 }
 .skylight h1 {
-  font: 650 7.4rem/0.92 var(--serif);
+  font: 640 7.1rem/0.94 var(--serif);
   margin: 22px 0;
 }
 .skylight h1 em {
   display: block;
-  color: #a0320c;
+  color: var(--red);
   font-weight: 560;
 }
 .skylight h1:lang(ko) {
@@ -120,12 +151,12 @@ html:has(.edition-6) {
   font-size: 1.18rem;
   line-height: 1.46;
   font-weight: 540;
-  max-width: 23em;
+  max-width: 22em;
   text-wrap: pretty;
 }
 .skylight .outlinks {
   display: flex;
-  gap: 24px;
+  gap: 18px;
   flex-wrap: wrap;
   margin-top: 6px;
 }
@@ -139,6 +170,8 @@ html:has(.edition-6) {
   min-height: 42px;
   font-size: 0.96rem;
   text-decoration: underline;
+  text-decoration-color: var(--signal);
+  text-decoration-thickness: 2px;
   text-underline-offset: 5px;
 }
 .skylight a:hover,
@@ -149,9 +182,67 @@ html:has(.edition-6) {
   position: relative;
   align-self: stretch;
 }
+.skylight .registration {
+  position: absolute;
+  inset: 9% 0 15%;
+  pointer-events: none;
+}
+.skylight .bearing {
+  position: absolute;
+  inset: 5% 0 9%;
+  margin-inline: auto;
+  height: 86%;
+  max-width: 94%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #79938255;
+  pointer-events: none;
+}
+.skylight .bearing::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  border: 1px dashed #79938270;
+}
+.skylight [data-angle] {
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  border-top: 2px solid color-mix(in srgb, var(--signal) 60%, transparent);
+  border-inline: 2px solid transparent;
+}
+.skylight [data-angle]::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 4px);
+  top: -6px;
+  height: 13px;
+  width: 8px;
+  border-radius: 2px;
+  background: var(--signal);
+}
+.skylight .registration i {
+  position: absolute;
+  width: 17px;
+  height: 17px;
+  background:
+    linear-gradient(#658077 0 0) center/1px 100% no-repeat,
+    linear-gradient(#658077 0 0) center/100% 1px no-repeat;
+}
+.skylight .registration i:nth-child(2) {
+  right: 0;
+}
+.skylight .registration i:nth-child(3) {
+  bottom: 0;
+}
+.skylight .registration i:nth-child(4) {
+  bottom: 0;
+  right: 0;
+}
 .skylight [data-machine] {
   position: absolute;
-  inset: 0 -5% 40px -6%;
+  inset: -3% -3% 58px;
   touch-action: pan-y pinch-zoom;
   cursor: grab;
 }
@@ -167,8 +258,9 @@ html:has(.edition-6) {
 }
 .skylight .manipulate {
   position: absolute;
-  right: 0;
-  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 18px;
   display: flex;
   gap: 6px;
 }
@@ -183,13 +275,13 @@ html:has(.edition-6) {
   place-items: center;
   min-width: 42px;
   min-height: 42px;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
+  border: 1px solid #98a49e;
+  border-radius: 8px;
+  box-shadow: 0 3px var(--ink);
   background: var(--stock);
 }
 .skylight .manipulate button[data-lift] {
-  border-radius: 30px;
-  min-width: 92px;
+  min-width: 88px;
 }
 .skylight .manipulate span {
   display: flex;
@@ -201,7 +293,11 @@ html:has(.edition-6) {
 .skylight .manipulate button:hover,
 .skylight .turns a:hover {
   color: white;
-  background: #1b1921;
+  background: var(--ink);
+}
+.skylight :is(.manipulate button, .turns a):active {
+  transform: translateY(2px);
+  box-shadow: 0 1px var(--ink);
 }
 .skylight .paper {
   margin-inline: var(--edge);
@@ -215,14 +311,14 @@ html:has(.edition-6) {
   gap: 12px;
 }
 .skylight .folio {
-  padding-block: 21px;
-  border-bottom: 2px solid;
+  padding-block: 28px 22px;
+  border-bottom: 1px solid var(--line);
 }
 .skylight h2 {
   display: flex;
   gap: 14px;
-  align-items: baseline;
-  font: 600 3.6rem/1 var(--serif);
+  align-items: center;
+  font: 620 3.1rem/1.1 var(--serif);
 }
 .skylight h2:focus {
   outline: none;
@@ -234,8 +330,15 @@ html:has(.edition-6) {
   font: 0.86rem/1.5 var(--mono);
 }
 .skylight .number {
-  align-self: flex-start;
-  margin-top: 5px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  box-shadow: inset 0 -4px 0 #0002;
+  border: 4px solid var(--signal);
+  background: var(--ink);
+  color: var(--stock);
   font-size: 1rem;
 }
 .skylight .turns {
@@ -243,63 +346,67 @@ html:has(.edition-6) {
   gap: 8px;
 }
 .skylight .turns a {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
 }
 .skylight .chapter {
   line-height: 1.6;
-  min-height: 310px;
 }
 .skylight .chapter p {
   max-width: 66ch;
-  color: #423f46;
+  color: #3f504d;
   text-wrap: pretty;
 }
 .skylight .profile-lead,
 .skylight .topic,
 .skylight .column,
+.skylight .journal,
 .skylight .software {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
   gap: 6%;
-  padding-block: 36px;
+  padding-block: 38px;
 }
 .skylight .profile-lead {
-  grid-template-columns: 1.7fr 1fr;
+  grid-template-columns: 9rem 1.65fr 1fr;
+  gap: 4%;
   align-items: center;
+  padding-block: 24px;
 }
 .skylight .profile-lead > p {
-  font: 480 1.85rem/1.36 var(--serif);
+  font: 480 1.68rem/1.4 var(--serif);
   color: inherit;
   text-wrap: pretty;
 }
 .skylight .profile-lead > p:lang(ko) {
   font-family: inherit;
   line-height: 1.56;
-  font-size: 1.6rem;
+  font-size: 1.37rem;
   font-weight: 640;
 }
 .skylight .profile-lead > div {
   padding-left: 24px;
-  border-left: 2px solid var(--red);
+  border-left: 2px solid var(--signal);
 }
 .skylight .column,
 .skylight .topic + .topic,
 .skylight .column article + article,
+.skylight .journal article + article,
 .skylight footer {
-  border-block-start: 1px solid #bab3a9;
+  border-block-start: 1px solid var(--line);
 }
-.skylight .column article + article {
+.skylight .column article + article,
+.skylight .journal article + article {
   padding-top: 24px;
   margin-top: 24px;
 }
 .skylight h3 {
-  font: 580 2rem/1.17 var(--serif);
+  font: 580 1.88rem/1.2 var(--serif);
   text-wrap: balance;
 }
 .skylight h3:lang(ko) {
   font-family: inherit;
-  font-size: 1.66rem;
+  font-size: 1.52rem;
   line-height: 1.4;
   font-weight: 720;
 }
@@ -313,8 +420,84 @@ html:has(.edition-6) {
   grid-template-columns: 1fr 1fr;
   align-items: start;
 }
+.skylight .collection,
+.skylight .press,
+.skylight .instrument {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  align-self: start;
+}
+.skylight .collection,
+.skylight .press {
+  align-items: flex-start;
+  flex-direction: column;
+}
+.skylight .specimen {
+  display: block;
+  position: relative;
+  width: 116px;
+  flex: none;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  border-radius: 6px;
+}
+.skylight .specimen:active {
+  cursor: grabbing;
+}
+.skylight .specimen span {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: clip;
+  pointer-events: none;
+  filter: drop-shadow(2px 5px 2px #2b2b211e);
+}
+.skylight .specimen img {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 400%;
+  height: auto;
+  max-width: none;
+}
+.skylight .specimen svg {
+  position: absolute;
+  color: #596e68;
+  inset: auto -6px -4px auto;
+  pointer-events: none;
+}
+.skylight .specimen:disabled svg {
+  display: none;
+}
+.skylight .specimen:hover svg {
+  color: var(--red);
+}
+.skylight [data-model="badge"] {
+  width: 100%;
+}
+.skylight .instrument .specimen {
+  width: 104px;
+}
+.skylight .press .specimen {
+  width: min(100%, 200px);
+}
+.skylight .software {
+  grid-template-rows: auto 1fr;
+  row-gap: 20px;
+}
+.skylight .gallery {
+  grid-area: 1/2/3/3;
+}
+.skylight .software .specimen {
+  grid-area: 1/1;
+}
+.skylight .shelf {
+  grid-area: 2/1;
+}
 .skylight .topic h3 {
-  margin-top: 10px;
+  margin-top: 4px;
 }
 .skylight .topic p,
 .skylight .journal h3 + p {
@@ -325,12 +508,16 @@ html:has(.edition-6) {
 }
 .skylight summary {
   font-weight: 650;
+  color: var(--red);
 }
 .skylight [data-zoom] {
   display: block;
   position: relative;
   width: 100%;
   cursor: zoom-in;
+  overflow: clip;
+  border-radius: 8px;
+  border: 1px solid var(--line);
 }
 .skylight figure img {
   width: 100%;
@@ -342,7 +529,9 @@ html:has(.edition-6) {
   box-sizing: content-box;
   padding: 10px;
   background: var(--stock);
-  border: 1px solid;
+  border: 1px solid #98a49e;
+  border-radius: 6px;
+  box-shadow: 0 2px var(--ink);
 }
 .skylight figcaption {
   margin-top: 10px;
@@ -360,7 +549,7 @@ html:has(.edition-6) {
   align-items: center;
   padding: 10px 4px;
   min-height: 52px;
-  border-bottom: 1px solid #bcb6ad;
+  border-bottom: 1px solid var(--line);
   font-weight: 620;
 }
 .skylight .shelf img {
@@ -369,7 +558,7 @@ html:has(.edition-6) {
 .skylight .shelf a[aria-pressed="true"],
 .skylight .frames button[aria-pressed="true"] {
   color: var(--red);
-  box-shadow: inset 0 -2px var(--red);
+  box-shadow: inset 0 -3px var(--signal);
 }
 .skylight .gallery h3 {
   margin: 5px 0 8px;
@@ -383,7 +572,7 @@ html:has(.edition-6) {
 .skylight .gallery img {
   object-fit: contain;
   aspect-ratio: 8/5;
-  background: #e6e2d8;
+  background: var(--surface);
 }
 .skylight .frames {
   display: flex;
@@ -431,8 +620,14 @@ html:has(.edition-6) {
   margin: 0;
   padding: 12px;
 }
-.skylight .journal article:first-child {
-  border: 0;
+.skylight .journal article > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+.skylight .journal time + p {
+  font-size: 0.86rem;
 }
 .skylight .journal small {
   display: block;
@@ -441,9 +636,6 @@ html:has(.edition-6) {
 .skylight .journal h3 svg {
   display: inline;
   vertical-align: middle;
-}
-.skylight .journal > .go {
-  margin-bottom: 22px;
 }
 .skylight footer {
   padding: 16px 0 26px;
@@ -466,8 +658,13 @@ html:has(.edition-6) {
   .skylight .byline p {
     font-size: 1.06rem;
   }
-  .skylight .profile-lead > p {
-    font-size: 1.6rem;
+  .skylight .profile-lead {
+    grid-template-columns: 7rem 1.55fr 1fr;
+    gap: 3%;
+  }
+  .skylight .profile-lead > p,
+  .skylight .profile-lead > p:lang(ko) {
+    font-size: 1.32rem;
   }
 }
 @media (max-width: 1000px) {
@@ -490,12 +687,13 @@ html:has(.edition-6) {
     min-height: 400px;
   }
   .skylight .column,
+  .skylight .journal,
   .skylight .software {
     grid-template-columns: 220px minmax(0, 1fr);
     gap: 4%;
   }
   .skylight .profile-lead {
-    grid-template-columns: 1.35fr 1fr;
+    grid-template-columns: 5rem 1.35fr 1fr;
     gap: 4%;
   }
   .skylight h3 {
@@ -506,6 +704,16 @@ html:has(.edition-6) {
   }
   .skylight .shelf a {
     font-size: 0.9rem;
+  }
+  .skylight .profile-lead > div {
+    padding-left: 12px;
+    font-size: 0.88rem;
+  }
+  .skylight .instrument .specimen {
+    width: 72px;
+  }
+  .skylight .instrument h3 {
+    font-size: 1.36rem;
   }
 }
 @media (max-width: 780px) {
@@ -567,13 +775,24 @@ html:has(.edition-6) {
     margin-top: 0;
   }
   .skylight .arm {
-    height: clamp(280px, 77vw, 450px);
+    height: clamp(306px, 89vw, 450px);
   }
   .skylight [data-machine] {
-    inset: -4% -8% 42px;
+    inset: -4% -7% 58px;
+  }
+  .skylight .registration {
+    inset: 5% 0 22%;
+  }
+  .skylight .bearing {
+    height: 76%;
+    inset: 2% 0 22%;
+  }
+  .skylight .registration i {
+    width: 12px;
+    height: 12px;
   }
   .skylight .manipulate {
-    bottom: 10px;
+    bottom: 18px;
   }
   .skylight .manipulate button {
     min-height: 38px;
@@ -585,15 +804,6 @@ html:has(.edition-6) {
   .skylight .manipulate span {
     font-size: 0.8rem;
   }
-  .skylight picture img {
-    object-position: 57% center;
-  }
-  .skylight picture {
-    opacity: 0.82;
-  }
-  .skylight h1 em {
-    color: #7f2309;
-  }
   .skylight .folio {
     padding-block: 15px;
   }
@@ -603,7 +813,9 @@ html:has(.edition-6) {
   }
   .skylight .number {
     font-size: 0.78rem;
-    margin-top: 2px;
+    width: 32px;
+    height: 32px;
+    border-width: 3px;
   }
   .skylight .turns {
     gap: 5px;
@@ -615,6 +827,7 @@ html:has(.edition-6) {
   .skylight .profile-lead,
   .skylight .topic,
   .skylight .column,
+  .skylight .journal,
   .skylight .software {
     grid-template-columns: 100%;
     gap: 18px;
@@ -622,10 +835,48 @@ html:has(.edition-6) {
   }
   .skylight .profile-lead > p,
   .skylight .profile-lead > p:lang(ko) {
-    font-size: 1.3rem;
+    font-size: 1.26rem;
+    grid-column: 1/-1;
+    grid-row: 1;
+  }
+  .skylight .profile-lead {
+    grid-template-columns: 82px minmax(0, 1fr);
+  }
+  .skylight .press,
+  .skylight .collection {
+    flex-direction: row;
+    align-items: center;
+  }
+  .skylight .press {
+    justify-content: space-between;
+  }
+  .skylight .press .specimen,
+  .skylight .specimen {
+    width: 76px;
+  }
+  .skylight .software {
+    grid-template-rows: auto auto;
+  }
+  .skylight .shelf {
+    grid-area: 1/1;
+  }
+  .skylight .software .specimen {
+    grid-area: 2/1;
+    align-self: start;
+    width: 68px;
+    z-index: 1;
+  }
+  .skylight .gallery {
+    grid-area: 2/1;
+  }
+  .skylight .app-heading {
+    padding-left: 90px;
+    min-height: 76px;
+    margin-bottom: 12px;
   }
   .skylight .profile-lead > div {
-    padding-left: 15px;
+    padding-left: 0;
+    border: 0;
     font-size: 0.92rem;
   }
   .skylight h4 {
@@ -659,6 +910,35 @@ html:has(.edition-6) {
   }
 }
 @media (max-width: 540px) {
+  .edition-6 .paths a {
+    gap: 5px;
+  }
+  .edition-6 .paths i {
+    width: 7px;
+    height: 7px;
+  }
+  .skylight .software .specimen {
+    width: 56px;
+  }
+  .skylight .app-heading {
+    padding-left: 74px;
+  }
+  .skylight .shelf a {
+    min-height: 52px;
+    line-height: 1.25;
+  }
+  .skylight .frames {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .skylight .frames button {
+    line-height: 1.3;
+    font-size: 0.8rem;
+  }
+  .skylight .app-heading .go {
+    min-height: 34px;
+  }
   .skylight h1 {
     font-size: 3.3rem;
   }
@@ -673,6 +953,9 @@ html:has(.edition-6) {
   }
 }
 @media (max-width: 389px) {
+  .edition-6 .paths a {
+    gap: 4px;
+  }
   .skylight h1 {
     font-size: 2.78rem;
   }

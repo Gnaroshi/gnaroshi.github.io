@@ -2,15 +2,17 @@
 import { ArrowUpRight } from "lucide-react";
 import { academicProfile as profile } from "../../src/data/facts/academicProfile";
 import type { Portfolio } from "../data";
+import Specimen from "./Specimen.astro";
 interface Props {
   p: Portfolio;
 }
 const {
-  p: { copy, name },
+  p: { copy, name, ko },
 } = Astro.props;
 ---
 
 <div class="profile-lead">
+  <Specimen kind="badge" ko={ko} />
   <p>{copy.introduction}</p>
   <div>
     <strong>{copy.role}</strong>
@@ -21,48 +23,50 @@ const {
   </div>
 </div>
 <div class="column">
-  <h3>{copy.publications}</h3>
+  <div class="collection"><Specimen kind="papers" ko={ko} /><h3>{copy.publications}</h3></div>
   <div>
-    {profile.publications.map((pub) => (
-      <article>
-        <small>
-          {"onlineYear" in pub
-            ? pub.venue +
-              " " +
-              pub.volume +
-              " (" +
-              pub.year +
-              ") · " +
-              copy.publicationStatus[pub.id] +
-              " " +
-              pub.onlineYear
-            : pub.venue + " " + pub.year + " · " + copy.publicationStatus[pub.id]}
-        </small>
-        <h4 lang="en">{pub.title}</h4>
-        <p lang="en">
-          {pub.authors.map((author, i) => (
-            <>
-              {i > 0 ? ", " : ""}
-              {author === name ? <strong>{author}</strong> : author}
-            </>
-          ))}
-        </p>
-        <div class="outlinks">
-          <a href={pub.paper} aria-label={copy.paper + ": " + pub.title}>
-            {copy.paper} <ArrowUpRight size={16} />
-          </a>
-          {"project" in pub && (
-            <a href={pub.project}>
-              {copy.project} <ArrowUpRight size={16} />
+    {
+      profile.publications.map((pub) => (
+        <article>
+          <small>
+            {"onlineYear" in pub
+              ? pub.venue +
+                " " +
+                pub.volume +
+                " (" +
+                pub.year +
+                ") · " +
+                copy.publicationStatus[pub.id] +
+                " " +
+                pub.onlineYear
+              : pub.venue + " " + pub.year + " · " + copy.publicationStatus[pub.id]}
+          </small>
+          <h4 lang="en">{pub.title}</h4>
+          <p lang="en">
+            {pub.authors.map((author, i) => (
+              <>
+                {i > 0 ? ", " : ""}
+                {author === name ? <strong>{author}</strong> : author}
+              </>
+            ))}
+          </p>
+          <div class="outlinks">
+            <a href={pub.paper} aria-label={copy.paper + ": " + pub.title}>
+              {copy.paper} <ArrowUpRight size={16} />
             </a>
-          )}
-        </div>
-      </article>
-    ))}
+            {"project" in pub && (
+              <a href={pub.project}>
+                {copy.project} <ArrowUpRight size={16} />
+              </a>
+            )}
+          </div>
+        </article>
+      ))
+    }
   </div>
 </div>
 <div class="column">
-  <h3>{copy.education}</h3>
+  <div class="collection"><Specimen kind="cap" ko={ko} /><h3>{copy.education}</h3></div>
   <div>
     <article>
       <small>
@@ -80,7 +84,7 @@ const {
   </div>
 </div>
 <div class="column">
-  <h3>{copy.honors}</h3>
+  <div class="collection"><Specimen kind="award" ko={ko} /><h3>{copy.honors}</h3></div>
   <article>
     <small>{profile.honorsYear}</small>
     <h4>{copy.awardEvent}</h4>

@@ -77,6 +77,63 @@ function bindGallery(page: HTMLElement) {
   };
 }
 
+function bindSpecimens(page: HTMLElement, reduced: MediaQueryList) {
+  for (const button of page.querySelectorAll<HTMLButtonElement>("[data-model]")) {
+    const image = button.querySelector("img")!;
+    let frame = 0,
+      dragStart = 0,
+      startFrame = 0,
+      dragged = false,
+      animation = 0;
+    function show(i: number) {
+      frame = ((i % 16) + 16) % 16;
+      button.dataset.pose = String(frame);
+      image.style.transform = `translate(${-(frame % 4) * 25}%,${-Math.floor(frame / 4) * 25}%)`;
+    }
+    function turn(step: number) {
+      cancelAnimationFrame(animation);
+      const start = performance.now(),
+        initial = frame;
+      const tick = (t: number) => {
+        const f = reduced.matches ? 1 : Math.min(1, (t - start) / 320);
+        show(initial + Math.round(step * f));
+        if (f < 1) animation = requestAnimationFrame(tick);
+      };
+      animation = requestAnimationFrame(tick);
+    }
+    button.onpointerdown = (e) => {
+      if (!e.isPrimary || e.button !== 0) return;
+      cancelAnimationFrame(animation);
+      button.setPointerCapture(e.pointerId);
+      dragStart = e.clientX;
+      startFrame = frame;
+      dragged = false;
+    };
+    button.onpointermove = (e) => {
+      if (!button.hasPointerCapture(e.pointerId)) return;
+      const shift = e.clientX - dragStart;
+      if (Math.abs(shift) > 5) dragged = true;
+      if (dragged) show(startFrame - Math.round(shift / 10));
+    };
+    button.onclick = (e) => {
+      if (!dragged || !e.detail) turn(4);
+    };
+    button.onkeydown = (e) => {
+      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        e.preventDefault();
+        turn(e.key === "ArrowLeft" ? -1 : 1);
+      }
+      if (e.key === "Home") {
+        e.preventDefault();
+        cancelAnimationFrame(animation);
+        show(0);
+      }
+    };
+    show(0);
+    button.disabled = false;
+  }
+}
+
 export function mountSkylight(page: HTMLElement) {
   const ko = document.documentElement.lang === "ko";
   const nav = [...document.querySelectorAll<HTMLAnchorElement>(".paths a")];
@@ -120,11 +177,16 @@ export function mountSkylight(page: HTMLElement) {
       });
     }
     arm.then((model) => model?.pick(index));
-    if (
-      push &&
-      (chapter.getBoundingClientRect().bottom > innerHeight - 80 || chapter.getBoundingClientRect().top < 100)
-    ) {
-      chapter.scrollIntoView({ block: "center", behavior: reduced.matches ? "instant" : "smooth" });
+    if (push && chapter.getBoundingClientRect().top < 100) {
+      chapter.scrollIntoView({
+        block: "start",
+        behavior: reduced.matches ? "instant" : "smooth",
+      });
+    } else if (push && chapter.getBoundingClientRect().bottom > innerHeight - 80) {
+      chapter.scrollIntoView({
+        block: "center",
+        behavior: reduced.matches ? "instant" : "smooth",
+      });
     }
   };
   stage.addEventListener("pick-block", (event) => go((event as CustomEvent<number>).detail, true));
@@ -150,7 +212,10 @@ export function mountSkylight(page: HTMLElement) {
     const i = nav.findIndex((item) => item.href === a.href);
     if (i < 0 || a.closest("dialog")) return;
     event.preventDefault();
-    if (i === active) chapter.scrollIntoView({ behavior: reduced.matches ? "instant" : "smooth" });
+    if (i === active)
+      chapter.scrollIntoView({
+        behavior: reduced.matches ? "instant" : "smooth",
+      });
     else go(i, true);
   });
   window.addEventListener("popstate", () =>
@@ -160,17 +225,5 @@ export function mountSkylight(page: HTMLElement) {
     ),
   );
   bindGallery(page);
-  const cover = page.querySelector<HTMLElement>(".horizon")!;
-  const sky = cover.querySelector("picture")!;
-  cover.onpointermove = (e) => {
-    if (e.pointerType !== "mouse" || reduced.matches) return;
-    const rect = cover.getBoundingClientRect();
-    sky.style.transform =
-      "translate(" +
-      Math.round((0.5 - e.clientX / rect.width) * 20) +
-      "px," +
-      Math.round((0.5 - (e.clientY - rect.top) / rect.height) * 14) +
-      "px)";
-  };
-  cover.onpointerleave = () => (sky.style.transform = "");
+  bindSpecimens(page, reduced);
 }

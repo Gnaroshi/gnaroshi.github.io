@@ -1,0 +1,35 @@
+---
+import { Rotate3D } from "lucide-react";
+import { root, type objects } from "../routes";
+interface Props {
+  kind: (typeof objects)[number];
+  ko: boolean;
+}
+const { kind, ko } = Astro.props;
+const labels = {
+  badge: ["ID badge", "출입증"],
+  papers: ["Papers", "논문"],
+  cap: ["Graduation cap", "학사모"],
+  award: ["Trophy", "트로피"],
+  camera: ["Camera", "카메라"],
+  chip: ["Processor", "프로세서"],
+  books: ["Books", "책"],
+  terminal: ["Terminal", "터미널"],
+  typewriter: ["Typewriter", "타자기"],
+};
+const action = ko ? labels[kind][1] + " 돌리기" : "Rotate: " + labels[kind][0];
+---
+
+<button class="specimen" type="button" data-model={kind} disabled aria-label={action} title={action}>
+  <span
+    ><img
+      src={root + "sky/" + kind + ".webp"}
+      alt=""
+      width="1024"
+      height="1024"
+      loading="lazy"
+      draggable="false"
+    /></span
+  >
+  <Rotate3D size={16} />
+</button>
