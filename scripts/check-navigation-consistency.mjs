@@ -21,12 +21,12 @@ for (const file of (await filesUnder(dist)).filter((path) => path.endsWith(".htm
   const locale = document.documentElement?.getAttribute("lang") === "ko" ? "ko" : "en";
   const desktop = navItems(document.querySelector(".desktop-nav"));
   const utility = navItems(document.querySelector(".utility-nav"));
-  const mobile = navItems(document.querySelector("[data-mobile-nav-panel] nav"));
-  const expectedMobile = [...desktop, ...utility];
-  if (JSON.stringify(mobile) !== JSON.stringify(expectedMobile)) {
-    failures.push(`${route}: mobile navigation differs from desktop and utility navigation`);
+  const items = [...desktop, ...utility];
+  if (header.querySelectorAll("nav.paths").length !== 1 || !desktop.length ||
+      new Set(items).size !== items.length || navItems(header).length !== items.length) {
+    failures.push(`${route}: expected one responsive navigation with unique destinations`);
   }
-  signatures[locale].set(route, normalizeItems(expectedMobile));
+  signatures[locale].set(route, normalizeItems(items));
 }
 
 for (const locale of ["en", "ko"]) {

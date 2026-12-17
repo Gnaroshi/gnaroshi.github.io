@@ -1,30 +1,41 @@
 ---
 import { profile } from "../data/profile";
-import DesktopNav from "./navigation/DesktopNav.astro";
-import MobileNav from "./navigation/MobileNav.astro";
-import UtilityNav from "./navigation/UtilityNav.astro";
+import LanguageSwitcher from "./LanguageSwitcher.astro";
+import ThemeToggle from "./ThemeToggle.astro";
 import type { AlternateUrls, Locale } from "../i18n/types";
 import { getLocalePath, translate } from "../i18n/utils";
-import { getPrimaryNavigation } from "../i18n/routes";
+import { getPrimaryNavigation, getUtilityNavigation, isNavigationActive } from "../i18n/routes";
+import { sections } from "../skylight/routes";
+import "../skylight/styles/shared.css";
 
-const currentPath = `${Astro.url.pathname}${Astro.url.search}`;
-interface Props { locale: Locale; alternateUrls?: AlternateUrls }
-const { locale, alternateUrls } = Astro.props;
-const navigationSignature = getPrimaryNavigation(locale)
-  .map((item) => item.href.replace(/^\/ko(?=\/|$)/, "").split("/").filter(Boolean)[0])
-  .filter(Boolean)
-  .join("|");
+interface Props { locale: Locale; alternateUrls?: AlternateUrls; home?: boolean }
+const { locale, alternateUrls, home = false } = Astro.props;
+const currentPath = Astro.url.pathname;
+const menu = getPrimaryNavigation(locale);
+const paths = menu.map(({ href }) => href.split("/").at(-2)!);
 ---
 
-<header class="site-header" data-navigation-signature={navigationSignature}>
-  <div class="site-header__inner">
-    <a class="site-header__brand" href={getLocalePath(locale, "/")} aria-label={`${profile.siteName} ${translate(locale, "nav.home")}`}>
-      <img class="site-header__mark" src="/media/identity/gnaroshi-site-mark-64.png" width="32" height="32" alt="" aria-hidden="true" />
-      <span class="site-header__name">{profile.siteName}</span>
-    </a>
-    <DesktopNav currentPath={currentPath} locale={locale} />
-    <UtilityNav currentPath={currentPath} locale={locale} alternateUrls={alternateUrls} />
-    <MobileNav currentPath={currentPath} locale={locale} alternateUrls={alternateUrls} />
+<header class="bar site-header" data-navigation-signature={paths.join("|")}>
+  <a class="brand" href={getLocalePath(locale, "/")} aria-label={profile.siteName + " Home"}>
+    <img class="site-header__mark" src="/media/identity/gnaroshi-site-mark-64.png" width="32" height="32" alt="" />
+    {profile.siteName}
+  </a>
+  <nav class="paths desktop-nav" lang="en" aria-label={translate(locale, "a11y.primaryNavigation")}>
+    {menu.map(({ href, label }, i) => currentPath === href ? (
+      <span aria-current="page" data-current-nav-item data-nav-href={href}><i aria-hidden="true"></i>{label}</span>
+    ) : (
+      <a href={href} data-astro-prefetch={home ? undefined : "hover"} data-nav-href={href} aria-current={isNavigationActive(currentPath, href) ? "location" : undefined}
+        data-chapter={home && sections.some(s => s.toLowerCase() === paths[i]) ? paths[i] : undefined}>
+        <i aria-hidden="true"></i>{label}
+      </a>
+    ))}
+  </nav>
+  <div class="utility-nav">
+    {getUtilityNavigation(locale).map(({ href, label }) => currentPath === href ?
+      <span aria-current="page" data-current-nav-item data-nav-href={href}>{label}</span> :
+      <a href={href} data-nav-href={href}>{label}</a>)}
+    <LanguageSwitcher locale={locale} currentPath={currentPath} alternateUrls={alternateUrls} />
+    {!home && <ThemeToggle locale={locale} />}
   </div>
-  <span class="site-header__progress" aria-hidden="true"></span>
+  {!home && <span class="site-header__progress" aria-hidden="true"></span>}
 </header>

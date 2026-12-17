@@ -7,10 +7,9 @@ interface Props {
   locale: Locale;
   currentPath: string;
   alternateUrls?: AlternateUrls;
-  mobile?: boolean;
 }
 
-const { locale, currentPath, alternateUrls, mobile = false } = Astro.props;
+const { locale, currentPath, alternateUrls } = Astro.props;
 const otherLocale: Locale = locale === "en" ? "ko" : "en";
 const translated = alternateUrls?.translationAvailable !== false;
 const directTarget = alternateUrls?.[otherLocale] ?? getCounterpartUrl(locale, currentPath);
@@ -19,8 +18,7 @@ const englishTarget = alternateUrls?.en ?? (locale === "en" ? currentPath : getC
 const koreanTarget = locale === "ko" ? (alternateUrls?.ko ?? currentPath) : target;
 ---
 
-<div class:list={["language-switcher", mobile && "language-switcher--mobile"]} role="group" aria-label={translate(locale, "nav.language")} data-translation-available={String(translated)}>
-  {mobile && <span>{translate(locale, "nav.language")}</span>}
+<div class="language-switcher" role="group" aria-label={translate(locale, "nav.language")} data-translation-available={String(translated)}>
   {locale === "en"
     ? <span class="language-switcher__current" lang="en" aria-current="page">EN</span>
     : translated ? <a href={englishTarget} lang="en">EN</a> : (

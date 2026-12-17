@@ -1,0 +1,17 @@
+<meta name="theme-color" content="#14191c" data-theme-color />
+<script is:inline>
+  (() => {
+    const restore = () => {
+      try {
+        const saved = localStorage.getItem("theme") ?? localStorage.getItem("skylight.theme");
+        const light = saved === "light";
+        document.documentElement.dataset.theme = light ? "light" : "dark";
+        document.querySelector("[data-theme-color]").content = light ? "#f9f9f3" : "#14191c";
+      } catch {}
+    };
+    restore();
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) restore();
+    });
+  })();
+</script>

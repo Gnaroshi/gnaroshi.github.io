@@ -271,6 +271,12 @@ export function mountSkylight(page: HTMLElement) {
     syncWorkbench();
     arm.then((model) => model?.setLamp(dark));
   }
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted && dark !== (document.documentElement.dataset.theme !== "light")) {
+      dark = !dark;
+      switchLight();
+    }
+  });
   let wipe: ViewTransition | undefined;
   lamp.onclick = () => {
     dark = !dark;
@@ -327,6 +333,7 @@ export function mountSkylight(page: HTMLElement) {
     page.dataset.section = String(index);
     if (!poster.hidden) syncWorkbench();
     chapter.querySelector(".number")!.textContent = "0" + (index + 1);
+    chapter.querySelector<HTMLAnchorElement>(".chapter-link")!.href = nav[index].pathname;
     chapter.querySelector(".chapter-name")!.textContent = sections[index];
     sheets.forEach((sheet, j) => (sheet.hidden = j !== index));
     if (!reduced.matches) {

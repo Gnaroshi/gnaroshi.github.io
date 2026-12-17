@@ -97,7 +97,9 @@ const lamp = ko ? "작업등 · 다크 모드" : "Workbench lamp · dark mode";
     <div class="folio">
       <h2 id="chapter" tabindex="-1" aria-live="polite">
         <span class="number" aria-hidden="true">0{section + 1}</span>
-        <span class="chapter-name">{sections[section]}</span>
+        <a class="chapter-link" href={sectionUrl(section, ko)}>
+          <span class="chapter-name">{sections[section]}</span><ArrowUpRight size={21} aria-hidden="true" />
+        </a>
       </h2>
       <div class="turns">
         {

@@ -1,79 +1,3 @@
-@font-face {
-  font-family: Skylight;
-  src: url("@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: Skylight;
-  src: url("@fontsource-variable/fraunces/files/fraunces-latin-wght-italic.woff2");
-  font-style: italic;
-  font-weight: 100 900;
-  font-display: swap;
-}
-.workbench {
-  --stock: #f9f9f3;
-  --red: #a33710;
-  --signal: #ec591e;
-  --ink: #1d2a2a;
-  --line: #bbc4bd;
-  --surface: #eef1e8;
-  --body: #3f504d;
-  --handle: #596e68;
-  --grid: #57725c13;
-  --key: #98a49e;
-  --relief: var(--ink);
-  --dial: var(--ink);
-  --digits: var(--stock);
-  --edge: max(7%, calc((100% - 1320px) / 2));
-  --bar: 74px;
-  --serif: Skylight, Georgia, serif;
-  color: var(--ink);
-  background: var(--stock);
-  scrollbar-gutter: stable;
-}
-.workbench:has([data-section="1"]) {
-  --red: #006257;
-  --signal: #239d8b;
-}
-.workbench:has([data-section="2"]) {
-  --red: #80500a;
-  --signal: #f5a329;
-}
-.workbench:has([data-section="3"]) {
-  --red: #53469f;
-  --signal: #8584d6;
-}
-html:not([data-theme="light"]):has(.workbench) {
-  color-scheme: dark;
-}
-html:not([data-theme="light"]) .workbench {
-  --stock: #14191c;
-  --surface: #1b2428;
-  --ink: #fff7e5;
-  --body: #ccd5d2;
-  --line: #3b494c;
-  --handle: #9db6b4;
-  --grid: #a6dcd513;
-  --key: #77898a;
-  --relief: #060b0e;
-  --dial: var(--surface);
-  --digits: var(--ink);
-  --red: #ff955e;
-  --signal: #ff783f;
-}
-html:not([data-theme="light"]) .workbench:has([data-section="1"]) {
-  --red: #67dfcc;
-  --signal: #2ec6af;
-}
-html:not([data-theme="light"]) .workbench:has([data-section="2"]) {
-  --red: #ffca6a;
-  --signal: #ffae36;
-}
-html:not([data-theme="light"]) .workbench:has([data-section="3"]) {
-  --red: #bcb5ff;
-  --signal: #9f96fc;
-}
 .skylight .lightbox {
   color: var(--ink);
   background: var(--stock);
@@ -82,55 +6,6 @@ html:not([data-theme="light"]) .workbench:has([data-section="3"]) {
 html:has(.workbench) {
   color-scheme: light;
   scroll-padding-top: 105px;
-  scrollbar-gutter: stable;
-}
-.workbench .bar {
-  /* An opaque sticky layer can incorrectly cull the entire idle WebGL canvas beneath it. */
-  background: var(--stock);
-  opacity: 0.998;
-  position: sticky;
-  top: 0;
-  border-bottom: 1px solid var(--line);
-}
-.workbench .brand {
-  font: 700 italic 1.42rem var(--serif);
-}
-.workbench .paths a {
-  position: relative;
-  font-size: 1rem;
-  gap: 9px;
-}
-.workbench .paths i,
-.skylight .affiliation i {
-  display: block;
-  width: 10px;
-  height: 10px;
-  border-radius: 2px;
-  background: #ee6025;
-  box-shadow: inset 0 -2px 0 #1d2a2a47;
-}
-.workbench .paths a:nth-child(2) i {
-  background: #239d8b;
-}
-.workbench .paths a:nth-child(3) i {
-  background: #f5a329;
-}
-.workbench .paths a:nth-child(4) i {
-  background: #8584d6;
-}
-.workbench .paths a[aria-current] {
-  color: var(--red);
-}
-.workbench .paths a[aria-current]::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 2px;
-  background: var(--signal);
-}
-.workbench .paths a:hover {
-  text-decoration: none;
-  color: var(--red);
 }
 .skylight .horizon {
   background-color: var(--surface);
@@ -400,26 +275,30 @@ html:has(.workbench) {
   align-items: center;
   font: 620 3.1rem/1.1 var(--serif);
 }
+.skylight .chapter-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+.skylight .chapter-link svg { color:var(--red); }
+.skylight .chapter-link:hover { color:var(--red); }
+@media (max-width:440px) {
+  .skylight .folio h2 { font-size:1.85rem; }
+  .skylight .chapter-link { gap:2px; }
+  .skylight .chapter-link svg { width:16px; }
+}
+@media (max-width:360px) {
+  .skylight .folio h2 { font-size:1.5rem; }
+  .skylight .folio { gap:6px; }
+}
 .skylight h2:focus {
   outline: none;
 }
-.skylight .number,
 .skylight small,
 .skylight time {
   color: var(--red);
   font: 0.86rem/1.5 var(--mono);
-}
-.skylight .number {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 8px;
-  box-shadow: inset 0 -4px 0 #0002;
-  border: 4px solid var(--signal);
-  background: var(--dial);
-  color: var(--digits);
-  font-size: 1rem;
 }
 .skylight .turns {
   display: flex;
@@ -884,9 +763,6 @@ html:has(.workbench) {
   }
 }
 @media (max-width: 1000px) {
-  .workbench {
-    --edge: 4%;
-  }
   .skylight h1 {
     font-size: 4.8rem;
   }
@@ -939,37 +815,8 @@ html:has(.workbench) {
   }
 }
 @media (max-width: 780px) {
-  html:has(.workbench),
-  .workbench {
-    scrollbar-gutter: auto;
-  }
-  .workbench {
-    --bar: 56px;
-    --edge: 5%;
-  }
-  .workbench .brand {
-    font-size: 1.16rem;
-  }
-  .workbench .bar {
-    height: auto;
-    flex-wrap: wrap;
-  }
-  .workbench .paths {
-    order: 3;
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    gap: 4px;
-  }
-  .workbench .paths a {
-    font-size: 0.93rem;
-    min-height: 44px;
-  }
   .skylight .cover {
     grid-template-columns: 1fr;
-  }
-  .workbench .utility-nav {
-    min-height: var(--bar);
   }
   .skylight .byline {
     padding: 26px 0 0;
@@ -1033,12 +880,6 @@ html:has(.workbench) {
   .skylight h2 {
     font-size: 2.5rem;
     gap: 8px;
-  }
-  .skylight .number {
-    font-size: 0.78rem;
-    width: 32px;
-    height: 32px;
-    border-width: 3px;
   }
   .skylight .turns {
     gap: 5px;
@@ -1125,13 +966,6 @@ html:has(.workbench) {
   }
 }
 @media (max-width: 540px) {
-  .workbench .paths a {
-    gap: 5px;
-  }
-  .workbench .paths i {
-    width: 7px;
-    height: 7px;
-  }
   .skylight .software .specimen {
     width: 56px;
   }
@@ -1178,17 +1012,11 @@ html:has(.workbench) {
   }
 }
 @media (max-width: 389px) {
-  .workbench .paths a {
-    gap: 4px;
-  }
   .skylight h1 {
     font-size: 2.78rem;
   }
   .skylight h1:lang(ko) {
     font-size: 2.44rem;
-  }
-  .workbench .paths a {
-    font-size: 0.84rem;
   }
   .skylight h2 {
     font-size: 1.95rem;
@@ -1289,16 +1117,12 @@ html:has(.workbench) {
   .workbench dialog[open] {
     animation: skylight-open 240ms ease-out;
   }
-  .workbench .paths i,
   .skylight .task-light svg,
   .skylight .specimen span,
   .skylight a svg,
   .skylight [data-zoom] svg,
   .skylight .shelf img {
     transition: transform 210ms ease-out;
-  }
-  .workbench .paths a:hover i {
-    transform: rotate(45deg);
   }
   .skylight .task-light:active svg {
     transform: translateY(2px);

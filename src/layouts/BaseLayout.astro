@@ -3,6 +3,8 @@ import "../styles/tokens.css";
 import "../styles/global.css";
 import "../styles/navigation.css";
 import "../styles/motion.css";
+import ThemeInit from "../components/ThemeInit.astro";
+import { sections } from "../skylight/routes";
 import SEO from "../components/SEO.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SiteHeader from "../components/SiteHeader.astro";
@@ -71,17 +73,18 @@ const {
   minimalChrome = false,
   pageProgress = false
 } = Astro.props;
+const section = sections.findIndex(name => Astro.url.pathname.startsWith(getLocalePath(locale, "/" + name.toLowerCase() + "/")));
 const rssPath = getLocalePath(locale, "/rss.xml");
 const contentFeedBuildInfo = getContentFeedBuildInfo();
 const websiteBuildInfo = getWebsiteBuildInfo();
 ---
 
 <!doctype html>
-<html lang={locale}>
+<html lang={locale} data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f4f5f2" data-theme-color />
+    <ThemeInit />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="content-feed-commit" content={contentFeedBuildInfo.contentFeedCommit ?? "unavailable"} />
     <meta name="website-commit" content={websiteBuildInfo.websiteCommit ?? "unavailable"} />
@@ -117,22 +120,6 @@ const websiteBuildInfo = getWebsiteBuildInfo();
       @view-transition { navigation: none; }
     </style>
     <script is:inline>
-      (() => {
-        const colors = { light: "#f4f5f2", dark: "#0f1311" };
-        const setTheme = (theme) => {
-          document.documentElement.dataset.theme = theme;
-          document.querySelector('meta[data-theme-color]')?.setAttribute("content", colors[theme]);
-        };
-        try {
-          const stored = window.localStorage.getItem("theme");
-          const system = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-          setTheme(stored === "light" || stored === "dark" ? stored : system);
-        } catch {
-          setTheme("light");
-        }
-      })();
-    </script>
-    <script is:inline>
       document.addEventListener("keydown", (event) => {
         if (event.key === "Tab") document.documentElement.dataset.keyboardNavigation = "true";
       });
@@ -141,11 +128,11 @@ const websiteBuildInfo = getWebsiteBuildInfo();
       });
     </script>
   </head>
-  <body data-mode={mode} data-page-progress={pageProgress ? "true" : undefined}>
+  <body class="folio-page" data-mode={mode} data-page-progress={pageProgress ? "true" : undefined}>
     <a class="skip-link" href="#content">{translate(locale, "a11y.skipToContent")}</a>
     {!minimalChrome && <SiteHeader locale={locale} alternateUrls={alternateUrls} />}
     {!minimalChrome && paperLab && <PaperLabNav currentPath={Astro.url.pathname} locale={locale} />}
-    <main id="content" class:list={["site-main", `site-main--${width}`, flush && "site-main--flush"]}>
+    <main id="content" data-section={section >= 0 ? section : undefined} class:list={["site-main", `site-main--${width}`, flush && "site-main--flush"]}>
       <slot />
     </main>
     {!minimalChrome && <SiteFooter locale={locale} currentPath={Astro.url.pathname} />}

@@ -21,16 +21,6 @@ const { locale } = Astro.props;
 </button>
 
 <script>
-  const getSystemTheme = () =>
-    window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  const getStoredTheme = () => {
-    try {
-      const stored = window.localStorage.getItem("theme");
-      return stored === "light" || stored === "dark" ? stored : null;
-    } catch {
-      return null;
-    }
-  };
   const storeTheme = (theme: "light" | "dark") => {
     try {
       window.localStorage.setItem("theme", theme);
@@ -38,7 +28,7 @@ const { locale } = Astro.props;
       // Theme preference is optional; the UI still works without storage.
     }
   };
-  const themeColors = { light: "#f4f5f2", dark: "#0f1311" } as const;
+  const themeColors = { light: "#f9f9f3", dark: "#14191c" } as const;
   const applyTheme = (theme: "light" | "dark") => {
     document.documentElement.dataset.theme = theme;
     document.querySelector('meta[data-theme-color]')?.setAttribute("content", themeColors[theme]);
@@ -56,8 +46,7 @@ const { locale } = Astro.props;
   };
 
   for (const button of document.querySelectorAll("[data-theme-toggle]")) {
-    const initialTheme = getStoredTheme() ?? getSystemTheme();
-    applyTheme(initialTheme);
+    window.addEventListener("pageshow", () => applyThemeToggleState(button));
     applyThemeToggleState(button);
     button.addEventListener("click", () => {
       const theme = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
@@ -67,11 +56,4 @@ const { locale } = Astro.props;
       applyThemeToggleState(button);
     });
   }
-
-  const media = window.matchMedia?.("(prefers-color-scheme: dark)");
-  media?.addEventListener("change", (event) => {
-    if (getStoredTheme()) return;
-    applyTheme(event.matches ? "dark" : "light");
-    for (const button of document.querySelectorAll("[data-theme-toggle]")) applyThemeToggleState(button);
-  });
 </script>

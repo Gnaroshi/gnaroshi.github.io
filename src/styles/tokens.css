@@ -1,7 +1,7 @@
 :root {
   color-scheme: light;
 
-  --color-bg: #f4f5f2;
+  --color-bg: #f9f9f3;
   --color-bg-subtle: #e9ece7;
   --color-bg-muted: var(--color-bg-subtle);
   --color-surface: #fcfdfb;
@@ -64,10 +64,10 @@
   --paper-level-3: var(--color-heatmap-3);
   --paper-level-4: var(--color-heatmap-4);
 
-  --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
-  --font-editorial: ui-serif, Georgia, Cambria, "Times New Roman", "AppleMyungjo", "Batang", serif;
+  --font-sans: Space, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif;
+  --font-editorial: Skylight, ui-serif, Georgia, Cambria, "Times New Roman", "AppleMyungjo", "Batang", serif;
   --font-display: var(--font-editorial);
-  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  --font-mono: Plex, "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
 
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
@@ -95,8 +95,8 @@
   --space-flow: 1.5rem;
   --space-section: 3rem;
 
-  --radius-sm: 0;
-  --radius-md: 0;
+  --radius-sm: 5px;
+  --radius-md: 8px;
   --pixel-step: 2px;
   --pixel-border: 2px;
   --shadow-sm: 2px 2px 0 rgb(24 32 28 / 12%);
@@ -119,21 +119,21 @@
   --width-editorial: var(--width-prose);
   --width-wide: min(var(--container-content), calc(100vw - (var(--gutter) * 2)));
   --width-dashboard: min(var(--container-wide), calc(100vw - (var(--gutter) * 2)));
-  --header-height: 64px;
+  --header-height: 74px;
   --paper-nav-height: 48px;
   --section-nav-height: 60px;
   --paper-sticky-offset: calc(var(--header-height) + var(--paper-nav-height));
 }
 
-:root:lang(ko) { --font-display: var(--font-sans); }
+@media (max-width: 780px) { :root { --header-height: 101px; } }
 @media (min-width: 480px) { :root { --gutter: 20px; } }
 @media (min-width: 768px) { :root { --gutter: 28px; --space-flow: 2rem; --space-section: 4rem; } }
-@media (min-width: 1024px) { :root { --gutter: 32px; --header-height: 68px; } }
+@media (min-width: 1024px) { :root { --gutter: 32px; } }
 @media (min-width: 1280px) { :root { --gutter: 40px; } }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: #0f1311;
+  --color-bg: #14191c;
   --color-bg-subtle: #141a17;
   --color-bg-muted: var(--color-bg-subtle);
   --color-surface: #171d19;
@@ -186,4 +186,21 @@
   --paper-level-4: var(--color-heatmap-4);
   --shadow-sm: 2px 2px 0 rgb(0 0 0 / 42%);
   --shadow-md: 4px 4px 0 rgb(0 0 0 / 54%);
+}
+
+/* Map the route palette to the same chapter as the workbench. */
+.folio-page {
+  --color-bg: var(--stock);
+  --color-bg-subtle: var(--surface);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface);
+  --color-text: var(--ink);
+  --color-text-secondary: var(--body);
+  --color-text-muted: var(--handle);
+  --color-border: var(--line);
+  --color-border-strong: var(--key);
+  --color-accent: var(--red);
+  --color-accent-hover: var(--ink);
+  --color-accent-soft: color-mix(in srgb, var(--signal) 12%, var(--stock));
+  --color-focus: var(--red);
 }

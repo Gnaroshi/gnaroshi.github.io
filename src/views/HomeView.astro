@@ -2,9 +2,10 @@
 import SEO from "../components/SEO.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import StructuredData from "../components/StructuredData.astro";
-import LanguageSwitcher from "../components/LanguageSwitcher.astro";
+import SiteHeader from "../components/SiteHeader.astro";
+import ThemeInit from "../components/ThemeInit.astro";
 import { profile } from "../data/profile";
-import { getPrimaryNavigation, getUtilityNavigation } from "../i18n/routes";
+import { getPrimaryNavigation } from "../i18n/routes";
 import type { Locale } from "../i18n/types";
 import { getLocalePath, translate } from "../i18n/utils";
 import { getContentFeedBuildInfo, getWebsiteBuildInfo } from "../utils/contentFeed";
@@ -25,7 +26,7 @@ const description = locale === "ko" ? "정민규의 개인 홈페이지. 직접 
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#14191c" data-theme-color />
+    <ThemeInit />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="content-feed-commit" content={getContentFeedBuildInfo().contentFeedCommit} />
     <meta name="website-commit" content={getWebsiteBuildInfo().websiteCommit} />
@@ -35,14 +36,6 @@ const description = locale === "ko" ? "정민규의 개인 홈페이지. 직접 
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="alternate" href={getLocalePath(locale, "/rss.xml")} type="application/rss+xml" title={translate(locale, "site.rssTitle")} />
     <SEO locale={locale} title={`${p.copy.name} · Gnaroshi`} description={description} absoluteTitle canonical={p.site} />
-    <script is:inline>
-      try {
-        if ((localStorage.getItem("theme") ?? localStorage.getItem("skylight.theme")) === "light") {
-          document.documentElement.dataset.theme = "light";
-          document.querySelector("[data-theme-color]").content = "#f9f9f3";
-        }
-      } catch {}
-    </script>
   <StructuredData data={{
     "@context": "https://schema.org",
     "@graph": [
@@ -76,23 +69,7 @@ const description = locale === "ko" ? "정민규의 개인 홈페이지. 직접 
   </head>
   <body class="workbench">
     <a href="#content" class="skip-link">{translate(locale, "a11y.skipToContent")}</a>
-    <header class="bar site-header" data-navigation-signature={navigation.join("|")}>
-      <a class="brand" href={p.site} aria-label={p.brand + " Home"}>
-        <img class="site-header__mark" src="/media/identity/gnaroshi-site-mark-64.png" width="32" height="32" alt="" />
-        {p.brand}
-      </a>
-      <nav class="paths desktop-nav" lang="en" aria-label={translate(locale, "a11y.primaryNavigation")}>
-        {menu.map((item, i) => (
-          <a href={item.href} data-nav-href={item.href} data-chapter={i < count ? navigation[i] : undefined}>
-            <i aria-hidden="true"></i>{item.label}
-          </a>
-        ))}
-      </nav>
-      <div class="utility-nav">
-        {getUtilityNavigation(locale).map((item) => <a href={item.href} data-nav-href={item.href}>{item.label}</a>)}
-        <LanguageSwitcher locale={locale} currentPath={p.site} />
-      </div>
-    </header>
+    <SiteHeader locale={locale} home />
     <main id="content" class="site-main">
       <Skylight p={p} count={count} />
     </main>
