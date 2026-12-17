@@ -123,6 +123,46 @@ try {
           await verify(index);
           const canvas = page.locator("[data-machine] canvas");
           const rig = page.locator("[data-machine]");
+          const lamp = page.locator("[data-lamp]");
+          const lighting = async (dark) => {
+            const theme = dark ? "dark" : "light";
+            await page.locator("[data-machine][data-lighting=" + theme + "]").waitFor();
+            assert.equal(await lamp.getAttribute("aria-checked"), String(dark));
+            assert.equal(
+              await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme),
+              dark ? "dark" : "light",
+            );
+          };
+          await lighting(true);
+          if (index === 0 && (width === 1440 || width === 390)) {
+            // Sample an opaque patch of the instrument rack, away from the lamp and grid.
+            const sample = async () => {
+              const shot = sharp(await canvas.screenshot());
+              const { width: w, height: h } = await shot.metadata();
+              const unit = Math.min(w / 8.64, h / 7.36);
+              return shot
+                .extract({
+                  left: Math.round(w / 2 - 1.4 * unit),
+                  top: Math.round(h / 2 - 0.5 * unit),
+                  width: Math.round(unit),
+                  height: Math.round(unit),
+                })
+                .raw()
+                .toBuffer();
+            };
+            const night = await sample();
+            await lamp.click();
+            await lighting(false);
+            assert.notDeepEqual(night, await sample());
+            await page.reload();
+            await lighting(false);
+            await verify(0);
+            if (reduced)
+              assert.equal(await lamp.evaluate((el) => el.getAnimations({ subtree: true }).length), 0);
+            await lamp.press("Space");
+            await lighting(true);
+            await page.mouse.move(0, 0);
+          }
           if (width === 1440 || width === 390) {
             // A tall-page capture can deliver two opposite intersection changes together.
             await page.screenshot({ fullPage: true });
@@ -226,6 +266,25 @@ try {
       });
     assert.equal(await flat.locator(".chapter:visible").getAttribute("aria-label"), sections[i]);
   }
+  const fallback = await browser.newPage({ reducedMotion: "reduce" });
+  await fallback.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new Error("blocked");
+      },
+    });
+    const context = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      return type.startsWith("webgl") ? null : context.call(this, type, ...args);
+    };
+  });
+  await fallback.goto(server.url + "ko/6/");
+  await fallback.locator("[data-lamp]").press("Enter");
+  await fallback.locator(".paths a").last().click();
+  await fallback.locator("[data-machine] img").evaluate(async (img) => {
+    await img.decode();
+    if (img.hidden || !img.src.endsWith("workbench-light-3.webp")) throw Error("incorrect poster");
+  });
   if (errors.length) {
     console.error(JSON.stringify(errors.slice(0, 8)));
     process.exitCode = 1;
