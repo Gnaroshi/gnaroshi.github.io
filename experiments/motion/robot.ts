@@ -1,4 +1,5 @@
 import * as T from "three";
+import { taskLight } from "./taskLight";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
@@ -20,7 +21,7 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const sun = new T.DirectionalLight(0xfff7df, 3.1);
   sun.position.set(plates ? -4 : 3, 10, 6);
-  sun.castShadow = true;
+  sun.castShadow = !plates;
   sun.shadow.mapSize.set(768, 768);
   renderer.shadowMap.autoUpdate = false;
   Object.assign(sun.shadow.camera, {
@@ -36,11 +37,10 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
   rim.position.set(plates ? 4 : -4, 4, -4);
   const fill = new T.HemisphereLight(0xffffff, 0xb3ad9b, 1.7);
   scene.add(fill, sun, rim);
-  // Reuse the shadow-casting key. The local lamp adds falloff, not another shadow pass.
-  const pendant = plates ? new T.PointLight(0xffba65, 0, 12) : null;
-  if (pendant) scene.add(pendant);
-  const daylight = sun.color.clone(),
-    tungsten = new T.Color(0xffca82);
+  const fixture = plates ? taskLight(scene) : null;
+  const lamp = host.parentElement?.querySelector<HTMLButtonElement>("[data-lamp]");
+  const bench = new T.Group();
+  scene.add(bench);
   const sky = rim.color.clone(),
     moon = new T.Color(0x73bdff);
   let night = plates && document.documentElement.dataset.skylight !== "light" ? 1 : 0;
@@ -104,17 +104,31 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
     }
     for (const [mat, parts] of batches) mesh(g, mergeGeometries(parts), mat);
   }
-  const floor = mesh(
-    scene,
-    new T.PlaneGeometry(36, 36),
-    new T.ShadowMaterial({ opacity: plates ? 0.16 : 0.19 }),
-    0,
-    -0.32,
-    0,
-  );
+  const shadows = new T.ShadowMaterial({ opacity: 0.19 });
+  if (fixture) {
+    // Let long projected shadows dissipate before reaching the finite canvas.
+    shadows.onBeforeCompile = (shader) => {
+      shader.vertexShader =
+        "varying vec2 ground;\n" +
+        shader.vertexShader.replace(
+          "#include <begin_vertex>",
+          "#include <begin_vertex>\n ground = position.xy;",
+        );
+      shader.fragmentShader =
+        "varying vec2 ground;\n" +
+        shader.fragmentShader.replace(
+          "#include <tonemapping_fragment>",
+          `float fade = 1.0 - smoothstep(3.35, 4.70, -ground.x);
+         fade *= 1.0 - smoothstep(5.35, 6.15, ground.x);
+         gl_FragColor.a *= fade * (1.0 - smoothstep(2.05, 3.24, abs(ground.y)));
+         #include <tonemapping_fragment>`,
+        );
+    };
+  }
+  const floor = mesh(scene, new T.PlaneGeometry(36, 36), shadows, 0, -0.32, 0);
   floor.rotation.x = -Math.PI / 2;
   floor.castShadow = false;
-  const stand = group(scene);
+  const stand = group(bench);
   box(stand, black, 6.7, 0.24, 3.85, 0, -0.18, 0, 0.1);
   box(stand, pale, 6.82, 0.28, 3.95, 0, 0.032, 0, 0.11);
   box(stand, gray, 6.38, 0.065, 1.56, 0, 0.19, 1.02);
@@ -155,7 +169,7 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
     brush.roundRect(35, 38, 314, 180, 14);
     brush.fill();
     const shade = mesh(
-      scene,
+      bench,
       new T.PlaneGeometry(8.2, 5.55),
       new T.MeshBasicMaterial({
         map: new T.CanvasTexture(print),
@@ -197,7 +211,7 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
       logo.needsUpdate = true;
       return new T.MeshBasicMaterial({ map: logo });
     });
-    const display = mesh(scene, new T.PlaneGeometry(1.24, 0.85), signs[0], -1.8, 1.88, -0.435);
+    const display = mesh(bench, new T.PlaneGeometry(1.24, 0.85), signs[0], -1.8, 1.88, -0.435);
     display.castShadow = display.receiveShadow = false;
     selectSign = (index) => {
       display.material = signs[index];
@@ -218,7 +232,7 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
       [0.2, 0.23, -0.49],
       [1.29, 0.24, -0.39],
     ]);
-    // Stereo camera and a three-position signal mast.
+    // Stereo camera behind the conveyor.
     cylinder(stand, black, 0.28, 0.18, 0.26, 0.26, -1.43);
     cylinder(stand, metal, 0.067, 1.45, 0.26, 1.03, -1.43);
     box(stand, black, 1.08, 0.37, 0.42, 0.26, 1.78, -1.43, 0.1);
@@ -226,11 +240,6 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
       cylinder(stand, gray, 0.137, 0.13, x, 1.78, -1.2).rotation.x = Math.PI / 2;
       cylinder(stand, mint, 0.08, 0.14, x, 1.78, -1.19).rotation.x = Math.PI / 2;
     }
-    cylinder(stand, black, 0.22, 0.12, 3, 0.24, -1.54);
-    cylinder(stand, gray, 0.059, 2.19, 3, 1.32, -1.54);
-    [black, mint, black, amber, black, orange, black].forEach((mat, i) => {
-      cylinder(stand, mat, 0.154, i % 2 ? 0.24 : 0.055, 3, 2.38 + i * 0.145, -1.54);
-    });
     for (const side of [-1, 1])
       for (const z of [-1.7, 1.7]) {
         cylinder(stand, black, 0.15, 0.08, 3.19 * side, 0.19, z);
@@ -241,7 +250,7 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
   const blocks = textures.map((texture, i) => {
     texture.colorSpace = T.SRGBColorSpace;
     texture.magFilter = T.NearestFilter;
-    const g = group(scene, -2.34 + i * 1.55, 0.83, 1.02);
+    const g = group(bench, -2.34 + i * 1.55, 0.83, 1.02);
     const mat = cases[i];
     box(g, mat, 1.06, 1.06, 1.06, 0, 0, 0, 0.105);
     box(g, black, 0.91, 0.91, 0.035, 0, 0, 0.519, 0.03);
@@ -252,7 +261,7 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
     batch(g);
     return g;
   });
-  const arm = group(scene, base.x, base.y, base.z);
+  const arm = group(bench, base.x, base.y, base.z);
   function joint(g: T.Group, r: number) {
     for (const [mat, radius, d, z] of [
       [black, r, 1.08, 0],
@@ -300,7 +309,7 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
   }
   batch(grip);
   const lighting = mesh(
-    scene,
+    bench,
     new T.RingGeometry(0.88, 0.93, 32),
     new T.MeshBasicMaterial({ color: 0x38be9e }),
     0,
@@ -330,6 +339,7 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
     frame = 0;
     if (!visible || document.hidden) return;
     // Resizing clears the framebuffer. Never clear a parked rig between draws.
+    const reframe = resized;
     if (resized) {
       const w = host.clientWidth,
         h = host.clientHeight;
@@ -337,7 +347,7 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
       if (w !== width || h !== heightPx) {
         width = w;
         heightPx = h;
-        const r = plates ? Math.max(3.68, (4.32 * h) / w) : Math.max(3.38, (4.69 * h) / w);
+        const r = plates ? Math.max(4, (5.5 * h) / w) : Math.max(3.38, (4.69 * h) / w);
         camera.top = r;
         camera.bottom = -r;
         camera.left = (-r * w) / h;
@@ -351,15 +361,16 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
       ? 1
       : 1 - Math.exp(-Math.min(135, Math.max(0, t - previous)) / (plates ? 54 : 84));
     previous = t;
-    if (pendant) {
+    const changing = power !== night;
+    if (fixture) {
       power += (night - power) * rate;
       if (Math.abs(night - power) < 0.005) power = night;
-      pendant.intensity = power * 49;
-      sun.color.lerpColors(daylight, tungsten, power);
-      sun.intensity = 3.1 - power * 1.15;
+      fixture.illuminate(power);
+      shadows.opacity = 0.18 + power * 0.54;
+      sun.intensity = 1.7 - power * 1.21;
       rim.color.lerpColors(sky, moon, power);
-      rim.intensity = 2.15 + power * 1.55;
-      fill.intensity = 1.7 - power * 0.98;
+      rim.intensity = 2.15 + power * 0.67;
+      fill.intensity = 1.7 - power * 0.74;
       if (power === night) host.dataset.lighting = night ? "dark" : "light";
     }
     const target = blocks[choice].position.x;
@@ -396,18 +407,32 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
     grip.position.set(span, rise, 0);
     grip.rotation.y = -arm.rotation.y;
     coupling.rotation.y = arm.rotation.y;
+    const rotating = Math.abs(angle - azimuth) > 0.0001;
     angle += (azimuth - angle) * rate;
-    pendant?.position.set(
-      -4 * Math.cos(angle) + 3 * Math.sin(angle),
-      6.8,
-      4 * Math.sin(angle) + 3 * Math.cos(angle),
-    );
     if (gauge) gauge.style.transform = "rotate(" + angle + "rad)";
-    camera.position.set(Math.sin(angle) * 14, 8, Math.cos(angle) * 14);
-    camera.lookAt(0, plates ? 2.32 : 2.1, 0);
+    if (fixture && lamp) {
+      bench.rotation.y = -angle;
+      camera.position.set(0.77, 8, 14);
+      camera.lookAt(0.77, 2.36, 0);
+      camera.updateMatrixWorld();
+      if (reframe || changing) {
+        const foot = fixture.base.clone().project(camera);
+        const bulb = fixture.bulb.clone().project(camera);
+        if (reframe) {
+          const left = host.offsetLeft + ((1 + foot.x) * width) / 2;
+          const top = host.offsetTop + ((1 - foot.y) * heightPx) / 2 + 2;
+          lamp.style.left = left + "px";
+          lamp.style.top = top + "px";
+        }
+        lamp.dataset.dx = String(((bulb.x - foot.x) * width) / 2);
+        lamp.dataset.dy = String(((foot.y - bulb.y) * heightPx) / 2 - 2);
+      }
+    } else {
+      camera.position.set(Math.sin(angle) * 14, 8, Math.cos(angle) * 14);
+      camera.lookAt(0, 2.1, 0);
+    }
     const movingArm = putDown || traveling || Math.abs(height - (lifted ? 1.55 : 0)) > 0.003;
-    // A camera drag does not move the light or any shadow caster.
-    renderer.shadowMap.needsUpdate = movingArm || wasMoving;
+    renderer.shadowMap.needsUpdate = movingArm || wasMoving || changing || (!!fixture && rotating);
     wasMoving = movingArm;
     renderer.render(scene, camera);
     if (!host.dataset.frames) host.querySelector("img")!.hidden = true;
@@ -467,6 +492,7 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
       ),
       camera,
     );
+    if (fixture && ray.intersectObject(fixture.lamp, true).length) return blocks.length;
     const hit = ray.intersectObjects(blocks, true)[0];
     return hit ? blocks.findIndex((b) => hit.object.parent === b) : -1;
   }
@@ -485,10 +511,12 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
     if (distance > 5 || !host.hasPointerCapture(e.pointerId)) return;
     const selected = hitBlock(e);
     if (selected < 0) return;
+    if (selected === blocks.length) return lamp?.click();
     if (selected === choice) controls.querySelector<HTMLButtonElement>("[data-lift]")!.click();
     else host.dispatchEvent(new CustomEvent("pick-block", { detail: selected }));
   };
   renderer.domElement.addEventListener("webglcontextlost", () => {
+    lamp?.removeAttribute("style");
     renderer.domElement.hidden = true;
     host.querySelector("img")!.hidden = false;
     controls.hidden = true;
@@ -500,7 +528,7 @@ export async function robot(host: HTMLElement, plates?: HTMLCanvasElement[]) {
   });
   return {
     setLamp(on: boolean) {
-      if (!pendant) return;
+      if (!fixture) return;
       night = Number(on);
       delete host.dataset.lighting;
       update();

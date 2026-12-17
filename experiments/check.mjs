@@ -139,10 +139,10 @@ try {
             const sample = async () => {
               const shot = sharp(await canvas.screenshot());
               const { width: w, height: h } = await shot.metadata();
-              const unit = Math.min(w / 8.64, h / 7.36);
+              const unit = Math.min(w / 11, h / 8);
               return shot
                 .extract({
-                  left: Math.round(w / 2 - 1.4 * unit),
+                  left: Math.round(w / 2 - 2.17 * unit),
                   top: Math.round(h / 2 - 0.5 * unit),
                   width: Math.round(unit),
                   height: Math.round(unit),
@@ -151,7 +151,14 @@ try {
                 .toBuffer();
             };
             const night = await sample();
-            await lamp.click();
+            const base = await lamp.boundingBox();
+            const frame = await canvas.boundingBox();
+            assert.ok(base.x > frame.x + frame.width * 0.7 && base.y > frame.y + frame.height * 0.6);
+            const [dx, dy] = await lamp.evaluate((button) => [
+              Number(button.getAttribute("data-dx")),
+              Number(button.getAttribute("data-dy")),
+            ]);
+            await page.mouse.click(base.x + base.width / 2 + dx, base.y + base.height / 2 + dy);
             await lighting(false);
             assert.notDeepEqual(night, await sample());
             await page.reload();
@@ -194,9 +201,9 @@ try {
           if (index === 0) {
             // Project the center of the second label in the front row at the initial view.
             const rect = await canvas.boundingBox();
-            const scale = Math.min(rect.width / 8.64, rect.height / 7.36);
+            const scale = Math.min(rect.width / 11, rect.height / 8);
             await page.mouse.click(
-              rect.x + rect.width / 2 - 1.31 * scale,
+              rect.x + rect.width / 2 - 2.08 * scale,
               rect.y + rect.height / 2 + 1.75 * scale,
             );
             await verify(1);

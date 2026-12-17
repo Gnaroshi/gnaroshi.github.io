@@ -70,7 +70,7 @@ try {
   await studio.goto(server.url + "studio");
   const photos = await studio.evaluate(
     async (names) => (await import("./models.mjs")).photograph(names),
-    [...objects, "pendant-on", "pendant-off"],
+    objects,
   );
   mkdirSync(out + "sky", { recursive: true });
   for (const name of Object.keys(photos)) {

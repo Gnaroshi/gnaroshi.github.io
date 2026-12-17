@@ -188,18 +188,24 @@ export function mountSkylight(page: HTMLElement) {
     document.documentElement.dataset.skylight = dark ? "dark" : "light";
     syncWorkbench();
     arm.then((model) => model?.setLamp(dark));
-    if (!reduced.matches) {
-      lamp.getAnimations().forEach((a) => a.cancel());
-      lamp.animate(
-        ["none", "translateY(5px) rotate(-5deg)", "rotate(3deg)", "rotate(-1deg)", "none"].map(
-          (transform) => ({ transform, easing: "ease-in-out" }),
-        ),
-        { duration: 620 },
-      );
-    }
   }
   let wipe: ViewTransition | undefined;
   lamp.onclick = () => {
+  // The 4:3 fallback is letterboxed. Match the point on the base in the actual displayed image.
+  const posterControl = new ResizeObserver(() => {
+    const w = stage.clientWidth,
+      h = stage.clientHeight;
+    const unit = Math.min(w / 11, h / 8.25);
+    const left = stage.offsetLeft + w / 2 + 3.97 * unit;
+    const top = stage.offsetTop + h / 2 + 2.78 * unit;
+    lamp.style.left = left + "px";
+    lamp.style.top = top + "px";
+    lamp.dataset.dx = String(-1.28 * unit);
+    lamp.dataset.dy = String(-4.25 * unit);
+  });
+  arm.then((model) => {
+    if (!model) posterControl.observe(stage);
+  });
     dark = !dark;
     // Wipe between two legible palettes instead of interpolating text through grey.
     if (wipe) {
@@ -207,8 +213,8 @@ export function mountSkylight(page: HTMLElement) {
       switchLight();
     } else if (!reduced.matches && document.startViewTransition) {
       const bulb = lamp.getBoundingClientRect();
-      const x = bulb.left + bulb.width * 0.38,
-        y = bulb.top + bulb.height * 0.73;
+      const x = bulb.left + bulb.width / 2 + Number(lamp.dataset.dx || 0),
+        y = bulb.top + bulb.height / 2 + Number(lamp.dataset.dy || 0);
       const radius = Math.ceil(Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)));
       const style = document.documentElement.style;
       style.setProperty("--source", x + "px " + y + "px");
@@ -291,7 +297,14 @@ export function mountSkylight(page: HTMLElement) {
     }
   };
   stage.addEventListener("pick-block", (event) => go((event as CustomEvent<number>).detail, true));
-  stage.addEventListener("webglcontextlost", () => queueMicrotask(syncWorkbench), true);
+  stage.addEventListener(
+    "webglcontextlost",
+    () => {
+      posterControl.observe(stage);
+      queueMicrotask(syncWorkbench);
+    },
+    true,
+  );
   document.addEventListener("click", (event) => {
     const a = (event.target as Element).closest("a");
     if (

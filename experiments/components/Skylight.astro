@@ -67,7 +67,7 @@ const lamp = ko ? "작업등 · 다크 모드" : "Workbench lamp · dark mode";
           </noscript>
         </div>
         <button
-          class="pendant"
+          class="task-light"
           data-lamp
           role="switch"
           aria-checked="true"
@@ -75,11 +75,7 @@ const lamp = ko ? "작업등 · 다크 모드" : "Workbench lamp · dark mode";
           title={lamp}
           disabled
         >
-          <span class="shade">
-            <img src={root + "sky/pendant-off.webp"} alt="" width="256" height="256" />
-            <img src={root + "sky/pendant-on.webp"} alt="" width="256" height="256" />
-          </span>
-          <span class="pull"><Power size={15} aria-hidden="true" /></span>
+          <Power size={15} aria-hidden="true" />
         </button>
         <div hidden class="manipulate">
           <button data-turn aria-label={reset} title={reset}>
