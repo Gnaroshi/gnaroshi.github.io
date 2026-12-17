@@ -31,6 +31,22 @@ function sign(name: string, index: number) {
 }
 
 function bindGallery(page: HTMLElement) {
+  for (const plate of page.querySelectorAll<HTMLElement>("[data-plate]")) {
+    const controls = plate.querySelector<HTMLElement>(".plate-controls")!;
+    const buttons = controls.querySelectorAll("button");
+    const views = plate.querySelectorAll<HTMLButtonElement>("[data-zoom]");
+    const captions = plate.querySelectorAll("figcaption span");
+    buttons.forEach((button, index) => {
+      button.onclick = () => {
+        buttons.forEach((b, i) => {
+          b.setAttribute("aria-pressed", String(index === i));
+          views[i].hidden = index !== i;
+          captions[i].setAttribute("aria-hidden", String(index !== i));
+        });
+      };
+    });
+    controls.hidden = false;
+  }
   const apps = [...page.querySelectorAll<HTMLAnchorElement>("[data-app-index]")];
   const slides = page.querySelectorAll<HTMLElement>(".gallery article");
   apps.forEach((link, i) => {
@@ -66,9 +82,10 @@ function bindGallery(page: HTMLElement) {
       const large = zoom.querySelector("img")!;
       large.src = button.dataset.zoom!;
       large.alt = button.querySelector("img")!.alt;
-      zoom.querySelector("figcaption")!.textContent = button
-        .closest("figure")!
-        .querySelector("figcaption")!.textContent;
+      const caption = button.closest("figure")!.querySelector("figcaption")!;
+      zoom.querySelector("figcaption")!.textContent = (
+        caption.querySelector('[aria-hidden="false"]') ?? caption
+      ).textContent.trim();
       zoom.showModal();
     };
   });
@@ -183,14 +200,6 @@ export function mountSkylight(page: HTMLElement) {
   }
   syncWorkbench();
   const arm = import("./robot").then(({ robot }) => robot(stage, sections.map(sign))).catch(() => null);
-  lamp.disabled = false;
-  function switchLight() {
-    document.documentElement.dataset.skylight = dark ? "dark" : "light";
-    syncWorkbench();
-    arm.then((model) => model?.setLamp(dark));
-  }
-  let wipe: ViewTransition | undefined;
-  lamp.onclick = () => {
   // The 4:3 fallback is letterboxed. Match the point on the base in the actual displayed image.
   const posterControl = new ResizeObserver(() => {
     const w = stage.clientWidth,
@@ -206,6 +215,14 @@ export function mountSkylight(page: HTMLElement) {
   arm.then((model) => {
     if (!model) posterControl.observe(stage);
   });
+  lamp.disabled = false;
+  function switchLight() {
+    document.documentElement.dataset.skylight = dark ? "dark" : "light";
+    syncWorkbench();
+    arm.then((model) => model?.setLamp(dark));
+  }
+  let wipe: ViewTransition | undefined;
+  lamp.onclick = () => {
     dark = !dark;
     // Wipe between two legible palettes instead of interpolating text through grey.
     if (wipe) {

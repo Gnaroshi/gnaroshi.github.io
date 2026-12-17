@@ -121,6 +121,14 @@ try {
             await page.locator('[data-machine][data-selected="' + i + '"]').waitFor();
           };
           await verify(index);
+          assert.ok(
+            await page.locator(".chapter-name").evaluate((e) => {
+              const range = document.createRange();
+              range.selectNodeContents(e);
+              return range.getClientRects().length === 1;
+            }),
+            "chapter heading fits",
+          );
           const canvas = page.locator("[data-machine] canvas");
           const rig = page.locator("[data-machine]");
           const lamp = page.locator("[data-lamp]");
@@ -220,6 +228,23 @@ try {
           if (index === 1) {
             await page.locator(".topic summary").first().click();
             await page.locator(".topic details[open]").waitFor();
+            const plates = page.locator("[data-plate]");
+            assert.equal(await plates.count(), 3);
+            for (const plate of await plates.all()) {
+              const kind = await plate.getAttribute("data-plate");
+              const buttons = plate.locator(".plate-controls button");
+              const height = (await plate.boundingBox()).height;
+              assert.equal(await buttons.count(), kind === "contact" ? 3 : 2);
+              for (const [i, control] of (await buttons.all()).entries()) {
+                await control.press("Enter");
+                assert.equal(await plate.locator('[aria-pressed="true"]').count(), 1);
+                const image = plate.locator("img:visible");
+                await image.evaluate((img) => img.decode());
+                assert.ok((await image.getAttribute("src")).endsWith(kind + "-" + i + ".webp"));
+                assert.equal(await plate.locator('figcaption [aria-hidden="false"]').count(), 1);
+                assert.ok(Math.abs((await plate.boundingBox()).height - height) < 1);
+              }
+            }
           }
           if (index === 2) {
             await page.locator("[data-app-index]").last().click();
@@ -230,6 +255,12 @@ try {
           if (index === 1 || index === 2) {
             await page.locator("[data-zoom]:visible").first().click();
             await page.locator(".lightbox[open] img").evaluate((img) => img.decode());
+            if (index === 1) {
+              assert.ok(
+                (await page.locator(".lightbox img").getAttribute("src")).endsWith("adapters-1.webp"),
+              );
+              assert.match(await page.locator(".lightbox figcaption").innerText(), /SimVLA/);
+            }
             await page.keyboard.press("Escape");
             assert.equal(await page.locator("dialog[open]").count(), 0);
           }

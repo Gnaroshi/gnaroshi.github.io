@@ -55,6 +55,7 @@ try {
     "three.core.js": "node_modules/three/build/three.core.js",
     "rounded.js": "node_modules/three/examples/jsm/geometries/RoundedBoxGeometry.js",
     "models.mjs": "experiments/models.mjs",
+    "figures.mjs": "experiments/motion/figures.mjs",
   };
   for (const [name, path] of Object.entries(modules)) {
     await studio.route("**/" + name, (r) =>

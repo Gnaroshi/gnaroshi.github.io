@@ -1,6 +1,7 @@
 // Build-only turntable. These meshes never ship to the reader.
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { diagrams } from "./figures.mjs";
 
 function enamel(color, metalness = 0.16) {
   return new T.MeshStandardMaterial({ color, metalness, roughness: 0.49 });
@@ -240,6 +241,7 @@ export async function photograph(kinds) {
     scene.remove(model);
     model.traverse((m) => m.geometry?.dispose());
   }
+  Object.assign(result, diagrams(renderer, scene, camera));
   renderer.dispose();
   return result;
 }
