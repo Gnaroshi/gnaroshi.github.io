@@ -1223,6 +1223,7 @@ html:has(.workbench) {
     font-size: 1.26rem;
   }
   .skylight .folio {
+    animation: none;
     padding-block: 10px;
   }
 }
