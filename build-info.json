@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "websiteCommit": "88d35b34154ef9b1c66792ff2932bcfa4388dc33",
-  "contentFeedCommit": "1deb21d9e0ca9c2f13211ea54ddef0370d4bb7fb",
-  "builtAt": "2026-12-17T12:06:08.140Z",
+  "contentFeedCommit": "f14a71ad8bd049ee326a5d4db7dfeedeb26d9430",
+  "builtAt": "2026-12-18T04:38:26.807094+00:00",
   "workflowRunId": "local",
   "workflowRunAttempt": "0",
   "environment": "production",
-  "contentHash": "c9a73861cd05863e59caee1bfb115bd979f2b59f25d5e72dbb8307179b5462ee",
+  "contentHash": "e5fcd7c4d75583bd3fab860fdefce629b7c726a43d4d160b46ae69c0a0f8d0f4",
   "feedSchemaVersion": 1
 }
